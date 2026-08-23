@@ -31,8 +31,7 @@ function BrandDetail() {
               <span className="text-primary font-bold tracking-[0.2em] uppercase text-xs mb-4 block">Distillery & House</span>
               <h1 className="text-5xl md:text-6xl font-serif mb-6">{brand.name}</h1>
               <p className="text-muted-foreground text-lg leading-relaxed">
-                Experience the heritage and craftsmanship of {brand.name}, 
-                originally established in {brand.origin}.
+                {brand.description} Originating from {brand.origin}, this distillery is world-renowned for its dedication to quality and tradition.
               </p>
             </div>
             <div className="text-right">
