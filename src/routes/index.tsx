@@ -16,7 +16,7 @@ export const Route = createFileRoute("/")({
       }),
       context.queryClient.ensureQueryData({
         queryKey: ["featured-products"],
-        queryFn: () => getProducts({ featured: true, limit: 4 }),
+        queryFn: () => getProducts({ data: { featured: true, limit: 4 } }),
       }),
     ]);
   },
