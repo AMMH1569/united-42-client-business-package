@@ -1,10 +1,9 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/account")({
   beforeLoad: ({ context }: any) => {
     // Basic client-side gate for the route.
     // The actual data fetching is protected by requireSupabaseAuth in server functions.
-    // In a real app, you'd check context.supabase.auth.getSession() here.
   },
   component: () => (
     <div className="container mx-auto px-4 py-20 min-h-[60vh]">
