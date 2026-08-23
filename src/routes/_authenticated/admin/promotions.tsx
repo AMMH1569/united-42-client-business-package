@@ -85,7 +85,7 @@ function AdminPromotionsPage() {
       expires_at: formData.get("expires_at") as string,
       active: true,
     };
-    createMutation.mutate({ data });
+    createMutation.mutate(data);
   };
 
   return (
