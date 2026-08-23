@@ -240,10 +240,23 @@ function AccountPage() {
                               <Link 
                                 to="/checkout/success/$orderId" 
                                 params={{ orderId: order.order_number }}
-                                className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-border/40 hover:border-accent transition-all text-xs uppercase tracking-widest font-bold"
+                                className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl border transition-all text-xs uppercase tracking-widest font-bold ${
+                                  order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer')
+                                    ? 'bg-accent text-white border-accent hover:bg-accent/90'
+                                    : 'border-border/40 hover:border-accent text-foreground'
+                                }`}
                               >
-                                Payment Info
-                                <ChevronRight className="h-4 w-4" />
+                                {order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer') ? (
+                                  <>
+                                    Upload Payment Proof
+                                    <FileText className="h-4 w-4" />
+                                  </>
+                                ) : (
+                                  <>
+                                    Order Details
+                                    <ExternalLink className="h-4 w-4" />
+                                  </>
+                                )}
                               </Link>
                             </div>
                           </div>
