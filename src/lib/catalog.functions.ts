@@ -109,6 +109,56 @@ export const getProductBySlug = createServerFn({ method: "GET" })
     return { product: mappedProduct as any, related: mappedRelated as any[] };
   });
 
+export const getBrandBySlug = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.string().parse(data))
+  .handler(async ({ data: slug }) => {
+    const { data: brand, error } = await supabase
+      .from('brands')
+      .select('*')
+      .eq('slug', slug)
+      .single();
+
+    if (error) throw new Error(error.message);
+
+    const { data: products } = await supabase
+      .from('products')
+      .select('*, brand:brands(name, slug), product_images(*)')
+      .eq('brand_id', brand.id)
+      .order('featured', { ascending: false });
+
+    const mappedProducts = products?.map(p => ({
+      ...p,
+      images: p.product_images
+    })) || [];
+
+    return { brand, products: mappedProducts };
+  });
+
+export const getCategoryBySlug = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.string().parse(data))
+  .handler(async ({ data: slug }) => {
+    const { data: category, error } = await supabase
+      .from('categories')
+      .select('*')
+      .eq('slug', slug)
+      .single();
+
+    if (error) throw new Error(error.message);
+
+    const { data: products } = await supabase
+      .from('products')
+      .select('*, brand:brands(name, slug), product_images(*)')
+      .eq('category_id', category.id)
+      .order('featured', { ascending: false });
+
+    const mappedProducts = products?.map(p => ({
+      ...p,
+      images: p.product_images
+    })) || [];
+
+    return { category, products: mappedProducts };
+  });
+
 export const getBrands = createServerFn({ method: "GET" })
   .handler(async () => {
     const { data, error } = await supabase.from('brands').select('*').order('name');

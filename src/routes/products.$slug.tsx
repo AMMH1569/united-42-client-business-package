@@ -27,13 +27,19 @@ function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
   const [purchaseMode, setPurchaseMode] = useState<"retail" | "wholesale">("retail");
 
+  // Map database fields to display names
+  const price = product.retail_price_usd || product.base_price_usd;
+  const wholesalePrice = product.wholesale_price_usd;
+  const size = product.volume_ml ? `${product.volume_ml}ml` : product.size;
+  const isInStock = product.in_stock !== false && (product.inventory_count === null || product.inventory_count > 0);
+
   return (
     <div className="container mx-auto px-4 py-12 md:py-20">
-      {/* Breadcrumb Placeholder */}
+      {/* Breadcrumb */}
       <nav className="mb-8 flex text-xs font-bold uppercase tracking-widest text-muted-foreground/60">
-        <a href="/" className="hover:text-accent transition-colors">Home</a>
+        <Link to="/" className="hover:text-accent transition-colors">Home</Link>
         <span className="mx-2">/</span>
-        <a href="/shop" className="hover:text-accent transition-colors">Shop</a>
+        <Link to="/shop" className="hover:text-accent transition-colors">Shop</Link>
         <span className="mx-2">/</span>
         <span className="text-accent">{product.name}</span>
       </nav>
@@ -45,17 +51,20 @@ function ProductDetail() {
         {/* Product Info Section */}
         <div className="flex flex-col">
           <div className="mb-6">
-            <a 
-              href={`/brands/${product.brand?.slug}`}
-              className="mb-2 inline-block text-xs font-bold uppercase tracking-[0.2em] text-accent hover:underline"
-            >
-              {product.brand?.name}
-            </a>
+            {product.brand && (
+              <Link 
+                to="/brands/$slug"
+                params={{ slug: product.brand.slug }}
+                className="mb-2 inline-block text-xs font-bold uppercase tracking-[0.2em] text-accent hover:underline"
+              >
+                {product.brand.name}
+              </Link>
+            )}
             <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-primary leading-tight">{product.name}</h1>
             <div className="mt-4 flex items-center gap-6 text-sm text-muted-foreground font-sans">
               <span>{product.origin}</span>
               <span className="h-4 w-[1px] bg-border/50" />
-              <span>{product.size}</span>
+              <span>{size}</span>
               <span className="h-4 w-[1px] bg-border/50" />
               <span>{product.abv}% ABV</span>
             </div>
@@ -65,18 +74,18 @@ function ProductDetail() {
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Retail Price</span>
-                <p className="font-serif text-3xl font-bold text-accent">${product.price}</p>
+                <p className="font-serif text-3xl font-bold text-accent">${price}</p>
               </div>
-              {product.wholesale_price && (
+              {wholesalePrice && (
                 <div className="text-right">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Wholesale Price</span>
-                  <p className="text-xl font-medium text-muted-foreground">${product.wholesale_price}</p>
+                  <p className="text-xl font-medium text-muted-foreground">${wholesalePrice}</p>
                 </div>
               )}
             </div>
             <div className="mt-4 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              Stock Status: <span className={product.stock_quantity > 0 ? "text-emerald-500" : "text-destructive"}>
-                {product.stock_quantity > 0 ? "IN STOCK" : "OUT OF STOCK"}
+              Stock Status: <span className={isInStock ? "text-emerald-500" : "text-destructive"}>
+                {isInStock ? "IN STOCK" : "OUT OF STOCK"}
               </span>
             </div>
           </div>
@@ -169,7 +178,7 @@ function ProductDetail() {
               </div>
               <div className="flex justify-between border-b border-border/10 py-3">
                 <dt className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Size</dt>
-                <dd className="text-sm font-medium">{product.size}</dd>
+                <dd className="text-sm font-medium">{size}</dd>
               </div>
               <div className="flex justify-between border-b border-border/10 py-3">
                 <dt className="text-xs font-bold uppercase tracking-widest text-muted-foreground">ABV</dt>
@@ -217,3 +226,6 @@ function ProductDetail() {
     </div>
   );
 }
+
+// Fixed import for Breadcrumb Link
+import { Link } from "@tanstack/react-router";
