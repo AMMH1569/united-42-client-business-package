@@ -12,6 +12,23 @@ import { ProductCard } from '@/components/ProductCard';
 
 export const Route = createFileRoute('/products/$slug')({
   component: ProductDetail,
+  head: ({ params }) => {
+    const product = products.find(p => p.slug === params.slug);
+    if (!product) return { title: 'Product Not Found | UNITED 42' };
+    
+    return {
+      title: `${product.name} | UNITED 42`,
+      meta: [
+        { name: 'description', content: product.shortDescription },
+        { property: 'og:title', content: `${product.name} | UNITED 42` },
+        { property: 'og:description', content: product.shortDescription },
+        { property: 'og:image', content: product.images[0]?.url },
+        { property: 'og:type', content: 'product' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:image', content: product.images[0]?.url }
+      ],
+    };
+  },
 });
 
 function ProductDetail() {
