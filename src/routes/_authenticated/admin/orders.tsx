@@ -31,8 +31,10 @@ function AdminOrders() {
   const { data: orders } = useSuspenseQuery({
     queryKey: ["admin", "orders", statusFilter, searchTerm],
     queryFn: () => getAdminOrders({ 
-      status: statusFilter === "all" ? undefined : statusFilter,
-      search: searchTerm || undefined
+      data: {
+        status: statusFilter === "all" ? undefined : statusFilter,
+        search: searchTerm || undefined
+      }
     }),
   });
 
@@ -145,7 +147,7 @@ function AdminOrders() {
                               size="icon" 
                               variant="ghost" 
                               className="h-8 w-8 text-blue-500"
-                              onClick={() => updateStatusMutation.mutate({ orderId: order.id, status: "processing" })}
+                              onClick={() => updateStatusMutation.mutate({ data: { orderId: order.id, status: "processing" } })}
                               disabled={updateStatusMutation.isPending}
                             >
                               <Clock className="h-4 w-4" />
@@ -156,7 +158,7 @@ function AdminOrders() {
                               size="icon" 
                               variant="ghost" 
                               className="h-8 w-8 text-purple-500"
-                              onClick={() => updateStatusMutation.mutate({ orderId: order.id, status: "shipped" })}
+                              onClick={() => updateStatusMutation.mutate({ data: { orderId: order.id, status: "shipped" } })}
                               disabled={updateStatusMutation.isPending}
                             >
                               <Truck className="h-4 w-4" />
@@ -167,7 +169,7 @@ function AdminOrders() {
                               size="icon" 
                               variant="ghost" 
                               className="h-8 w-8 text-emerald-500"
-                              onClick={() => updateStatusMutation.mutate({ orderId: order.id, status: "delivered" })}
+                              onClick={() => updateStatusMutation.mutate({ data: { orderId: order.id, status: "delivered" } })}
                               disabled={updateStatusMutation.isPending}
                             >
                               <CheckCircle2 className="h-4 w-4" />
