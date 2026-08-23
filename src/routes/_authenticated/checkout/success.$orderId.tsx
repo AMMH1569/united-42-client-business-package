@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { PaymentProofUpload } from "@/components/commerce/PaymentProofUpload";
 import { createServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { formatMMK } from "@/lib/commerce.server";
+import { getKBZPaySettings } from "@/lib/payments.functions";
 import { z } from "zod";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 
@@ -11,12 +13,12 @@ const getOrderById = createServerFn({ method: "GET" })
   .handler(async ({ data: orderNumber }) => {
     const { data, error } = await supabase
       .from("orders")
-      .select("*")
+      .select("*, payments(*)")
       .eq("order_number", orderNumber)
       .single();
     
     if (error) throw new Error(error.message);
-    return data;
+    return data as any; // Cast to any because the relationship might not be fully typed in types.ts for auto-select
   });
 
 export const Route = createFileRoute("/_authenticated/checkout/success/$orderId")({
@@ -29,10 +31,16 @@ export const Route = createFileRoute("/_authenticated/checkout/success/$orderId"
     ],
   }),
   loader: async ({ params, context }) => {
-    await context.queryClient.ensureQueryData({
-      queryKey: ["order", params.orderId],
-      queryFn: () => getOrderById({ data: params.orderId }),
-    });
+    await Promise.all([
+      context.queryClient.ensureQueryData({
+        queryKey: ["order", params.orderId],
+        queryFn: () => getOrderById({ data: params.orderId }),
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["kbz-settings"],
+        queryFn: () => getKBZPaySettings(),
+      }),
+    ]);
   },
   component: SuccessPage,
 });
@@ -42,6 +50,11 @@ function SuccessPage() {
   const { data: order } = useSuspenseQuery({
     queryKey: ["order", orderId],
     queryFn: () => getOrderById({ data: orderId }),
+  });
+
+  const { data: kbzSettings } = useSuspenseQuery({
+    queryKey: ["kbz-settings"],
+    queryFn: () => getKBZPaySettings(),
   });
 
   return (
@@ -83,11 +96,38 @@ function SuccessPage() {
             <li>Open your <span className="text-primary font-bold">KBZ Pay</span> app</li>
             <li>Transfer <span className="text-accent font-bold">{formatMMK(order.total_amount_mmk)} MMK</span> to our merchant account</li>
             <li>Take a <span className="text-primary">screenshot</span> of the successful transaction</li>
-            <li>Go to <Link to="/account" className="text-accent underline decoration-accent/30 hover:decoration-accent transition-all">Order History</Link> to upload your proof of payment</li>
-          </ol>
-          <div className="mt-6 p-4 bg-background/50 rounded-lg border border-border/50">
-            <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">KBZ Pay Merchant ID</p>
-            <p className="font-mono font-bold text-lg">1234567890 (UNITED 42 CO.)</p>
+             {/* Placeholder until order history or a dedicated payment page exists */}
+             <li>Go to <Link to="/account" className="text-accent underline decoration-accent/30 hover:decoration-accent transition-all">Order History</Link> to upload your proof of payment</li>
+           </ol>
+           {/* Add Payment Proof Component placeholder here or in a dedicated payment tab in account */}
+           {order.payments && order.payments.length > 0 ? (
+             <div className="mt-8">
+               <h4 className="text-sm font-bold uppercase tracking-widest mb-4">Submit Payment Proof</h4>
+               <PaymentProofUpload paymentId={order.payments[0].id} orderId={order.id} />
+             </div>
+           ) : (
+             <div className="mt-8 p-4 bg-destructive/5 border border-destructive/20 rounded-xl">
+               <p className="text-xs text-destructive">Payment record not found. Please contact support.</p>
+             </div>
+           )}
+           <div className="mt-6 p-4 bg-background/50 rounded-lg border border-border/50">
+            <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">KBZ Pay Information</p>
+            {kbzSettings ? (
+              <div className="space-y-2 mt-2">
+                <p className="font-mono font-bold text-lg">{(kbzSettings as any).merchant_name || (kbzSettings as any).account_name}</p>
+                <p className="font-mono text-sm text-accent">ID/Phone: {(kbzSettings as any).merchant_id || (kbzSettings as any).phone_number}</p>
+                {kbzSettings.instructions && (
+                  <p className="text-[10px] text-muted-foreground mt-2 italic">{kbzSettings.instructions}</p>
+                )}
+                {kbzSettings.qr_code_url && (
+                  <div className="mt-4 flex justify-center">
+                    <img src={kbzSettings.qr_code_url} alt="KBZ Pay QR" className="h-32 w-32 border border-border/50 rounded-lg" />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="font-mono font-bold text-lg">1234567890 (UNITED 42 CO.)</p>
+            )}
           </div>
         </div>
       </div>

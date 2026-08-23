@@ -27,8 +27,10 @@ import { Route as BrandsSlugRouteImport } from './routes/brands.$slug'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 import { Route as AuthenticatedAdminExchangeRatesRouteImport } from './routes/_authenticated/admin/exchange-rates'
+import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin/payments'
 import { Route as ApiPublicExchangeRateRouteImport } from './routes/api/public/exchange-rate'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
+import { Route as AuthenticatedAdminSettingsKbzPayRouteImport } from './routes/_authenticated/admin/settings/kbz-pay'
 import { Route as AuthenticatedCheckoutSuccessOrderIdRouteImport } from './routes/_authenticated/checkout/success.$orderId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -121,6 +123,12 @@ const AuthenticatedAdminExchangeRatesRoute =
     path: '/admin/exchange-rates',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminPaymentsRoute =
+  AuthenticatedAdminPaymentsRouteImport.update({
+    id: '/admin/payments',
+    path: '/admin/payments',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const ApiPublicExchangeRateRoute = ApiPublicExchangeRateRouteImport.update({
   id: '/api/public/exchange-rate',
   path: '/api/public/exchange-rate',
@@ -131,6 +139,12 @@ const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
   path: '/api/public/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminSettingsKbzPayRoute =
+  AuthenticatedAdminSettingsKbzPayRouteImport.update({
+    id: '/admin/settings/kbz-pay',
+    path: '/admin/settings/kbz-pay',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedCheckoutSuccessOrderIdRoute =
   AuthenticatedCheckoutSuccessOrderIdRouteImport.update({
     id: '/success/$orderId',
@@ -156,8 +170,10 @@ export interface FileRoutesByFullPath {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin/exchange-rates': typeof AuthenticatedAdminExchangeRatesRoute
+  '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
+  '/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
 }
 export interface FileRoutesByTo {
@@ -178,8 +194,10 @@ export interface FileRoutesByTo {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin/exchange-rates': typeof AuthenticatedAdminExchangeRatesRoute
+  '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
+  '/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
 }
 export interface FileRoutesById {
@@ -202,8 +220,10 @@ export interface FileRoutesById {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/_authenticated/admin/exchange-rates': typeof AuthenticatedAdminExchangeRatesRoute
+  '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
+  '/_authenticated/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/_authenticated/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
 }
 export interface FileRouteTypes {
@@ -226,8 +246,10 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/products/$slug'
     | '/admin/exchange-rates'
+    | '/admin/payments'
     | '/api/public/exchange-rate'
     | '/api/public/health'
+    | '/admin/settings/kbz-pay'
     | '/checkout/success/$orderId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -248,8 +270,10 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/products/$slug'
     | '/admin/exchange-rates'
+    | '/admin/payments'
     | '/api/public/exchange-rate'
     | '/api/public/health'
+    | '/admin/settings/kbz-pay'
     | '/checkout/success/$orderId'
   id:
     | '__root__'
@@ -271,8 +295,10 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/products/$slug'
     | '/_authenticated/admin/exchange-rates'
+    | '/_authenticated/admin/payments'
     | '/api/public/exchange-rate'
     | '/api/public/health'
+    | '/_authenticated/admin/settings/kbz-pay'
     | '/_authenticated/checkout/success/$orderId'
   fileRoutesById: FileRoutesById
 }
@@ -420,6 +446,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminExchangeRatesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/payments': {
+      id: '/_authenticated/admin/payments'
+      path: '/admin/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AuthenticatedAdminPaymentsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/api/public/exchange-rate': {
       id: '/api/public/exchange-rate'
       path: '/api/public/exchange-rate'
@@ -433,6 +466,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/health'
       preLoaderRoute: typeof ApiPublicHealthRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin/settings/kbz-pay': {
+      id: '/_authenticated/admin/settings/kbz-pay'
+      path: '/admin/settings/kbz-pay'
+      fullPath: '/admin/settings/kbz-pay'
+      preLoaderRoute: typeof AuthenticatedAdminSettingsKbzPayRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/checkout/success/$orderId': {
       id: '/_authenticated/checkout/success/$orderId'
@@ -464,6 +504,8 @@ interface AuthenticatedRouteChildren {
   AuthenticatedCheckoutRoute: typeof AuthenticatedCheckoutRouteWithChildren
   AuthenticatedFavoritesRoute: typeof AuthenticatedFavoritesRoute
   AuthenticatedAdminExchangeRatesRoute: typeof AuthenticatedAdminExchangeRatesRoute
+  AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
+  AuthenticatedAdminSettingsKbzPayRoute: typeof AuthenticatedAdminSettingsKbzPayRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -472,6 +514,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCheckoutRoute: AuthenticatedCheckoutRouteWithChildren,
   AuthenticatedFavoritesRoute: AuthenticatedFavoritesRoute,
   AuthenticatedAdminExchangeRatesRoute: AuthenticatedAdminExchangeRatesRoute,
+  AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
+  AuthenticatedAdminSettingsKbzPayRoute: AuthenticatedAdminSettingsKbzPayRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

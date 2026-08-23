@@ -12,7 +12,9 @@ import {
   CheckCircle2, 
   CreditCard,
   AlertCircle,
-  TrendingUp
+  TrendingUp,
+  ExternalLink,
+  FileText
 } from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -170,7 +172,14 @@ function AccountPage() {
                           <div className="p-6 border-b border-border/40 flex flex-wrap items-center justify-between gap-4">
                             <div>
                               <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 block">Order Number</span>
-                              <span className="font-mono font-bold text-lg">{order.order_number}</span>
+                              <div className="flex items-center gap-3">
+                                <span className="font-mono font-bold text-lg">{order.order_number}</span>
+                                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-tighter ${
+                                  order.payment_method === 'kbz_pay' ? 'bg-accent/10 text-accent border-accent/20' : 'bg-muted/10 text-muted-foreground border-border/20'
+                                }`}>
+                                  {order.payment_method.replace('_', ' ')}
+                                </span>
+                              </div>
                             </div>
                             <div className="flex items-center gap-6">
                               <div className="text-right">
@@ -231,10 +240,23 @@ function AccountPage() {
                               <Link 
                                 to="/checkout/success/$orderId" 
                                 params={{ orderId: order.order_number }}
-                                className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-border/40 hover:border-accent transition-all text-xs uppercase tracking-widest font-bold"
+                                className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl border transition-all text-xs uppercase tracking-widest font-bold ${
+                                  order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer')
+                                    ? 'bg-accent text-white border-accent hover:bg-accent/90'
+                                    : 'border-border/40 hover:border-accent text-foreground'
+                                }`}
                               >
-                                Payment Info
-                                <ChevronRight className="h-4 w-4" />
+                                {order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer') ? (
+                                  <>
+                                    Upload Payment Proof
+                                    <FileText className="h-4 w-4" />
+                                  </>
+                                ) : (
+                                  <>
+                                    Order Details
+                                    <ExternalLink className="h-4 w-4" />
+                                  </>
+                                )}
                               </Link>
                             </div>
                           </div>
