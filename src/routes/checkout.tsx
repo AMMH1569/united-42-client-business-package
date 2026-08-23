@@ -5,7 +5,9 @@ import { useProfile } from "@/lib/profile";
 import { settings } from "@/data/settings";
 import { useState } from "react";
 import { toast } from "sonner";
-import { CreditCard, Truck, ShieldCheck, ChevronLeft } from "lucide-react";
+import { CreditCard, Truck, ShieldCheck } from "lucide-react";
+import { cn } from "@/lib/utils";
+
 
 export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
@@ -22,8 +24,9 @@ function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState(settings.paymentMethods[0].id);
 
   const sub = subtotal();
-  const deliveryFee = settings.deliveryMethods.find((m) => m.id === deliveryMethod)?.price || 0;
+  const deliveryFee = settings.deliveryMethods.find((m) => m.id === deliveryMethod)?.price ?? 0;
   const total = sub + deliveryFee;
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,6 +52,7 @@ function CheckoutPage() {
     clearCart();
     toast.success("Order placed successfully!");
     navigate({ to: "/order-confirmation/$orderId", params: { orderId } });
+
   };
 
   if (items.length === 0) {
