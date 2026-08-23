@@ -12,7 +12,9 @@ import {
   CheckCircle2, 
   CreditCard,
   AlertCircle,
-  TrendingUp
+  TrendingUp,
+  ExternalLink,
+  FileText
 } from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
