@@ -1,11 +1,19 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { createFileRoute, Link, useSearch } from '@tanstack/react-router';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, Package, MapPin, Calendar, CreditCard } from 'lucide-react';
 import { formatUSD, formatMMK } from '@/lib/pricing';
 
+import { z } from 'zod';
+
+const trackSearchSchema = z.object({
+  orderId: z.string().optional(),
+  phone: z.string().optional(),
+});
+
 export const Route = createFileRoute('/track')({
+  validateSearch: (search) => trackSearchSchema.parse(search),
   component: TrackPage,
 });
 
