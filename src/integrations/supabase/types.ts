@@ -68,6 +68,98 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_conversations: {
+        Row: {
+          created_at: string | null
+          id: string
+          metadata: Json | null
+          session_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      ai_knowledge: {
+        Row: {
+          content: string
+          created_at: string | null
+          created_by: string | null
+          id: string
+          is_published: boolean | null
+          metadata: Json | null
+          title: string
+          type: Database["public"]["Enums"]["knowledge_type"]
+          updated_at: string | null
+        }
+        Insert: {
+          content: string
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          is_published?: boolean | null
+          metadata?: Json | null
+          title: string
+          type?: Database["public"]["Enums"]["knowledge_type"]
+          updated_at?: string | null
+        }
+        Update: {
+          content?: string
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          is_published?: boolean | null
+          metadata?: Json | null
+          title?: string
+          type?: Database["public"]["Enums"]["knowledge_type"]
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      ai_messages: {
+        Row: {
+          content: string
+          conversation_id: string | null
+          created_at: string | null
+          id: string
+          role: string
+        }
+        Insert: {
+          content: string
+          conversation_id?: string | null
+          created_at?: string | null
+          id?: string
+          role: string
+        }
+        Update: {
+          content?: string
+          conversation_id?: string | null
+          created_at?: string | null
+          id?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "ai_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       article_categories: {
         Row: {
           created_at: string | null
@@ -1221,6 +1313,14 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "customer" | "super_admin"
+      knowledge_type:
+        | "product"
+        | "policy"
+        | "general"
+        | "delivery"
+        | "payment"
+        | "brand"
+        | "category"
       order_status:
         | "placed"
         | "verified"
@@ -1363,6 +1463,15 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "moderator", "user", "customer", "super_admin"],
+      knowledge_type: [
+        "product",
+        "policy",
+        "general",
+        "delivery",
+        "payment",
+        "brand",
+        "category",
+      ],
       order_status: [
         "placed",
         "verified",
