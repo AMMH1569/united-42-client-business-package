@@ -56,6 +56,7 @@ function ShopPage() {
       if (search.sort === 'price-asc') return aPrice - bPrice;
       if (search.sort === 'price-desc') return bPrice - aPrice;
       if (search.sort === 'name') return a.name.localeCompare(b.name);
+      if (search.sort === 'newest') return b.id.localeCompare(a.id);
       return 0;
     });
   }, [search]);
