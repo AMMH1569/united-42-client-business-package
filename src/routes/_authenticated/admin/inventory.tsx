@@ -215,8 +215,12 @@ function InventoryAdminPage() {
                          log.type === 'out' ? <ArrowDownRight className="h-6 w-6" /> : 
                          <RefreshCcw className="h-6 w-6" />}
                       </div>
-                      <div>
-                        <span className="font-serif text-lg block">{log.product?.name}</span>
+                      <div className="flex flex-col">
+                        <span className="font-serif text-lg leading-tight">{log.product?.name}</span>
+                        <p className="text-[9px] text-accent font-bold uppercase tracking-tighter mt-1">
+                          By {log.profiles?.full_name || 'Admin'}
+                        </p>
+                      </div>
                         <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">{log.product?.sku || 'NO-SKU'}</span>
                       </div>
                     </div>

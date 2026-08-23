@@ -8,7 +8,7 @@ export const getInventoryHistory = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("inventory_transactions")
-      .select("*, product:products(name, sku)")
+      .select("*, product:products(name, sku), profiles(full_name)")
       .order("created_at", { ascending: false });
 
     if (error) throw new Error(error.message);
