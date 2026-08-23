@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { calculateAndValidateItem, type PurchaseMode } from "./commerce.server";
 
 const addToCartSchema = z.object({
@@ -16,20 +17,20 @@ const updateCartSchema = z.object({
 });
 
 export const getOrCreateCart = createServerFn({ method: "GET" })
-  .handler(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) throw new Error("Unauthorized");
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const userId = context.userId;
 
     let { data: cart } = await supabase
       .from("carts")
       .select("id")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .single();
 
     if (!cart) {
       const { data: newCart, error } = await supabase
         .from("carts")
-        .insert({ user_id: user.id })
+        .insert({ user_id: userId })
         .select()
         .single();
       
@@ -42,8 +43,9 @@ export const getOrCreateCart = createServerFn({ method: "GET" })
 
 export const addToCart = createServerFn({ method: "POST" })
   .inputValidator((data) => addToCartSchema.parse(data))
-  .handler(async ({ data }) => {
-    const cart = await getOrCreateCart();
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
+    const cart = await getOrCreateCart({ data: undefined });
     
     // 1. Server-side validation of price/stock/thresholds
     await calculateAndValidateItem(data.productId, data.mode, data.quantity);
@@ -85,9 +87,9 @@ export const addToCart = createServerFn({ method: "POST" })
   });
 
 export const getCart = createServerFn({ method: "GET" })
-  .handler(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return null;
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const userId = context.userId;
 
     const { data: cart } = await supabase
       .from("carts")
@@ -118,7 +120,7 @@ export const getCart = createServerFn({ method: "GET" })
           )
         )
       `)
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .single();
 
     if (!cart) return null;
@@ -145,7 +147,8 @@ export const getCart = createServerFn({ method: "GET" })
 
 export const updateCartItem = createServerFn({ method: "POST" })
   .inputValidator((data) => updateCartSchema.parse(data))
-  .handler(async ({ data }) => {
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
     const { data: item } = await supabase
       .from("cart_items")
       .select("product_id, purchasing_mode")
@@ -173,7 +176,8 @@ export const updateCartItem = createServerFn({ method: "POST" })
 
 export const removeFromCart = createServerFn({ method: "POST" })
   .inputValidator((data) => z.string().parse(data))
-  .handler(async ({ data: cartItemId }) => {
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data: cartItemId, context }) => {
     const { error } = await supabase
       .from("cart_items")
       .delete()
