@@ -36,9 +36,9 @@ function RootComponent() {
         <div className="bg-primary text-primary-foreground py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-center px-4">
           Free Delivery in Yangon • Wholesale Pricing Available at 24+ Units
         </div>
-        <div className="flex-1 flex flex-col">
+        <main className="flex-1 flex flex-col">
           <Outlet />
-        </div>
+        </main>
       </div>
       <Toaster position="top-center" richColors />
     </RootDocument>
