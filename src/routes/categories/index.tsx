@@ -29,12 +29,18 @@ function CategoriesPage() {
               key={category.id}
               to="/categories/$slug"
               params={{ slug: category.slug }}
-              className="group p-8 rounded-3xl bg-surface border border-border hover:border-primary transition-all duration-500 flex flex-col items-center text-center"
+              className="group relative aspect-[4/5] rounded-3xl overflow-hidden bg-surface border border-border hover:border-primary transition-all duration-500"
             >
-              <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <span className="text-2xl font-serif text-primary italic">{category.name[0]}</span>
+              <img 
+                src={category.image} 
+                alt={category.name}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-60 group-hover:opacity-100"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-8 flex flex-col justify-end items-center text-center">
+                <h2 className="text-2xl font-serif mb-2 group-hover:text-primary transition-colors">{category.name}</h2>
+                <span className="text-[10px] text-white/70 uppercase font-bold tracking-[0.2em]">{productCount} Selections</span>
               </div>
-              <h2 className="text-xl font-serif mb-2 group-hover:text-primary transition-colors">{category.name}</h2>
+            </Link>
               <span className="text-xs text-muted-foreground uppercase tracking-widest">{productCount} Selections</span>
             </Link>
           );
