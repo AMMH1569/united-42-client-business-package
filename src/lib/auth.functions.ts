@@ -1,0 +1,187 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { restrictToRole } from "./auth.server";
+
+// --- Profiles ---
+
+export const getProfile = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', context.userId)
+      .single();
+      
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
+export const updateProfile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .input(z.object({
+    full_name: z.string().optional(),
+    avatar_url: z.string().optional(),
+    phone: z.string().optional(),
+  }))
+  .handler(async ({ input, context }) => {
+    const { data, error } = await context.supabase
+      .from('profiles')
+      .update(input)
+      .eq('id', context.userId)
+      .select()
+      .single();
+      
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
+// --- Addresses ---
+
+export const getAddresses = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from('addresses')
+      .select('*')
+      .eq('user_id', context.userId)
+      .order('is_default', { ascending: false });
+      
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
+const addressSchema = z.object({
+  label: z.string().optional(),
+  full_name: z.string().min(1),
+  phone: z.string().min(1),
+  address_line1: z.string().min(1),
+  address_line2: z.string().optional(),
+  city: z.string().min(1),
+  state: z.string().optional(),
+  postal_code: z.string().optional(),
+  country: z.string().default('Myanmar'),
+  is_default: z.boolean().default(false),
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
+});
+
+export const addAddress = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .input(addressSchema)
+  .handler(async ({ input, context }) => {
+    // If setting as default, unset others first
+    if (input.is_default) {
+      await context.supabase
+        .from('addresses')
+        .update({ is_default: false })
+        .eq('user_id', context.userId);
+    }
+
+    const { data, error } = await context.supabase
+      .from('addresses')
+      .insert({ ...input, user_id: context.userId })
+      .select()
+      .single();
+      
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
+export const deleteAddress = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .input(z.object({ id: z.string() }))
+  .handler(async ({ input, context }) => {
+    const { error } = await context.supabase
+      .from('addresses')
+      .delete()
+      .eq('id', input.id)
+      .eq('user_id', context.userId);
+      
+    if (error) throw new Error(error.message);
+    return { success: true };
+  });
+
+// --- Orders ---
+
+export const getOrders = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    // We filter by customer_email which is tied to the auth user
+    const { data, error } = await context.supabase
+      .from('orders')
+      .select(`
+        *,
+        order_items (*)
+      `)
+      .eq('customer_email', context.claims.email)
+      .order('created_at', { ascending: false });
+      
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
+// --- Wishlist ---
+
+export const getWishlist = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from('wishlist')
+      .select(`
+        *,
+        product:products (*)
+      `)
+      .eq('user_id', context.userId);
+      
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
+export const toggleWishlist = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .input(z.object({ product_id: z.string() }))
+  .handler(async ({ input, context }) => {
+    const { data: existing } = await context.supabase
+      .from('wishlist')
+      .select('id')
+      .eq('user_id', context.userId)
+      .eq('product_id', input.product_id)
+      .maybeSingle();
+
+    if (existing) {
+      await context.supabase
+        .from('wishlist')
+        .delete()
+        .eq('id', existing.id);
+      return { added: false };
+    } else {
+      await context.supabase
+        .from('wishlist')
+        .insert({
+          user_id: context.userId,
+          product_id: input.product_id
+        });
+      return { added: true };
+    }
+  });
+
+// --- Admin ---
+
+export const getAdminStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth, restrictToRole(['admin', 'super_admin'])])
+  .handler(async ({ context }) => {
+    // This is a privileged operation
+    const [products, orders, customers] = await Promise.all([
+      context.supabase.from('products').select('id', { count: 'exact', head: true }),
+      context.supabase.from('orders').select('id', { count: 'exact', head: true }),
+      context.supabase.from('profiles').select('id', { count: 'exact', head: true }),
+    ]);
+
+    return {
+      productsCount: products.count || 0,
+      ordersCount: orders.count || 0,
+      customersCount: customers.count || 0,
+    };
+  });
