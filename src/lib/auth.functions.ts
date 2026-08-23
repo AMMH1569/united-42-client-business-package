@@ -170,14 +170,15 @@ export const getWishlist = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     // Ensure wishlist exists for user
-    let { data: wishlist } = await context.supabase
+    const supabase = context.supabase as any;
+    let { data: wishlist } = await supabase
       .from('wishlists')
       .select('id')
       .eq('user_id', context.userId)
       .maybeSingle();
 
     if (!wishlist) {
-      const { data: newWishlist } = await context.supabase
+      const { data: newWishlist } = await supabase
         .from('wishlists')
         .insert({ user_id: context.userId } as any)
         .select('id')
@@ -187,7 +188,7 @@ export const getWishlist = createServerFn({ method: "GET" })
 
     if (!wishlist) return [];
 
-    const { data, error } = await context.supabase
+    const { data, error } = await supabase
       .from('wishlist_items')
       .select(`
         *,
@@ -203,15 +204,16 @@ export const toggleWishlist = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ product_id: z.string() }).parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: input, context }) => {
+    const supabase = context.supabase as any;
     // Ensure wishlist exists
-    let { data: wishlist } = await context.supabase
+    let { data: wishlist } = await supabase
       .from('wishlists')
       .select('id')
       .eq('user_id', context.userId)
       .maybeSingle();
 
     if (!wishlist) {
-      const { data: newWishlist } = await context.supabase
+      const { data: newWishlist } = await supabase
         .from('wishlists')
         .insert({ user_id: context.userId } as any)
         .select('id')
@@ -221,7 +223,7 @@ export const toggleWishlist = createServerFn({ method: "POST" })
 
     if (!wishlist) throw new Error("Could not find or create wishlist");
 
-    const { data: existing } = await context.supabase
+    const { data: existing } = await supabase
       .from('wishlist_items')
       .select('id')
       .eq('wishlist_id', wishlist.id)
@@ -229,13 +231,13 @@ export const toggleWishlist = createServerFn({ method: "POST" })
       .maybeSingle();
 
     if (existing) {
-      await context.supabase
+      await supabase
         .from('wishlist_items')
         .delete()
         .eq('id', existing.id);
       return { added: false };
     } else {
-      await context.supabase
+      await supabase
         .from('wishlist_items')
         .insert({
           wishlist_id: wishlist.id,
