@@ -55,7 +55,7 @@ function ProductDetail() {
       <nav className="mb-8 flex text-xs font-bold uppercase tracking-widest text-muted-foreground/60">
         <Link to="/" className="hover:text-accent transition-colors">Home</Link>
         <span className="mx-2">/</span>
-        <Link to="/shop" className="hover:text-accent transition-colors">Shop</Link>
+        <Link to="/shop" search={{}} className="hover:text-accent transition-colors">Shop</Link>
         <span className="mx-2">/</span>
         <span className="text-accent">{product.name}</span>
       </nav>

@@ -59,7 +59,7 @@ export function Header() {
         <div className="hidden lg:flex lg:items-center lg:gap-8">
           {[
             { label: "Home", to: "/" },
-            { label: "Shop", to: "/shop" },
+            { label: "Shop", to: "/shop", search: {} },
             { label: "Brands", to: "/brands" },
             { label: "Categories", to: "/categories" },
             { label: "Promotions", to: "/promotions" },
@@ -70,6 +70,7 @@ export function Header() {
             <Link
               key={item.to}
               to={item.to as any}
+              search={(item as any).search}
               className="text-[11px] font-bold uppercase tracking-widest transition-colors hover:text-accent"
             >
               {item.label}
@@ -116,7 +117,7 @@ export function Header() {
                 <div className="flex-1 overflow-y-auto py-4">
                   {[
                     { label: "Home", to: "/" },
-                    { label: "Shop", to: "/shop" },
+                    { label: "Shop", to: "/shop", search: {} },
                     { label: "Brands", to: "/brands" },
                     { label: "Categories", to: "/categories" },
                     { label: "Promotions", to: "/promotions" },
@@ -130,6 +131,7 @@ export function Header() {
                     <Link
                       key={item.label}
                       to={item.to as any}
+                      search={(item as any).search}
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="flex items-center justify-between px-6 py-4 text-xs font-bold uppercase tracking-widest border-b border-border/50 transition-colors active:bg-accent/5"
                     >

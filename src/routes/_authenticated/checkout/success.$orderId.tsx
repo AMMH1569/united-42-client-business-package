@@ -135,6 +135,7 @@ function SuccessPage() {
       <div className="flex flex-col sm:flex-row gap-4 justify-center">
         <Link 
           to="/shop" 
+          search={{}}
           className="flex items-center justify-center gap-2 rounded-xl border border-border/50 bg-background/50 px-8 py-4 font-serif font-bold transition-all hover:bg-background/80"
         >
           <ShoppingBag className="h-5 w-5" />

@@ -50,7 +50,7 @@ function BrandDetail() {
       {products.length === 0 && (
         <div className="text-center py-20">
           <p className="text-muted-foreground">No products found for this brand.</p>
-          <Link to="/shop" className="mt-4 inline-block text-accent hover:underline font-bold uppercase tracking-widest text-xs">
+          <Link to="/shop" search={{}} className="mt-4 inline-block text-accent hover:underline font-bold uppercase tracking-widest text-xs">
             Back to Shop
           </Link>
         </div>
