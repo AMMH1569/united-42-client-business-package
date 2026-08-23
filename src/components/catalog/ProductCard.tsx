@@ -6,8 +6,13 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const primaryImage = product.images?.find((img: any) => img.sort_order === 0) || product.images?.[0];
+  // Use display_order or sort_order for primary image
+  const primaryImage = product.images?.find((img: any) => (img.display_order || img.sort_order) === 0) || product.images?.[0];
   const placeholder = "/placeholder.svg";
+
+  // Use base_price_usd or retail_price_usd
+  const price = product.retail_price_usd || product.base_price_usd;
+  const wholesalePrice = product.wholesale_price_usd;
 
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-lg border border-border/40 bg-card/30 backdrop-blur-sm transition-all duration-300 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/5">
@@ -31,7 +36,7 @@ export function ProductCard({ product }: ProductCardProps) {
               New
             </span>
           )}
-          {product.is_featured && (
+          {product.featured && (
             <span className="rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-primary-foreground uppercase shadow-lg">
               Featured
             </span>
@@ -84,9 +89,9 @@ export function ProductCard({ product }: ProductCardProps) {
               {product.abv}% ABV
             </span>
           )}
-          {product.size && (
+          {(product.volume_ml || product.size) && (
             <span className="flex items-center gap-1 border-l border-border/50 pl-4">
-              {product.size}
+              {product.volume_ml ? `${product.volume_ml}ml` : product.size}
             </span>
           )}
         </div>
@@ -94,12 +99,12 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="mt-auto flex items-end justify-between border-t border-border/20 pt-4">
           <div className="flex flex-col">
             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Retail</span>
-            <span className="font-serif text-xl font-bold text-accent">${product.price}</span>
+            <span className="font-serif text-xl font-bold text-accent">${price}</span>
           </div>
-          {product.wholesale_price && (
+          {wholesalePrice && (
             <div className="flex flex-col items-end">
               <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Wholesale</span>
-              <span className="text-sm font-medium text-muted-foreground">${product.wholesale_price}</span>
+              <span className="text-sm font-medium text-muted-foreground">${wholesalePrice}</span>
             </div>
           )}
         </div>
