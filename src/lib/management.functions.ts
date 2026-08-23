@@ -70,17 +70,8 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
     status: z.string(), // Database["public"]["Enums"]["order_status"]
     notes: z.string().optional(),
   }).parse)
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
-    // Check admin role
-    const { data: roleData } = await context.supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", context.userId)
-      .eq("role", "admin")
-      .maybeSingle();
-
-    if (!roleData) throw new Error("Unauthorized: Admin access required");
 
     // 1. Get current status
     const { data: order, error: oError } = await context.supabase
