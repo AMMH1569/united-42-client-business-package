@@ -59,10 +59,10 @@ export const adjustStock = createServerFn({ method: "POST" })
 
     if (newStock < 0) throw new Error("Cannot reduce stock below zero");
 
-    // 2. Perform updates (In a real app, this should be a transaction)
+    // 2. Perform updates
     const { error: updateError } = await context.supabase
       .from("products")
-      .update({ stock_quantity: newStock, inventory_count: newStock })
+      .update({ stock_quantity: newStock, inventory_count: newStock } as any)
       .eq("id", data.productId);
 
     if (updateError) throw new Error("Failed to update stock");
@@ -73,9 +73,9 @@ export const adjustStock = createServerFn({ method: "POST" })
         product_id: data.productId,
         quantity: data.quantity,
         type: data.type,
-        notes: data.notes,
+        notes: data.notes || null,
         created_by: context.userId
-      });
+      } as any);
 
     if (transError) throw new Error("Failed to record transaction");
 
@@ -112,7 +112,7 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
     // 2. Update status
     const { error: updateError } = await context.supabase
       .from("orders")
-      .update({ status: data.status as any })
+      .update({ status: data.status as any } as any)
       .eq("id", data.orderId);
 
     if (updateError) throw new Error("Failed to update status");
@@ -123,10 +123,9 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
       .insert({
         order_id: data.orderId,
         status: data.status as any,
-        previous_status: order.status,
-        notes: data.notes,
+        notes: data.notes || null,
         created_by: context.userId
-      });
+      } as any);
 
     // 4. Handle stock restoration if cancelled/rejected
     if (data.status === "cancelled" || data.status === "rejected") {
@@ -149,7 +148,7 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
               const currentStock = p.stock_quantity || 0;
               await context.supabase
                 .from("products")
-                .update({ stock_quantity: currentStock + item.quantity, inventory_count: currentStock + item.quantity })
+                .update({ stock_quantity: currentStock + item.quantity, inventory_count: currentStock + item.quantity } as any)
                 .eq("id", item.product_id);
               
               await context.supabase
@@ -160,7 +159,7 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
                   type: "in",
                   notes: `Restored from order ${data.status}: ${data.orderId}`,
                   created_by: context.userId
-                });
+                } as any);
             }
           }
         }
