@@ -179,7 +179,12 @@ function AccountPage() {
                                 }`}>
                                   {order.payment_method.replace('_', ' ')}
                                 </span>
-                              </div>
+                                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-tighter ${
+                                    order.payment_status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-amber-500/10 text-amber-500 border-amber-500/20'
+                                  }`}>
+                                    Pay: {order.payment_status || 'pending'}
+                                  </span>
+                                </div>
                             </div>
                             <div className="flex items-center gap-6">
                               <div className="text-right">
