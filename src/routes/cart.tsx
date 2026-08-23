@@ -194,11 +194,13 @@ function CartPage() {
                   Exchange Rate 
                   <Info className="h-3 w-3 cursor-help" />
                 </span>
-                <span>$1 = {rate.toLocaleString()} MMK</span>
+                <span>$1 = {formatMMK(rate)} MMK</span>
               </div>
-              <div className="flex justify-between text-accent font-bold bg-accent/5 p-3 rounded-lg border border-accent/10">
-                <span>MMK Equivalent</span>
-                <span>{(cart.total * rate).toLocaleString()} MMK</span>
+              <div className="flex justify-between items-center p-4 bg-accent/5 rounded-xl border border-accent/20 my-4">
+                <div>
+                  <span className="block text-[10px] font-bold text-accent uppercase tracking-[0.2em] mb-1">MMK Equivalent</span>
+                  <span className="text-2xl font-serif text-accent font-bold">{formatMMK(cart.total * rate)} MMK</span>
+                </div>
               </div>
               <div className="flex justify-between text-muted-foreground">
                 <span>Shipping</span>
