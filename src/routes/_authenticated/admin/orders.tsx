@@ -374,8 +374,18 @@ function AdminOrdersPage() {
                           <div className="h-2 w-2 rounded-full bg-accent mt-1.5 shrink-0" />
                           <div className="space-y-1">
                             <div className="flex items-center gap-3">
-                              <span className="text-sm font-bold uppercase tracking-wider">{history.status.replace('_', ' ')}</span>
-                              <span className="text-[10px] text-muted-foreground">{new Date(history.created_at).toLocaleString()}</span>
+                              <div className="flex flex-col">
+                                <div className="flex items-center gap-3">
+                                  <span className="text-sm font-bold uppercase tracking-wider">{history.status.replace('_', ' ')}</span>
+                                  {history.previous_status && (
+                                    <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                                      <ChevronRight className="h-2 w-2" />
+                                      from {history.previous_status.replace('_', ' ')}
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="text-[10px] text-muted-foreground">{new Date(history.created_at).toLocaleString()}</span>
+                              </div>
                             </div>
                             {history.notes && <p className="text-xs text-muted-foreground italic">"{history.notes}"</p>}
                             <p className="text-[9px] text-accent font-bold uppercase tracking-tighter">Changed by {history.profiles?.full_name || 'Admin'}</p>
