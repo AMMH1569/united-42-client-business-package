@@ -4,8 +4,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { formatMMK } from "@/lib/commerce.server";
 
+import { z } from "zod";
+
 const getOrderById = createServerFn({ method: "GET" })
-  .inputValidator(z => z)
+  .inputValidator((data) => z.string().parse(data))
   .handler(async ({ data: orderNumber }) => {
     const { data, error } = await supabase
       .from("orders")
