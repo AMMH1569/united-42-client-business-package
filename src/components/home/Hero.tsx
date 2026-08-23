@@ -26,8 +26,6 @@ export function Hero() {
         <p className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
           International spirits and beverage essentials for retail and wholesale customers across Myanmar.
         </p>
-          
-        </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
             <Link to="/shop">
