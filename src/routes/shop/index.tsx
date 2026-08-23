@@ -59,8 +59,9 @@ function ShopPage() {
       if (search.q && !p.name.toLowerCase().includes(search.q.toLowerCase())) return false;
       if (search.category && p.categorySlug !== search.category) return false;
       if (search.brand && p.brandSlug !== search.brand) return false;
-      if (search.minPrice && p.priceTiers[0].unitPrice < search.minPrice) return false;
-      if (search.maxPrice && p.priceTiers[0].unitPrice > search.maxPrice) return false;
+      const basePrice = p.priceTiers[0]?.unitPrice ?? 0;
+      if (search.minPrice && basePrice < search.minPrice) return false;
+      if (search.maxPrice && basePrice > search.maxPrice) return false;
       return true;
     }).sort((a, b) => {
       const aPrice = a.priceTiers[0]?.unitPrice || 0;
