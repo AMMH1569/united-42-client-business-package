@@ -10,9 +10,9 @@ const getWishlist = createServerFn({ method: "GET" }).handler(async () => {
   if (!session) return [];
 
   const { data: wishlistItems } = await supabase
-    .from("wishlist_items")
+    .from("wishlist")
     .select("*, products(*, brands(*))")
-    .eq("wishlist_id", (await supabase.from("wishlists").select("id").eq("user_id", session.user.id).single()).data?.id);
+    .eq("user_id", session.user.id);
   
   return wishlistItems || [];
 });

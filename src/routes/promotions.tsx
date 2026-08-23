@@ -7,9 +7,9 @@ import { ProductCard } from "@/components/catalog/ProductCard";
 const getPromotions = createServerFn({ method: "GET" }).handler(async () => {
   const { data: promotions } = await supabase
     .from("promotions")
-    .select("*, products(*)")
-    .eq("is_active", true)
-    .gte("end_date", new Date().toISOString());
+    .select("*")
+    .eq("active", true)
+    .gte("expires_at", new Date().toISOString());
   
   return promotions || [];
 });
@@ -58,17 +58,23 @@ function PromotionsPage() {
             <section key={promo.id} className="space-y-12">
               <div className="flex flex-col md:flex-row justify-between items-end border-b border-border/30 pb-8 gap-6">
                 <div className="space-y-2">
-                  <h2 className="font-serif text-4xl text-primary">{promo.name}</h2>
+                  <h2 className="font-serif text-4xl text-primary">{promo.title}</h2>
                   <p className="text-muted-foreground max-w-xl">{promo.description}</p>
                 </div>
-                <div className="text-right">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent block mb-2">Offer Valid Until</span>
-                  <span className="font-serif text-xl">{new Date(promo.end_date).toLocaleDateString()}</span>
-                </div>
+                {promo.expires_at && (
+                  <div className="text-right">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent block mb-2">Offer Valid Until</span>
+                    <span className="font-serif text-xl">{new Date(promo.expires_at).toLocaleDateString()}</span>
+                  </div>
+                )}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                {/* Fallback if product logic needs expansion */}
-                <p className="col-span-full text-center text-muted-foreground py-10 italic">Premium selections curated for this promotion.</p>
+              <div className="text-center py-10 bg-accent/5 rounded-3xl">
+                <p className="italic text-muted-foreground">Curated selections for {promo.title} will appear here.</p>
+                {promo.link_url && (
+                  <a href={promo.link_url} className="mt-4 inline-block text-accent hover:underline uppercase tracking-widest text-xs font-bold">
+                    View Collection
+                  </a>
+                )}
               </div>
             </section>
           ))}
