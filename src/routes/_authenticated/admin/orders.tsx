@@ -16,7 +16,8 @@ import {
   Box,
   ChevronRight,
   Eye,
-  MessageSquare
+  MessageSquare,
+  User
 } from "lucide-react";
 import { useState } from "react";
 import { formatMMK } from "@/lib/commerce.server";
