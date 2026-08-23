@@ -26,7 +26,7 @@ export function Footer() {
           <div className="space-y-6">
             <h4 className="text-[10px] font-bold tracking-[0.3em] text-primary uppercase">Shop Collection</h4>
             <ul className="space-y-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              <li><Link to="/shop" className="hover:text-accent transition-colors">All Products</Link></li>
+              <li><Link to="/shop" search={{}} className="hover:text-accent transition-colors">All Products</Link></li>
               <li><Link to="/brands" className="hover:text-accent transition-colors">Featured Brands</Link></li>
               <li><Link to="/categories" className="hover:text-accent transition-colors">Categories</Link></li>
               <li><Link to="/promotions" className="hover:text-accent transition-colors">Promotions</Link></li>

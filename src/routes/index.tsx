@@ -195,7 +195,7 @@ function Index() {
       <section className="mx-auto max-w-7xl px-4 md:px-6">
         <div className="mb-12 flex items-end justify-between">
           <h2 className="text-3xl font-serif font-medium md:text-5xl">Featured Selection</h2>
-          <Link to="/shop" className="text-xs font-bold uppercase tracking-widest text-accent underline underline-offset-4">View All</Link>
+          <Link to="/shop" search={{}} className="text-xs font-bold uppercase tracking-widest text-accent underline underline-offset-4">View All</Link>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {/* @ts-ignore */}

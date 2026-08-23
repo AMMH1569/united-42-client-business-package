@@ -8,7 +8,7 @@ export function MobileNav() {
         <Home className="h-5 w-5" />
         <span className="text-[10px] font-medium uppercase tracking-tighter">Home</span>
       </Link>
-      <Link to="/shop" className="flex flex-col items-center gap-1 p-2 text-muted-foreground [&.active]:text-primary">
+      <Link to="/shop" search={{}} className="flex flex-col items-center gap-1 p-2 text-muted-foreground [&.active]:text-primary">
         <Grid className="h-5 w-5" />
         <span className="text-[10px] font-medium uppercase tracking-tighter">Shop</span>
       </Link>

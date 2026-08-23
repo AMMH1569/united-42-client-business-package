@@ -29,7 +29,7 @@ export function Hero() {
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
-            <Link to="/shop">
+            <Link to="/shop" search={{}}>
               Shop Products <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
