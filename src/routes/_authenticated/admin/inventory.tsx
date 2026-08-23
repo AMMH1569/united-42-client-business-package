@@ -217,11 +217,14 @@ function InventoryAdminPage() {
                       </div>
                       <div className="flex flex-col">
                         <span className="font-serif text-lg leading-tight">{log.product?.name}</span>
-                        <p className="text-[9px] text-accent font-bold uppercase tracking-tighter mt-1">
-                          By {log.profiles?.full_name || 'Admin'}
-                        </p>
-                      </div>
-                        <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">{log.product?.sku || 'NO-SKU'}</span>
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className="text-[9px] text-accent font-bold uppercase tracking-tighter">
+                            By {log.profiles?.full_name || 'Admin'}
+                          </span>
+                          <span className="text-[9px] text-muted-foreground uppercase tracking-widest font-mono">
+                            {log.product?.sku || 'NO-SKU'}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
