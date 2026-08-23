@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { getCart } from "@/lib/cart.functions";
 import { getCurrentExchangeRate } from "@/lib/commerce.server";
+import { getProfile } from "@/lib/auth.functions";
 import { getAddresses, createOrder } from "@/lib/checkout.functions";
 import { 
   ArrowLeft, 
@@ -34,6 +35,10 @@ export const Route = createFileRoute("/checkout")({
       context.queryClient.ensureQueryData({
         queryKey: ["addresses"],
         queryFn: () => getAddresses(),
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["profile"],
+        queryFn: () => getProfile(),
       }),
     ]);
 
@@ -69,6 +74,11 @@ function CheckoutPage() {
   const { data: addresses } = useSuspenseQuery({
     queryKey: ["addresses"],
     queryFn: () => getAddresses(),
+  });
+
+  const { data: profile } = useSuspenseQuery({
+    queryKey: ["profile"],
+    queryFn: () => getProfile(),
   });
 
   const handleCreateOrder = async () => {
@@ -157,7 +167,7 @@ function CheckoutPage() {
                       <input 
                         type="text" 
                         readOnly 
-                        defaultValue="Loading..." 
+                        defaultValue={profile?.full_name || ""} 
                         className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:ring-1 focus:ring-accent/50"
                       />
                     </div>
@@ -165,7 +175,8 @@ function CheckoutPage() {
                       <label className="text-xs uppercase tracking-widest text-muted-foreground">Phone Number</label>
                       <input 
                         type="text" 
-                        placeholder="Enter phone number"
+                        readOnly
+                        defaultValue={profile?.phone || ""}
                         className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:ring-1 focus:ring-accent/50"
                       />
                     </div>
