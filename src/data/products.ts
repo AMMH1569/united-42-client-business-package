@@ -49,9 +49,9 @@ export const products: Product[] = Array.from({ length: 40 }).map((_, i) => {
   const brandList = ['macallan', 'hennessy', 'moutai', 'moet-chandon', 'johnnie-walker', 'patron', 'grey-goose', 'tanqueray'];
   const catList = ['whisky', 'cognac', 'wines-champagnes', 'baijiu', 'gin', 'liqueurs', 'tequila', 'vodka', 'rum', 'brandy', 'sake', 'spirits-others'];
   
-  const brandSlug = brandList[i % brandList.length];
-  const categorySlug = catList[i % catList.length];
-  const spiritName = SPIRIT_NAMES[i % SPIRIT_NAMES.length];
+  const brandSlug = brandList[i % brandList.length]!;
+  const categorySlug = catList[i % catList.length]!;
+  const spiritName = SPIRIT_NAMES[i % SPIRIT_NAMES.length]!;
   const basePrice = 45 + (i * 15) % 300;
   
   return {
