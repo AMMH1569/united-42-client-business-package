@@ -1,4 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createServerFn } from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
+import { formatMMK } from "@/lib/commerce.server";
+
+const getOrderById = createServerFn({ method: "GET" })
+  .inputValidator(z => z)
+  .handler(async ({ data: orderNumber }) => {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("*")
+      .eq("order_number", orderNumber)
+      .single();
+    
+    if (error) throw new Error(error.message);
+    return data;
+  });
 
 export const Route = createFileRoute("/checkout/success/$orderId")({
   head: ({ params }) => ({
@@ -9,6 +26,12 @@ export const Route = createFileRoute("/checkout/success/$orderId")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  loader: async ({ params, context }) => {
+    await context.queryClient.ensureQueryData({
+      queryKey: ["order", params.orderId],
+      queryFn: () => getOrderById({ data: params.orderId }),
+    });
+  },
   component: SuccessPage,
 });
 
