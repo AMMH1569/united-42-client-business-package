@@ -56,19 +56,25 @@ export function Header() {
             { label: "Shop", to: "/shop" },
             { label: "Brands", to: "/brands" },
             { label: "Categories", to: "/categories" },
-            { label: "Promotions", to: "/promotions" },
             { label: "Wholesale", to: "/wholesale" },
-            { label: "About", to: "/about" },
-            { label: "Contact", to: "/contact" },
-          ].map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="text-sm font-medium transition-colors hover:text-primary"
-            >
-              {item.label}
-            </Link>
-          ))}
+            { label: "Inventory", to: "/admin/inventory", adminOnly: true },
+            { label: "Orders", to: "/admin/orders", adminOnly: true },
+            { label: "Payments", to: "/admin/payments", adminOnly: true },
+          ].map((item) => {
+            // Very basic admin check - in a real app use roles from profile query
+            const isAdminPath = item.to.startsWith('/admin');
+            if (isAdminPath && !session) return null;
+            
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="text-sm font-medium transition-colors hover:text-primary"
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Right: Actions */}
