@@ -1,0 +1,95 @@
+import { supabase } from "@/integrations/supabase/client";
+
+export type PurchaseMode = "retail" | "wholesale";
+
+export interface PricingResult {
+  productId: string;
+  name: string;
+  sku: string | null;
+  brandName: string | null;
+  mode: PurchaseMode;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+  currency: string;
+  inStock: boolean;
+  inventoryCount: number | null;
+  minWholesaleQty: number | null;
+}
+
+/**
+ * Centralized pricing and stock validation service
+ */
+export async function calculateAndValidateItem(
+  productId: string,
+  mode: PurchaseMode,
+  quantity: number
+): Promise<PricingResult> {
+  // 1. Retrieve current database product info
+  const { data: product, error } = await supabase
+    .from("products")
+    .select("*, brand:brands(name)")
+    .eq("id", productId)
+    .single();
+
+  if (error || !product) {
+    throw new Error("Product not found or inaccessible");
+  }
+
+  // 2. Validate stock
+  const inventoryCount = product.inventory_count ?? product.stock_quantity ?? 0;
+  const inStock = product.in_stock !== false && inventoryCount >= quantity;
+
+  if (!inStock) {
+    throw new Error(`Insufficient stock for ${product.name}. Available: ${inventoryCount}`);
+  }
+
+  // 3. Validate purchasing mode and quantity thresholds
+  const minWholesaleQty = product.min_wholesale_qty ?? 24; // Default if not set
+  
+  if (mode === "wholesale" && quantity < minWholesaleQty) {
+    throw new Error(`Wholesale requires a minimum of ${minWholesaleQty} units.`);
+  }
+
+  // 4. Calculate price based on mode
+  // Never trust client prices, always use DB prices
+  const unitPrice = mode === "wholesale" 
+    ? (product.wholesale_price_usd ?? product.base_price_usd)
+    : (product.retail_price_usd ?? product.base_price_usd);
+
+  return {
+    productId: product.id,
+    name: product.name,
+    sku: product.sku,
+    brandName: (product.brand as any)?.name || null,
+    mode,
+    quantity,
+    unitPrice,
+    subtotal: unitPrice * quantity,
+    currency: "USD",
+    inStock,
+    inventoryCount,
+    minWholesaleQty
+  };
+}
+
+/**
+ * Get current exchange rate
+ */
+export async function getCurrentExchangeRate(): Promise<number> {
+  const { data, error } = await supabase
+    .from("exchange_rates")
+    .select("rate")
+    .eq("from_currency", "USD")
+    .eq("to_currency", "MMK")
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .single();
+
+  if (error || !data) {
+    // Fallback or handle error
+    return 3500; // Example fallback
+  }
+
+  return data.rate;
+}

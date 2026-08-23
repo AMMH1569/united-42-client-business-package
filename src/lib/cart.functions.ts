@@ -1,0 +1,184 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
+import { calculateAndValidateItem, type PurchaseMode } from "./commerce.server";
+
+const addToCartSchema = z.object({
+  productId: z.string(),
+  mode: z.enum(["retail", "wholesale"]),
+  quantity: z.number().min(1),
+});
+
+const updateCartSchema = z.object({
+  cartItemId: z.string(),
+  quantity: z.number().min(1),
+  mode: z.enum(["retail", "wholesale"]).optional(),
+});
+
+export const getOrCreateCart = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error("Unauthorized");
+
+    let { data: cart } = await supabase
+      .from("carts")
+      .select("id")
+      .eq("user_id", user.id)
+      .single();
+
+    if (!cart) {
+      const { data: newCart, error } = await supabase
+        .from("carts")
+        .insert({ user_id: user.id })
+        .select()
+        .single();
+      
+      if (error) throw new Error("Failed to create cart");
+      cart = newCart;
+    }
+
+    return cart;
+  });
+
+export const addToCart = createServerFn({ method: "POST" })
+  .inputValidator((data) => addToCartSchema.parse(data))
+  .handler(async ({ data }) => {
+    const cart = await getOrCreateCart();
+    
+    // 1. Server-side validation of price/stock/thresholds
+    await calculateAndValidateItem(data.productId, data.mode, data.quantity);
+
+    // 2. Check if item already exists with same mode
+    const { data: existingItem } = await supabase
+      .from("cart_items")
+      .select("id, quantity")
+      .eq("cart_id", cart.id)
+      .eq("product_id", data.productId)
+      .eq("purchasing_mode", data.mode)
+      .single();
+
+    if (existingItem) {
+      const newQty = existingItem.quantity + data.quantity;
+      // Re-validate for new quantity
+      await calculateAndValidateItem(data.productId, data.mode, newQty);
+      
+      const { error } = await supabase
+        .from("cart_items")
+        .update({ quantity: newQty })
+        .eq("id", existingItem.id);
+      
+      if (error) throw new Error("Failed to update cart item");
+    } else {
+      const { error } = await supabase
+        .from("cart_items")
+        .insert({
+          cart_id: cart.id,
+          product_id: data.productId,
+          purchasing_mode: data.mode,
+          quantity: data.quantity
+        });
+      
+      if (error) throw new Error("Failed to add to cart");
+    }
+
+    return { success: true };
+  });
+
+export const getCart = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+
+    const { data: cart } = await supabase
+      .from("carts")
+      .select(`
+        id,
+        cart_items (
+          id,
+          product_id,
+          quantity,
+          purchasing_mode,
+          product:products (
+            id,
+            name,
+            sku,
+            retail_price_usd,
+            wholesale_price_usd,
+            base_price_usd,
+            inventory_count,
+            min_wholesale_qty,
+            product_images (
+              url,
+              is_main,
+              display_order
+            ),
+            brand:brands (
+              name
+            )
+          )
+        )
+      `)
+      .eq("user_id", user.id)
+      .single();
+
+    if (!cart) return null;
+
+    // Calculate totals server-side for security and accuracy
+    const items = cart.cart_items.map((item: any) => {
+      const product = item.product;
+      const mode = item.purchasing_mode as PurchaseMode;
+      const unitPrice = mode === "wholesale" 
+        ? (product.wholesale_price_usd ?? product.base_price_usd)
+        : (product.retail_price_usd ?? product.base_price_usd);
+      
+      return {
+        ...item,
+        unitPrice,
+        subtotal: unitPrice * item.quantity
+      };
+    });
+
+    const total = items.reduce((sum, item) => sum + item.subtotal, 0);
+
+    return { ...cart, cart_items: items, total };
+  });
+
+export const updateCartItem = createServerFn({ method: "POST" })
+  .inputValidator((data) => updateCartSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { data: item } = await supabase
+      .from("cart_items")
+      .select("product_id, purchasing_mode")
+      .eq("id", data.cartItemId)
+      .single();
+
+    if (!item) throw new Error("Item not found");
+
+    const mode = data.mode || (item.purchasing_mode as PurchaseMode);
+    
+    // Server-side validation
+    await calculateAndValidateItem(item.product_id, mode, data.quantity);
+
+    const { error } = await supabase
+      .from("cart_items")
+      .update({ 
+        quantity: data.quantity,
+        purchasing_mode: mode
+      })
+      .eq("id", data.cartItemId);
+
+    if (error) throw new Error("Failed to update cart");
+    return { success: true };
+  });
+
+export const removeFromCart = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.string().parse(data))
+  .handler(async ({ data: cartItemId }) => {
+    const { error } = await supabase
+      .from("cart_items")
+      .delete()
+      .eq("id", cartItemId);
+
+    if (error) throw new Error("Failed to remove item");
+    return { success: true };
+  });
