@@ -32,6 +32,7 @@ const sidebarItems = [
   { label: "Exchange Rates", icon: RefreshCcw, href: "/admin/exchange-rates" },
   { label: "Promotions", icon: Zap, href: "/admin/promotions" },
   { label: "Collections", icon: Library, href: "/admin/collections" },
+  { label: "Articles", icon: FileText, href: "/admin/articles" },
   { label: "AI Knowledge", icon: DbIcon, href: "/admin/knowledge" },
 
   { label: "Settings", icon: Settings, href: "/admin/settings" },

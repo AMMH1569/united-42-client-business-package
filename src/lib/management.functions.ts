@@ -9,7 +9,7 @@ import { Database } from "@/integrations/supabase/types";
 export const getDashboardStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ context }) => {
-    const { data: orders } = await context.supabase.from("orders").select("id, total_amount, status, payment_status, created_at");
+    const { data: orders } = await context.supabase.from("orders").select("id, total_amount_usd, status, payment_status, created_at");
     const { count: productsCount } = await context.supabase.from("products").select("id", { count: "exact", head: true });
     const { count: customersCount } = await context.supabase.from("profiles").select("id", { count: "exact", head: true });
     const { data: lowStock } = await context.supabase.from("products").select("id, name, stock_quantity").lt("stock_quantity", 10);
@@ -25,7 +25,7 @@ export const getDashboardStats = createServerFn({ method: "GET" })
       .eq("payment_status", "pending")
       .order("created_at", { ascending: false });
 
-    const totalRevenue = orders?.reduce((sum: number, order: any) => sum + (order.total_amount || 0), 0) || 0;
+    const totalRevenue = orders?.reduce((sum: number, order: any) => sum + (order.total_amount_usd || 0), 0) || 0;
 
     return {
       totalOrders: orders?.length || 0,
@@ -46,18 +46,18 @@ export const createProduct = createServerFn({ method: "POST" })
     name: z.string().min(1),
     sku: z.string().min(1),
     description: z.string().optional(),
-    retail_price: z.number().min(0),
-    wholesale_price: z.number().min(0),
-    min_wholesale_qty: z.number().min(1),
+    base_price_usd: z.number().min(0),
+    retail_price_usd: z.number().min(0).optional(),
+    wholesale_price_usd: z.number().min(0).optional(),
+    min_wholesale_qty: z.number().min(1).optional(),
     stock_quantity: z.number().min(0),
     brand_id: z.string().optional(),
     category_id: z.string().optional(),
-    image_url: z.string().optional(),
     featured: z.boolean().default(false),
     is_new_arrival: z.boolean().default(true),
     origin: z.string().optional(),
-    volume: z.string().optional(),
-    abv: z.string().optional(),
+    volume_ml: z.number().optional(),
+    abv: z.number().optional(),
   }).parse)
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
@@ -255,3 +255,153 @@ export const getAdminCustomers = createServerFn({ method: "GET" })
     return data || [];
   });
 
+// --- Promotions Management ---
+
+export const createPromotion = createServerFn({ method: "POST" })
+  .inputValidator(z.object({
+    title: z.string().min(1),
+    description: z.string().optional(),
+    image_url: z.string().optional(),
+    link_url: z.string().optional(),
+    starts_at: z.string().optional(),
+    expires_at: z.string().optional(),
+    active: z.boolean().default(true),
+    discount_config: z.record(z.any()).optional(),
+  }).parse)
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: promotion, error } = await context.supabase
+      .from("promotions" as any)
+      .insert(data as any)
+      .select()
+      .single();
+    
+    if (error) throw new Error(error.message);
+    return promotion;
+  });
+
+export const updatePromotion = createServerFn({ method: "POST" })
+  .inputValidator(z.object({
+    id: z.string(),
+    data: z.record(z.any()),
+  }).parse)
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: promotion, error } = await context.supabase
+      .from("promotions" as any)
+      .update(data.data as any)
+      .eq("id", data.id)
+      .select()
+      .single();
+    
+    if (error) throw new Error(error.message);
+    return promotion;
+  });
+
+// --- Collections Management ---
+
+export const createCollection = createServerFn({ method: "POST" })
+  .inputValidator(z.object({
+    name: z.string().min(1),
+    slug: z.string().min(1),
+    description: z.string().optional(),
+    image_url: z.string().optional(),
+    is_published: z.boolean().default(false),
+    type: z.string().default('custom'),
+  }).parse)
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: collection, error } = await context.supabase
+      .from("collections" as any)
+      .insert(data as any)
+      .select()
+      .single();
+    
+    if (error) throw new Error(error.message);
+    return collection;
+  });
+
+export const updateCollectionProducts = createServerFn({ method: "POST" })
+  .inputValidator(z.object({
+    collectionId: z.string(),
+    productIds: z.array(z.string()),
+  }).parse)
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    // Delete existing
+    await context.supabase
+      .from("collection_products" as any)
+      .delete()
+      .eq("collection_id", data.collectionId);
+    
+    // Insert new
+    if (data.productIds.length > 0) {
+      const inserts = data.productIds.map((pid, index) => ({
+        collection_id: data.collectionId,
+        product_id: pid,
+        sort_order: index
+      }));
+      
+      const { error } = await context.supabase
+        .from("collection_products" as any)
+        .insert(inserts as any);
+      
+      if (error) throw new Error(error.message);
+    }
+    
+    return { success: true };
+  });
+
+// --- Articles Management ---
+
+export const createArticle = createServerFn({ method: "POST" })
+  .inputValidator(z.object({
+    title: z.string().min(1),
+    slug: z.string().min(1),
+    content: z.string().optional(),
+    excerpt: z.string().optional(),
+    featured_image: z.string().optional(),
+    published: z.boolean().default(false),
+    article_type: z.string().default('general'),
+    author_name: z.string().optional(),
+    seo_title: z.string().optional(),
+    seo_description: z.string().optional(),
+    keywords: z.array(z.string()).optional(),
+  }).parse)
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: article, error } = await context.supabase
+      .from("articles" as any)
+      .insert({
+        ...data,
+        published_at: data.published ? new Date().toISOString() : null
+      } as any)
+      .select()
+      .single();
+    
+    if (error) throw new Error(error.message);
+    return article;
+  });
+
+export const updateArticle = createServerFn({ method: "POST" })
+  .inputValidator(z.object({
+    id: z.string(),
+    data: z.record(z.any()),
+  }).parse)
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const updateData = { ...data.data };
+    if (updateData["published"] && !updateData["published_at"]) {
+      updateData["published_at"] = new Date().toISOString();
+    }
+
+    const { data: article, error } = await context.supabase
+      .from("articles" as any)
+      .update(updateData as any)
+      .eq("id", data.id)
+      .select()
+      .single();
+    
+    if (error) throw new Error(error.message);
+    return article;
+  });
