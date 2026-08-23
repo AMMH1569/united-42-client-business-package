@@ -5,19 +5,21 @@ import { supabase } from "@/integrations/supabase/client";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { Heart } from "lucide-react";
 
-const getWishlist = createServerFn({ method: "GET" }).handler(async () => {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return [];
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-  const { data: wishlistItems } = await supabase
-    .from("wishlist")
-    .select("*, products(*, brands(*))")
-    .eq("user_id", session.user.id);
-  
-  return wishlistItems || [];
-});
+const getWishlist = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: wishlistItems } = await context.supabase
+      .from("wishlist")
+      .select("*, products(*, brands(*))")
+      .eq("user_id", context.userId);
+    
+    return wishlistItems || [];
+  });
 
-export const Route = createFileRoute("/favorites")({
+
+export const Route = createFileRoute("/_authenticated/favorites")({
   head: () => ({
     meta: [
       { title: "My Favorites | UNITED 42 Collection" },

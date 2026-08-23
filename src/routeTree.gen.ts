@@ -16,13 +16,13 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BrandsRouteImport } from './routes/brands'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as PromotionsRouteImport } from './routes/promotions'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as WholesaleRouteImport } from './routes/wholesale'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated/cart'
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
+import { Route as AuthenticatedFavoritesRouteImport } from './routes/_authenticated/favorites'
 import { Route as BrandsSlugRouteImport } from './routes/brands.$slug'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
@@ -65,11 +65,6 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FavoritesRoute = FavoritesRouteImport.update({
-  id: '/favorites',
-  path: '/favorites',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PromotionsRoute = PromotionsRouteImport.update({
   id: '/promotions',
   path: '/promotions',
@@ -98,6 +93,11 @@ const AuthenticatedCartRoute = AuthenticatedCartRouteImport.update({
 const AuthenticatedCheckoutRoute = AuthenticatedCheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedFavoritesRoute = AuthenticatedFavoritesRouteImport.update({
+  id: '/favorites',
+  path: '/favorites',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const BrandsSlugRoute = BrandsSlugRouteImport.update({
@@ -145,13 +145,13 @@ export interface FileRoutesByFullPath {
   '/brands': typeof BrandsRouteWithChildren
   '/categories': typeof CategoriesRouteWithChildren
   '/contact': typeof ContactRoute
-  '/favorites': typeof FavoritesRoute
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
   '/wholesale': typeof WholesaleRoute
   '/account': typeof AuthenticatedAccountRoute
   '/cart': typeof AuthenticatedCartRoute
   '/checkout': typeof AuthenticatedCheckoutRouteWithChildren
+  '/favorites': typeof AuthenticatedFavoritesRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -167,13 +167,13 @@ export interface FileRoutesByTo {
   '/brands': typeof BrandsRouteWithChildren
   '/categories': typeof CategoriesRouteWithChildren
   '/contact': typeof ContactRoute
-  '/favorites': typeof FavoritesRoute
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
   '/wholesale': typeof WholesaleRoute
   '/account': typeof AuthenticatedAccountRoute
   '/cart': typeof AuthenticatedCartRoute
   '/checkout': typeof AuthenticatedCheckoutRouteWithChildren
+  '/favorites': typeof AuthenticatedFavoritesRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -191,13 +191,13 @@ export interface FileRoutesById {
   '/brands': typeof BrandsRouteWithChildren
   '/categories': typeof CategoriesRouteWithChildren
   '/contact': typeof ContactRoute
-  '/favorites': typeof FavoritesRoute
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
   '/wholesale': typeof WholesaleRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/cart': typeof AuthenticatedCartRoute
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRouteWithChildren
+  '/_authenticated/favorites': typeof AuthenticatedFavoritesRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -215,13 +215,13 @@ export interface FileRouteTypes {
     | '/brands'
     | '/categories'
     | '/contact'
-    | '/favorites'
     | '/promotions'
     | '/shop'
     | '/wholesale'
     | '/account'
     | '/cart'
     | '/checkout'
+    | '/favorites'
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
@@ -237,13 +237,13 @@ export interface FileRouteTypes {
     | '/brands'
     | '/categories'
     | '/contact'
-    | '/favorites'
     | '/promotions'
     | '/shop'
     | '/wholesale'
     | '/account'
     | '/cart'
     | '/checkout'
+    | '/favorites'
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
@@ -260,13 +260,13 @@ export interface FileRouteTypes {
     | '/brands'
     | '/categories'
     | '/contact'
-    | '/favorites'
     | '/promotions'
     | '/shop'
     | '/wholesale'
     | '/_authenticated/account'
     | '/_authenticated/cart'
     | '/_authenticated/checkout'
+    | '/_authenticated/favorites'
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
@@ -284,7 +284,6 @@ export interface RootRouteChildren {
   BrandsRoute: typeof BrandsRouteWithChildren
   CategoriesRoute: typeof CategoriesRouteWithChildren
   ContactRoute: typeof ContactRoute
-  FavoritesRoute: typeof FavoritesRoute
   PromotionsRoute: typeof PromotionsRoute
   ShopRoute: typeof ShopRoute
   WholesaleRoute: typeof WholesaleRoute
@@ -344,13 +343,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/favorites': {
-      id: '/favorites'
-      path: '/favorites'
-      fullPath: '/favorites'
-      preLoaderRoute: typeof FavoritesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/promotions': {
       id: '/promotions'
       path: '/promotions'
@@ -391,6 +383,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof AuthenticatedCheckoutRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/favorites': {
+      id: '/_authenticated/favorites'
+      path: '/favorites'
+      fullPath: '/favorites'
+      preLoaderRoute: typeof AuthenticatedFavoritesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/brands/$slug': {
@@ -463,6 +462,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedCartRoute: typeof AuthenticatedCartRoute
   AuthenticatedCheckoutRoute: typeof AuthenticatedCheckoutRouteWithChildren
+  AuthenticatedFavoritesRoute: typeof AuthenticatedFavoritesRoute
   AuthenticatedAdminExchangeRatesRoute: typeof AuthenticatedAdminExchangeRatesRoute
 }
 
@@ -470,6 +470,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedCartRoute: AuthenticatedCartRoute,
   AuthenticatedCheckoutRoute: AuthenticatedCheckoutRouteWithChildren,
+  AuthenticatedFavoritesRoute: AuthenticatedFavoritesRoute,
   AuthenticatedAdminExchangeRatesRoute: AuthenticatedAdminExchangeRatesRoute,
 }
 
@@ -508,7 +509,6 @@ const rootRouteChildren: RootRouteChildren = {
   BrandsRoute: BrandsRouteWithChildren,
   CategoriesRoute: CategoriesRouteWithChildren,
   ContactRoute: ContactRoute,
-  FavoritesRoute: FavoritesRoute,
   PromotionsRoute: PromotionsRoute,
   ShopRoute: ShopRoute,
   WholesaleRoute: WholesaleRoute,
