@@ -80,6 +80,7 @@ function CartPage() {
         <p className="mb-10 text-muted-foreground">Discover our premium selection of spirits and wines.</p>
         <Link 
           to="/shop" 
+          search={{}}
           className="inline-flex items-center gap-2 rounded-full bg-accent px-8 py-4 font-serif text-lg font-bold text-accent-foreground transition-all hover:bg-accent/90"
         >
           Return to Shop

@@ -126,7 +126,7 @@ function OrdersListPage() {
             <Package className="h-10 w-10" />
           </div>
           <p className="text-muted-foreground">You haven't placed any orders yet.</p>
-          <Link to="/shop" className="text-accent underline underline-offset-4 font-serif">Explore our collection</Link>
+          <Link to="/shop" search={{}} className="text-accent underline underline-offset-4 font-serif">Explore our collection</Link>
         </div>
       )}
     </div>
