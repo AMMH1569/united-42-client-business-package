@@ -6,18 +6,21 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/collections/$slug")({
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `${(loaderData as any)?.name || 'Collection'} | UNITED 42` },
-      { name: "description", content: (loaderData as any)?.description || "Curated premium beverage collections." },
-      { property: "og:title", content: (loaderData as any)?.name },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    const data = loaderData as any;
+    return {
+      meta: [
+        { title: `${data?.name || 'Collection'} | UNITED 42` },
+        { name: "description", content: data?.description || "Curated premium beverage collections." },
+        { property: "og:title", content: data?.name },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
   loader: async ({ params, context }) => {
     return await context.queryClient.ensureQueryData({
       queryKey: ["collection", params.slug],
-      queryFn: () => getCollectionBySlug({ data: params.slug }),
+      queryFn: () => getCollectionBySlug({ data: params.slug } as any),
     });
   },
   component: CollectionPage,
@@ -27,7 +30,7 @@ function CollectionPage() {
   const { slug } = Route.useParams();
   const { data: collection } = useSuspenseQuery({
     queryKey: ["collection", slug],
-    queryFn: () => getCollectionBySlug({ data: slug }),
+    queryFn: () => getCollectionBySlug({ data: slug } as any),
   });
 
   const collectionData = collection as any;

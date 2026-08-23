@@ -6,23 +6,25 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/articles/$slug")({
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `${(loaderData as any)?.article?.seo_title || (loaderData as any)?.article?.title || 'Article'} | UNITED 42` },
-      { name: "description", content: (loaderData as any)?.article?.seo_description || (loaderData as any)?.article?.excerpt },
-      { name: "keywords", content: (loaderData as any)?.article?.keywords?.join(", ") },
-      { property: "og:title", content: (loaderData as any)?.article?.title },
-      { property: "og:description", content: (loaderData as any)?.article?.excerpt },
-      { property: "og:image", content: (loaderData as any)?.article?.featured_image },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    const data = loaderData as any;
+    return {
+      meta: [
+        { title: `${data?.seo_title || data?.title || 'Article'} | UNITED 42` },
+        { name: "description", content: data?.seo_description || data?.excerpt },
+        { name: "keywords", content: data?.keywords?.join(", ") },
+        { property: "og:title", content: data?.title },
+        { property: "og:description", content: data?.excerpt },
+        { property: "og:image", content: data?.featured_image },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
   loader: async ({ params, context }) => {
-    const article = await context.queryClient.ensureQueryData({
+    return await context.queryClient.ensureQueryData({
       queryKey: ["article", params.slug],
-      queryFn: () => getArticleBySlug({ data: params.slug }),
+      queryFn: () => getArticleBySlug({ data: params.slug } as any),
     });
-    return { article };
   },
   component: ArticleDetailPage,
 });
@@ -31,7 +33,7 @@ function ArticleDetailPage() {
   const { slug } = Route.useParams();
   const { data: article } = useSuspenseQuery({
     queryKey: ["article", slug],
-    queryFn: () => getArticleBySlug({ data: slug }),
+    queryFn: () => getArticleBySlug({ data: slug } as any),
   });
 
   const articleData = article as any;
