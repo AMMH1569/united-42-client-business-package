@@ -180,7 +180,3 @@ function AdminDashboard() {
   );
 }
 
-// Helper utility (inline for now as it uses cn)
-function cn(...inputs: any[]) {
-  return inputs.filter(Boolean).join(" ");
-}
