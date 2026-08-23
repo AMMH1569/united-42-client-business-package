@@ -29,7 +29,7 @@ const shopSearchSchema = z.object({
   brand: z.string().optional(),
   minPrice: z.number().optional(),
   maxPrice: z.number().optional(),
-  sort: z.enum(['featured', 'price-asc', 'price-desc', 'name']).optional(),
+  sort: z.enum(['featured', 'newest', 'price-asc', 'price-desc', 'name']).optional(),
 }).catch({ sort: 'featured' });
 
 type ShopSearch = z.infer<typeof shopSearchSchema>;
