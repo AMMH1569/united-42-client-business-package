@@ -35,12 +35,12 @@ export const getAIKnowledge = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     let query = supabase.from('ai_knowledge' as any).select('*').order('created_at', { ascending: false });
     if (data.publishedOnly) {
-      query = query.eq('is_published' as any, true);
+      query = (query as any).eq('is_published' as any, true);
     }
     
     const { data: knowledge, error } = await query;
     if (error) throw new Error(error.message);
-    return knowledge as any[];
+    return (knowledge as any[]) || [];
   });
 
 export const upsertAIKnowledge = createServerFn({ method: "POST" })
@@ -60,7 +60,7 @@ export const upsertAIKnowledge = createServerFn({ method: "POST" })
       .single();
     
     if (error) throw new Error(error.message);
-    return result;
+    return result as any;
   });
 
 export const deleteAIKnowledge = createServerFn({ method: "POST" })
@@ -83,7 +83,7 @@ export const getConversationHistory = createServerFn({ method: "GET" })
       .order('created_at', { ascending: true });
     
     if (error) throw new Error(error.message);
-    return messages as any[];
+    return (messages as any[]) || [];
   });
 
 export const sendChatMessage = createServerFn({ method: "POST" })
@@ -152,11 +152,12 @@ export const sendChatMessage = createServerFn({ method: "POST" })
         conversation_id: conversationId,
         role: 'assistant',
         content: aiResponse
-      }).select().single();
+      }).select()
+      .single();
 
       if (saveError) throw new Error(saveError.message);
 
-      return { conversationId, message: savedMsg as any };
+      return { conversationId: conversationId!, message: savedMsg as any };
     } catch (err) {
       console.error('AI Error:', err);
       throw new Error('Failed to get AI response');
