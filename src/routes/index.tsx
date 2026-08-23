@@ -7,6 +7,7 @@ import { getCurrentExchangeRate, formatMMK } from "@/lib/commerce.server";
 import { TrendingUp, ShieldCheck, Truck, Clock, Search, ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { Button } from "@/components/ui/button";
 import { getFeaturedProducts, getNewArrivals, getActivePromotions, getBrands, getCategories } from "@/lib/catalog.functions";
 
 const getStats = createServerFn({ method: "GET" }).handler(async () => {
@@ -78,6 +79,26 @@ function Index() {
   const { data: rate } = useSuspenseQuery({
     queryKey: ["exchangeRate"],
     queryFn: () => getCurrentExchangeRate(),
+  });
+
+  const { data: featured } = useSuspenseQuery({
+    queryKey: ["featuredProducts"],
+    queryFn: () => getFeaturedProducts(),
+  });
+
+  const { data: arrivals } = useSuspenseQuery({
+    queryKey: ["newArrivals"],
+    queryFn: () => getNewArrivals(),
+  });
+
+  const { data: promotions } = useSuspenseQuery({
+    queryKey: ["promotions"],
+    queryFn: () => getActivePromotions(),
+  });
+
+  const { data: categories } = useSuspenseQuery({
+    queryKey: ["categories"],
+    queryFn: () => getCategories(),
   });
 
   return (
