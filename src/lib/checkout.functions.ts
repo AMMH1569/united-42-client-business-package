@@ -22,6 +22,8 @@ export const createOrder = createServerFn({ method: "POST" })
   .inputValidator(z.object({
     addressId: z.string(),
     paymentMethod: z.enum(["kbz_pay", "bank_transfer"]),
+    latitude: z.number().optional(),
+    longitude: z.number().optional(),
   }).parse)
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
@@ -76,14 +78,26 @@ export const createOrder = createServerFn({ method: "POST" })
         total_amount_mmk: totalUsd * rate,
         usd_mmk_rate: rate,
         payment_method: data.paymentMethod,
-        status: "placed",
-      })
+        status: "pending",
+        payment_status: "pending",
+        latitude: data.latitude || null,
+        longitude: data.longitude || null,
+        user_id: context.userId
+      } as any)
       .select()
       .single();
 
-    if (orderError) throw new Error("Failed to create order");
+    if (orderError) throw new Error("Failed to create order: " + orderError.message);
 
-    // 4. Create Order Items & Update Inventory
+    // 4. Record Initial History
+    await context.supabase.from("order_status_history").insert({
+      order_id: order.id,
+      status: "pending",
+      notes: "Order placed by customer",
+      created_by: context.userId
+    } as any);
+
+    // 5. Create Order Items & Update Inventory
     for (const item of validatedItems) {
       await context.supabase.from("order_items").insert({
         order_id: order.id,
@@ -100,14 +114,33 @@ export const createOrder = createServerFn({ method: "POST" })
         mmk_equivalent: item.subtotal * rate,
       });
 
-      // Update Inventory
+      // Update Inventory with safe decrement
+      const { data: p } = await context.supabase
+        .from("products")
+        .select("stock_quantity")
+        .eq("id", item.product_id)
+        .single();
+      
+      const newStock = Math.max(0, (p?.stock_quantity || 0) - item.quantity);
+      
       await context.supabase.from("products").update({
-        inventory_count: (item.inventoryCount || 0) - item.quantity
-      }).eq("id", item.product_id);
+        stock_quantity: newStock,
+        inventory_count: newStock
+      } as any).eq("id", item.product_id);
+
+      // Record inventory transaction
+      await context.supabase.from("inventory_transactions").insert({
+        product_id: item.product_id,
+        quantity: item.quantity,
+        type: "out",
+        previous_quantity: p?.stock_quantity || 0,
+        notes: `Order ${orderNumber}`,
+        created_by: context.userId
+      } as any);
     }
 
-    // 5. Clear Cart
+    // 6. Clear Cart
     await context.supabase.from("cart_items").delete().eq("cart_id", cart.id);
 
-    return { orderId: order.id, orderNumber, id: order.id }; // Added 'id' for compatibility with success route param if needed
+    return { orderId: order.id, orderNumber, id: order.id };
   });

@@ -179,20 +179,27 @@ function AccountPage() {
                                 }`}>
                                   {order.payment_method.replace('_', ' ')}
                                 </span>
-                              </div>
+                                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-tighter ${
+                                    order.payment_status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-amber-500/10 text-amber-500 border-amber-500/20'
+                                  }`}>
+                                    Pay: {order.payment_status || 'pending'}
+                                  </span>
+                                </div>
                             </div>
                             <div className="flex items-center gap-6">
                               <div className="text-right">
                                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 block">Status</span>
-                                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold border ${
+                                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold border uppercase ${
                                   order.status === 'pending' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' :
-                                  order.status === 'processing' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' :
-                                  order.status === 'shipped' ? 'bg-purple-500/10 text-purple-500 border-purple-500/20' :
-                                  order.status === 'delivered' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
+                                  order.status === 'payment_review' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' :
+                                  order.status === 'payment_confirmed' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
+                                  order.status === 'preparing' ? 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20' :
+                                  order.status === 'dispatched' ? 'bg-purple-500/10 text-purple-500 border-purple-500/20' :
+                                  order.status === 'delivered' ? 'bg-emerald-500 text-white border-emerald-600' :
                                   'bg-muted/10 text-muted-foreground border-border/20'
                                 }`}>
                                   {order.status === 'delivered' ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
-                                  {order.status.toUpperCase()}
+                                  {order.status.replace('_', ' ')}
                                 </span>
                               </div>
                               <div className="text-right">
@@ -219,7 +226,7 @@ function AccountPage() {
                                   {order.order_items?.map((item: any) => (
                                     <div key={item.id} className="flex justify-between text-sm py-1 border-b border-border/10 last:border-0">
                                       <span className="text-muted-foreground">{item.product_name} x {item.quantity}</span>
-                                      <span className="font-serif">${item.unit_price.toFixed(2)}</span>
+                                      <span className="font-serif">${(item.unit_price_usd || 0).toFixed(2)}</span>
                                     </div>
                                   ))}
                                 </div>
@@ -241,12 +248,12 @@ function AccountPage() {
                                 to="/checkout/success/$orderId" 
                                 params={{ orderId: order.order_number }}
                                 className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl border transition-all text-xs uppercase tracking-widest font-bold ${
-                                  order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer')
+                                  order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer') && !order.payment_proof_url
                                     ? 'bg-accent text-white border-accent hover:bg-accent/90'
                                     : 'border-border/40 hover:border-accent text-foreground'
                                 }`}
                               >
-                                {order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer') ? (
+                                {order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer') && !order.payment_proof_url ? (
                                   <>
                                     Upload Payment Proof
                                     <FileText className="h-4 w-4" />

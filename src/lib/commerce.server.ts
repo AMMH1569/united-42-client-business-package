@@ -37,10 +37,10 @@ export async function calculateAndValidateItem(
   }
 
   // 2. Validate stock
-  const inventoryCount = product.inventory_count ?? product.stock_quantity ?? 0;
-  const inStock = product.in_stock !== false && inventoryCount >= quantity;
+  const inventoryCount = product.stock_quantity ?? 0;
+  const isAvailable = product.in_stock !== false && inventoryCount >= quantity;
 
-  if (!inStock) {
+  if (!isAvailable) {
     throw new Error(`Insufficient stock for ${product.name}. Available: ${inventoryCount}`);
   }
 
@@ -67,7 +67,7 @@ export async function calculateAndValidateItem(
     unitPrice,
     subtotal: unitPrice * quantity,
     currency: "USD",
-    inStock,
+    inStock: isAvailable,
     inventoryCount,
     minWholesaleQty
   };

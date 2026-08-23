@@ -167,13 +167,13 @@ export const adminProcessPayment = createServerFn({ method: "POST" })
     if (paymentError) throw new Error(paymentError.message);
 
     // 3. Update order status
-    const orderStatus = input.status === 'confirmed' ? 'verified' : 'placed'; // 'placed' if rejected to allow retry? or 'cancelled'?
-    // Prompt says: "When rejected: Store rejection reason, Notify customer through the application's order status UI"
+    const orderStatus = input.status === 'confirmed' ? 'payment_confirmed' : 'rejected';
     
     const { error: orderError } = await context.supabase
       .from('orders')
       .update({ 
-        status: orderStatus
+        status: orderStatus as any,
+        payment_status: input.status as any
       } as any)
       .eq('id', payment.order_id);
 
