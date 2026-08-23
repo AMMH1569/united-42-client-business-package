@@ -149,25 +149,37 @@ export type Database = {
         Row: {
           country: string | null
           created_at: string | null
+          description: string | null
           id: string
           logo_url: string | null
           name: string
+          origin: string | null
+          seo_description: string | null
+          seo_title: string | null
           slug: string
         }
         Insert: {
           country?: string | null
           created_at?: string | null
+          description?: string | null
           id?: string
           logo_url?: string | null
           name: string
+          origin?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
           slug: string
         }
         Update: {
           country?: string | null
           created_at?: string | null
+          description?: string | null
           id?: string
           logo_url?: string | null
           name?: string
+          origin?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
           slug?: string
         }
         Relationships: []
@@ -245,6 +257,8 @@ export type Database = {
           id: string
           image_url: string | null
           name: string
+          seo_description: string | null
+          seo_title: string | null
           slug: string
         }
         Insert: {
@@ -253,6 +267,8 @@ export type Database = {
           id?: string
           image_url?: string | null
           name: string
+          seo_description?: string | null
+          seo_title?: string | null
           slug: string
         }
         Update: {
@@ -261,6 +277,8 @@ export type Database = {
           id?: string
           image_url?: string | null
           name?: string
+          seo_description?: string | null
+          seo_title?: string | null
           slug?: string
         }
         Relationships: []
@@ -672,6 +690,7 @@ export type Database = {
           display_order: number | null
           id: string
           product_id: string
+          sort_order: number | null
           url: string
         }
         Insert: {
@@ -680,6 +699,7 @@ export type Database = {
           display_order?: number | null
           id?: string
           product_id: string
+          sort_order?: number | null
           url: string
         }
         Update: {
@@ -688,6 +708,7 @@ export type Database = {
           display_order?: number | null
           id?: string
           product_id?: string
+          sort_order?: number | null
           url?: string
         }
         Relationships: [
@@ -748,12 +769,20 @@ export type Database = {
           images: string[] | null
           in_stock: boolean | null
           inventory_count: number | null
+          is_featured: boolean | null
+          is_new_arrival: boolean | null
           min_wholesale_qty: number | null
           name: string
           origin: string | null
           retail_price_usd: number | null
+          search_keywords: string[] | null
+          seo_description: string | null
+          seo_title: string | null
+          short_description: string | null
+          size: string | null
           sku: string | null
           slug: string
+          stock_quantity: number | null
           volume_ml: number | null
           wholesale_price_usd: number | null
         }
@@ -772,12 +801,20 @@ export type Database = {
           images?: string[] | null
           in_stock?: boolean | null
           inventory_count?: number | null
+          is_featured?: boolean | null
+          is_new_arrival?: boolean | null
           min_wholesale_qty?: number | null
           name: string
           origin?: string | null
           retail_price_usd?: number | null
+          search_keywords?: string[] | null
+          seo_description?: string | null
+          seo_title?: string | null
+          short_description?: string | null
+          size?: string | null
           sku?: string | null
           slug: string
+          stock_quantity?: number | null
           volume_ml?: number | null
           wholesale_price_usd?: number | null
         }
@@ -796,12 +833,20 @@ export type Database = {
           images?: string[] | null
           in_stock?: boolean | null
           inventory_count?: number | null
+          is_featured?: boolean | null
+          is_new_arrival?: boolean | null
           min_wholesale_qty?: number | null
           name?: string
           origin?: string | null
           retail_price_usd?: number | null
+          search_keywords?: string[] | null
+          seo_description?: string | null
+          seo_title?: string | null
+          short_description?: string | null
+          size?: string | null
           sku?: string | null
           slug?: string
+          stock_quantity?: number | null
           volume_ml?: number | null
           wholesale_price_usd?: number | null
         }
@@ -1080,6 +1125,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "customer" | "super_admin"
