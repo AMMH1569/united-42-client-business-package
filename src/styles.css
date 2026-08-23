@@ -11,7 +11,10 @@
   --color-background: oklch(0.16 0.008 60);
   --color-foreground: oklch(0.96 0.008 85);
 
-  --color-card: oklch(0.20 0.009 62);
+  --color-surface: oklch(0.20 0.009 62);
+  --color-surface-2: oklch(0.24 0.011 64);
+
+  --color-card: var(--color-surface);
   --color-card-foreground: oklch(0.96 0.008 85);
 
   --color-popover: oklch(0.20 0.009 62);
