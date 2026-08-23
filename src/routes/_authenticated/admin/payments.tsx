@@ -114,7 +114,7 @@ function AdminPaymentsPage() {
                         <div className="relative aspect-square rounded-xl overflow-hidden border border-border/50 cursor-pointer group/img">
                           {payment.payment_proofs?.[0] ? (
                             <img 
-                              src={`${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/payment-proofs/${payment.payment_proofs[0].image_url}`}
+                              src={`${import.meta.env['VITE_SUPABASE_URL']}/storage/v1/object/public/payment-proofs/${payment.payment_proofs[0].image_url}`}
                               alt="Proof"
                               className="w-full h-full object-cover transition-transform duration-500 group-hover/img:scale-110"
                             />
