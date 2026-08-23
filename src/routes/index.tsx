@@ -199,8 +199,8 @@ function Index() {
       {promotions.length > 0 && (
          <section className="mx-auto max-w-7xl px-4 md:px-6">
             <div className="rounded-3xl bg-accent p-12 text-white">
-              <h2 className="font-serif text-4xl mb-4">{promotions[0].title}</h2>
-              <p className="opacity-90 max-w-lg mb-8">{promotions[0].description}</p>
+              <h2 className="font-serif text-4xl mb-4">{promotions[0]?.title}</h2>
+              <p className="opacity-90 max-w-lg mb-8">{promotions[0]?.description}</p>
               <Button asChild variant="secondary">
                 <Link to="/promotions">View Offer</Link>
               </Button>
