@@ -19,12 +19,12 @@ export const getProfile = createServerFn({ method: "GET" })
   });
 
 export const updateProfile = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .input(z.object({
+  .validator(z.object({
     full_name: z.string().optional(),
     avatar_url: z.string().optional(),
     phone: z.string().optional(),
   }))
+  .middleware([requireSupabaseAuth])
   .handler(async ({ input, context }) => {
     const { data, error } = await context.supabase
       .from('profiles')
@@ -68,8 +68,8 @@ const addressSchema = z.object({
 });
 
 export const addAddress = createServerFn({ method: "POST" })
+  .validator(addressSchema)
   .middleware([requireSupabaseAuth])
-  .input(addressSchema)
   .handler(async ({ input, context }) => {
     // If setting as default, unset others first
     if (input.is_default) {
@@ -90,8 +90,8 @@ export const addAddress = createServerFn({ method: "POST" })
   });
 
 export const deleteAddress = createServerFn({ method: "POST" })
+  .validator(z.object({ id: z.string() }))
   .middleware([requireSupabaseAuth])
-  .input(z.object({ id: z.string() }))
   .handler(async ({ input, context }) => {
     const { error } = await context.supabase
       .from('addresses')
@@ -108,6 +108,9 @@ export const deleteAddress = createServerFn({ method: "POST" })
 export const getOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    if (!context.claims.email) {
+      throw new Error('Unauthorized: No email associated with account');
+    }
     // We filter by customer_email which is tied to the auth user
     const { data, error } = await context.supabase
       .from('orders')
@@ -140,8 +143,8 @@ export const getWishlist = createServerFn({ method: "GET" })
   });
 
 export const toggleWishlist = createServerFn({ method: "POST" })
+  .validator(z.object({ product_id: z.string() }))
   .middleware([requireSupabaseAuth])
-  .input(z.object({ product_id: z.string() }))
   .handler(async ({ input, context }) => {
     const { data: existing } = await context.supabase
       .from('wishlist')
@@ -185,3 +188,4 @@ export const getAdminStats = createServerFn({ method: "GET" })
       customersCount: customers.count || 0,
     };
   });
+
