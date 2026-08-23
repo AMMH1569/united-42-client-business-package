@@ -53,7 +53,7 @@ export function AIAssistant() {
       });
       
       if (result) {
-        setConversationId(result.conversationId);
+        setConversationId(result.conversationId || null);
         setMessages(prev => [...prev, result.message]);
       }
     } catch (error) {
