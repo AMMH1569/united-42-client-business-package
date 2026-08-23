@@ -169,8 +169,9 @@ function CartPage() {
                   </div>
 
                   <div className="text-right">
-                    <p className="text-xs text-muted-foreground">Unit: ${item.unitPrice.toFixed(2)}</p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Subtotal</p>
                     <p className="font-serif text-2xl font-bold text-accent">${item.subtotal.toFixed(2)}</p>
+                    <p className="text-xs text-muted-foreground italic font-medium">{formatMMK(item.subtotal * rate)} MMK</p>
                   </div>
                 </div>
               </div>
