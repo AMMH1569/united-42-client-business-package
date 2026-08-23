@@ -3,9 +3,19 @@ import { Search, Heart, ShoppingCart, User, Menu, X, ChevronRight } from "lucide
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
+import { getCart } from "@/lib/cart.functions";
+
 
 export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { data: cart } = useQuery({
+    queryKey: ["cart"],
+    queryFn: () => getCart(),
+  });
+
+  const cartItemCount = cart?.cart_items?.length || 0;
+
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-md">
@@ -55,9 +65,12 @@ export function Header() {
           </Link>
           <Link to="/cart" className="relative p-2 transition-colors hover:text-primary">
             <ShoppingCart className="h-5 w-5" />
-            <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
-              0
-            </span>
+            {cartItemCount > 0 && (
+              <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground">
+                {cartItemCount}
+              </span>
+            )}
+
           </Link>
           <Link to="/account" className="hidden p-2 transition-colors hover:text-primary md:block">
             <User className="h-5 w-5" />
