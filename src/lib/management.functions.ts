@@ -25,7 +25,7 @@ export const getDashboardStats = createServerFn({ method: "GET" })
       .eq("payment_status", "pending")
       .order("created_at", { ascending: false });
 
-    const totalRevenue = orders?.reduce((sum, order) => sum + (order.total_amount || 0), 0) || 0;
+    const totalRevenue = orders?.reduce((sum: number, order: any) => sum + (order.total_amount || 0), 0) || 0;
 
     return {
       totalOrders: orders?.length || 0,
