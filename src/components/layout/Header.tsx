@@ -1,0 +1,114 @@
+import { Link } from "@tanstack/react-router";
+import { Search, Heart, ShoppingCart, User, Menu, X, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+
+export function Header() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-md">
+      {/* Announcement Bar */}
+      <div className="bg-primary py-2 text-center text-[10px] font-medium tracking-widest text-primary-foreground uppercase md:text-xs">
+        <span className="hidden md:inline">Yangon-wide delivery · Retail & wholesale supply · Quantity pricing</span>
+        <span className="md:hidden">Yangon delivery · Quantity pricing</span>
+      </div>
+
+      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-6">
+        {/* Left: Logo */}
+        <div className="flex flex-1 items-center">
+          <Link to="/" className="font-serif text-xl font-bold tracking-tight md:text-2xl">
+            UNITED 42
+          </Link>
+        </div>
+
+        {/* Center: Desktop Navigation */}
+        <div className="hidden lg:flex lg:items-center lg:gap-8">
+          {[
+            { label: "Home", to: "/" },
+            { label: "Shop", to: "/shop" },
+            { label: "Brands", to: "/brands" },
+            { label: "Categories", to: "/categories" },
+            { label: "Promotions", to: "/promotions" },
+            { label: "Wholesale", to: "/wholesale" },
+            { label: "About", to: "/about" },
+            { label: "Contact", to: "/contact" },
+          ].map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="text-sm font-medium transition-colors hover:text-primary"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+
+        {/* Right: Actions */}
+        <div className="flex flex-1 items-center justify-end gap-4">
+          <button className="hidden p-2 transition-colors hover:text-primary md:block">
+            <Search className="h-5 w-5" />
+          </button>
+          <Link to="/favorites" className="hidden p-2 transition-colors hover:text-primary md:block">
+            <Heart className="h-5 w-5" />
+          </Link>
+          <Link to="/cart" className="relative p-2 transition-colors hover:text-primary">
+            <ShoppingCart className="h-5 w-5" />
+            <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
+              0
+            </span>
+          </Link>
+          <Link to="/account" className="hidden p-2 transition-colors hover:text-primary md:block">
+            <User className="h-5 w-5" />
+          </Link>
+
+          {/* Mobile Menu Trigger */}
+          <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <button className="p-2 lg:hidden">
+                <Menu className="h-6 w-6" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[300px] border-r border-border bg-background p-0">
+              <div className="flex flex-col h-full">
+                <div className="flex items-center justify-between border-b p-4">
+                  <span className="font-serif text-xl font-bold">UNITED 42</span>
+                  <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(false)}>
+                    <X className="h-5 w-5" />
+                  </Button>
+                </div>
+                <div className="flex-1 overflow-y-auto py-4">
+                  {[
+                    { label: "Home", to: "/" },
+                    { label: "Shop", to: "/shop" },
+                    { label: "Brands", to: "/brands" },
+                    { label: "Categories", to: "/categories" },
+                    { label: "Promotions", to: "/promotions" },
+                    { label: "Wholesale", to: "/wholesale" },
+                    { label: "Favorites", to: "/favorites" },
+                    { label: "Track Order", to: "/account" },
+                    { label: "Account", to: "/account" },
+                    { label: "About", to: "/about" },
+                    { label: "Contact", to: "/contact" },
+                    { label: "FAQ", to: "/about" },
+                  ].map((item) => (
+                    <Link
+                      key={item.label}
+                      to={item.to}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="flex items-center justify-between px-6 py-4 text-lg font-medium border-b border-border/50 transition-colors active:bg-accent"
+                    >
+                      {item.label}
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </nav>
+    </header>
+  );
+}
