@@ -132,6 +132,7 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
                   product_id: item.product_id,
                   quantity: item.quantity,
                   type: "in",
+                  previous_quantity: currentStock,
                   notes: `Restored from order ${data.status}: ${data.orderId}`,
                   created_by: context.userId
                 } as any);
