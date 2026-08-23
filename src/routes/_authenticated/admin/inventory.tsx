@@ -51,7 +51,7 @@ function InventoryAdminPage() {
   });
 
   const mutation = useMutation({
-    mutationFn: adjustStock,
+    mutationFn: (args: { productId: string, quantity: number, type: "in" | "out" | "adjustment", notes?: string }) => adjustStock({ data: args }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["inventory-history"] });
       toast.success("Inventory adjusted successfully");
