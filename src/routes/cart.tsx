@@ -1,7 +1,7 @@
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getCart, updateCartItem, removeFromCart } from "@/lib/cart.functions";
-import { getCurrentExchangeRate } from "@/lib/commerce.server";
+import { getCurrentExchangeRate, formatMMK } from "@/lib/commerce.server";
 import { ShoppingCart, Trash2, Minus, Plus, ArrowRight, ShieldCheck, AlertTriangle, Info } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
