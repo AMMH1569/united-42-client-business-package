@@ -37,6 +37,16 @@ type ShopSearch = z.infer<typeof shopSearchSchema>;
 export const Route = createFileRoute('/shop/')({
   validateSearch: (search) => shopSearchSchema.parse(search),
   component: ShopPage,
+  head: () => ({
+    title: 'Shop Premium Spirits | UNITED 42',
+    meta: [
+      { name: 'description', content: 'Browse our exclusive collection of whisky, cognac, wines, and rare spirits. Premium delivery across Myanmar.' },
+      { property: 'og:title', content: 'Shop Premium Spirits | UNITED 42' },
+      { property: 'og:description', content: 'Explore the finest selection of premium beverages at UNITED 42.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' }
+    ],
+  }),
 });
 
 function ShopPage() {
