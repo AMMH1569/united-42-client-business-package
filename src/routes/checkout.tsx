@@ -1,0 +1,499 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { getCart } from "@/lib/cart.functions";
+import { getCurrentExchangeRate } from "@/lib/commerce.server";
+import { getAddresses, createOrder } from "@/lib/checkout.functions";
+import { 
+  ArrowLeft, 
+  ArrowRight, 
+  MapPin, 
+  CreditCard, 
+  CheckCircle2, 
+  Map as MapIcon,
+  ShieldCheck,
+  AlertTriangle,
+  Loader2,
+  Trash2,
+  Plus
+} from "lucide-react";
+import { toast } from "sonner";
+import { useNavigate } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/checkout")({
+  loader: async ({ context }) => {
+    const [cart, rate, addresses] = await Promise.all([
+      context.queryClient.ensureQueryData({
+        queryKey: ["cart"],
+        queryFn: () => getCart(),
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["exchangeRate"],
+        queryFn: () => getCurrentExchangeRate(),
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["addresses"],
+        queryFn: () => getAddresses(),
+      }),
+    ]);
+
+    if (!cart || cart.cart_items.length === 0) {
+      throw new Error("Cart is empty");
+    }
+
+    return { cart, rate, addresses };
+  },
+  component: CheckoutPage,
+});
+
+type CheckoutStep = "info" | "address" | "map" | "payment" | "review";
+
+function CheckoutPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [step, setStep] = useState<CheckoutStep>("info");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<"kbz_pay" | "bank_transfer">("kbz_pay");
+
+  const { data: cart } = useSuspenseQuery({
+    queryKey: ["cart"],
+    queryFn: () => getCart(),
+  });
+
+  const { data: rate } = useSuspenseQuery({
+    queryKey: ["exchangeRate"],
+    queryFn: () => getCurrentExchangeRate(),
+  });
+
+  const { data: addresses } = useSuspenseQuery({
+    queryKey: ["addresses"],
+    queryFn: () => getAddresses(),
+  });
+
+  const handleCreateOrder = async () => {
+    if (!selectedAddressId) {
+      toast.error("Please select a delivery address");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const result = await createOrder({ 
+        data: { 
+          addressId: selectedAddressId, 
+          paymentMethod 
+        } 
+      });
+      toast.success("Order placed successfully!");
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      navigate({ to: "/account" }); // For now, redirect to account until success page is built
+    } catch (e: any) {
+      toast.error(e.message || "Failed to create order");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const steps: { key: CheckoutStep; label: string }[] = [
+    { key: "info", label: "Customer" },
+    { key: "address", label: "Delivery" },
+    { key: "map", label: "Location" },
+    { key: "payment", label: "Payment" },
+    { key: "review", label: "Review" },
+  ];
+
+  return (
+    <div className="container mx-auto px-4 py-20 min-h-screen">
+      <div className="max-w-6xl mx-auto">
+        <h1 className="text-5xl font-serif mb-12">Checkout</h1>
+
+        {/* Stepper */}
+        <div className="mb-16 flex items-center justify-between max-w-2xl mx-auto relative">
+          <div className="absolute top-1/2 left-0 w-full h-[1px] bg-border -z-10" />
+          {steps.map((s, i) => (
+            <div key={s.key} className="flex flex-col items-center gap-2">
+              <div 
+                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-500 ${
+                  step === s.key 
+                    ? "bg-accent border-accent text-accent-foreground scale-110 shadow-[0_0_20px_rgba(202,138,4,0.3)]" 
+                    : steps.findIndex(x => x.key === step) > i
+                    ? "bg-primary border-primary text-primary-foreground"
+                    : "bg-background border-border text-muted-foreground"
+                }`}
+              >
+                {steps.findIndex(x => x.key === step) > i ? (
+                  <CheckCircle2 className="h-6 w-6" />
+                ) : (
+                  <span className="font-serif font-bold">{i + 1}</span>
+                )}
+              </div>
+              <span className={`text-[10px] font-bold uppercase tracking-widest ${
+                step === s.key ? "text-accent" : "text-muted-foreground"
+              }`}>
+                {s.label}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+          {/* Main Content */}
+          <div className="lg:col-span-2 space-y-8">
+            <div className="rounded-2xl border border-border/40 bg-card/30 p-8 backdrop-blur-sm min-h-[400px]">
+              
+              {/* Step: Info */}
+              {step === "info" && (
+                <div className="space-y-8 animate-in fade-in duration-500">
+                  <h2 className="text-3xl font-serif flex items-center gap-3">
+                    Customer Information
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <label className="text-xs uppercase tracking-widest text-muted-foreground">Full Name</label>
+                      <input 
+                        type="text" 
+                        readOnly 
+                        defaultValue="Loading..." 
+                        className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:ring-1 focus:ring-accent/50"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs uppercase tracking-widest text-muted-foreground">Phone Number</label>
+                      <input 
+                        type="text" 
+                        placeholder="Enter phone number"
+                        className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:ring-1 focus:ring-accent/50"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-end pt-8">
+                    <button 
+                      onClick={() => setStep("address")}
+                      className="flex items-center gap-2 rounded-xl bg-accent px-8 py-3 font-serif font-bold text-accent-foreground transition-all hover:bg-accent/90"
+                    >
+                      Continue to Delivery
+                      <ArrowRight className="h-5 w-5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Step: Address */}
+              {step === "address" && (
+                <div className="space-y-8 animate-in fade-in duration-500">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-3xl font-serif flex items-center gap-3">
+                      <MapPin className="h-8 w-8 text-accent" />
+                      Delivery Address
+                    </h2>
+                    <button className="text-xs uppercase tracking-widest text-accent flex items-center gap-2 hover:opacity-80 transition-opacity">
+                      <Plus className="h-4 w-4" /> Add New
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4">
+                    {addresses.length > 0 ? (
+                      addresses.map((addr) => (
+                        <div 
+                          key={addr.id}
+                          onClick={() => setSelectedAddressId(addr.id)}
+                          className={`p-6 rounded-xl border transition-all cursor-pointer relative group ${
+                            selectedAddressId === addr.id 
+                              ? "bg-accent/5 border-accent shadow-[0_0_15px_rgba(202,138,4,0.1)]" 
+                              : "bg-background/40 border-border/50 hover:border-accent/30"
+                          }`}
+                        >
+                          <div className="flex items-start justify-between">
+                            <div className="space-y-1">
+                              <p className="font-bold">{addr.full_name}</p>
+                              <p className="text-sm text-muted-foreground">{addr.phone}</p>
+                              <p className="text-sm mt-2">{addr.address_line1}, {addr.city}</p>
+                            </div>
+                            {selectedAddressId === addr.id && (
+                              <CheckCircle2 className="h-6 w-6 text-accent" />
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="py-12 text-center space-y-4">
+                        <MapPin className="h-12 w-12 text-muted-foreground/30 mx-auto" />
+                        <p className="text-muted-foreground">No saved addresses found.</p>
+                        <button className="px-6 py-2 border border-accent text-accent rounded-full text-sm font-bold uppercase tracking-widest">
+                          Add Address
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex justify-between pt-8">
+                    <button 
+                      onClick={() => setStep("info")}
+                      className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      <ArrowLeft className="h-5 w-5" /> Back
+                    </button>
+                    <button 
+                      onClick={() => setStep("map")}
+                      className="flex items-center gap-2 rounded-xl bg-accent px-8 py-3 font-serif font-bold text-accent-foreground transition-all hover:bg-accent/90"
+                    >
+                      Continue to Location
+                      <ArrowRight className="h-5 w-5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Step: Map */}
+              {step === "map" && (
+                <div className="space-y-8 animate-in fade-in duration-500">
+                  <h2 className="text-3xl font-serif flex items-center gap-3">
+                    <MapIcon className="h-8 w-8 text-accent" />
+                    Precise Location
+                  </h2>
+                  
+                  <div className="w-full aspect-video rounded-xl border border-border/50 bg-background/50 flex flex-col items-center justify-center space-y-4 relative overflow-hidden">
+                    <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?q=80&w=2066&auto=format&fit=crop')] bg-cover bg-center grayscale" />
+                    <MapPin className="h-12 w-12 text-accent relative z-10 animate-bounce" />
+                    <div className="text-center relative z-10 p-6 bg-background/80 backdrop-blur-sm rounded-xl border border-border/50 max-w-sm">
+                      <p className="text-sm font-bold mb-2">Map Integration Placeholder</p>
+                      <p className="text-xs text-muted-foreground">
+                        Clean configuration state: Map API credentials are not set. 
+                        In production, a real Google Maps or Mapbox interface will appear here.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-xs uppercase tracking-widest text-muted-foreground">Latitude</label>
+                      <input type="text" readOnly placeholder="16.8661" className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 text-muted-foreground" />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs uppercase tracking-widest text-muted-foreground">Longitude</label>
+                      <input type="text" readOnly placeholder="96.1951" className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 text-muted-foreground" />
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between pt-8">
+                    <button 
+                      onClick={() => setStep("address")}
+                      className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      <ArrowLeft className="h-5 w-5" /> Back
+                    </button>
+                    <button 
+                      onClick={() => setStep("payment")}
+                      className="flex items-center gap-2 rounded-xl bg-accent px-8 py-3 font-serif font-bold text-accent-foreground transition-all hover:bg-accent/90"
+                    >
+                      Continue to Payment
+                      <ArrowRight className="h-5 w-5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Step: Payment */}
+              {step === "payment" && (
+                <div className="space-y-8 animate-in fade-in duration-500">
+                  <h2 className="text-3xl font-serif flex items-center gap-3">
+                    <CreditCard className="h-8 w-8 text-accent" />
+                    Payment Method
+                  </h2>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div 
+                      onClick={() => setPaymentMethod("kbz_pay")}
+                      className={`p-6 rounded-2xl border transition-all cursor-pointer flex flex-col items-center gap-4 text-center ${
+                        paymentMethod === "kbz_pay" 
+                          ? "bg-accent/5 border-accent shadow-[0_0_15px_rgba(202,138,4,0.1)]" 
+                          : "bg-background/40 border-border/50 hover:border-accent/30"
+                      }`}
+                    >
+                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                        paymentMethod === "kbz_pay" ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"
+                      }`}>
+                        <span className="font-bold">K</span>
+                      </div>
+                      <div>
+                        <p className="font-bold text-lg">KBZ Pay</p>
+                        <p className="text-xs text-muted-foreground mt-1">Manual verification via screenshot</p>
+                      </div>
+                      {paymentMethod === "kbz_pay" && <CheckCircle2 className="h-5 w-5 text-accent" />}
+                    </div>
+
+                    <div 
+                      onClick={() => setPaymentMethod("bank_transfer")}
+                      className={`p-6 rounded-2xl border transition-all cursor-pointer flex flex-col items-center gap-4 text-center ${
+                        paymentMethod === "bank_transfer" 
+                          ? "bg-accent/5 border-accent shadow-[0_0_15px_rgba(202,138,4,0.1)]" 
+                          : "bg-background/40 border-border/50 hover:border-accent/30"
+                      }`}
+                    >
+                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                        paymentMethod === "bank_transfer" ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"
+                      }`}>
+                        <CreditCard className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-lg">Bank Transfer</p>
+                        <p className="text-xs text-muted-foreground mt-1">Direct deposit to corporate account</p>
+                      </div>
+                      {paymentMethod === "bank_transfer" && <CheckCircle2 className="h-5 w-5 text-accent" />}
+                    </div>
+                  </div>
+
+                  <div className="p-6 rounded-xl border border-accent/20 bg-accent/5 flex gap-4">
+                    <AlertTriangle className="h-6 w-6 text-accent shrink-0" />
+                    <p className="text-xs text-muted-foreground italic">
+                      All payments require manual verification by our staff. You will be asked to upload a transfer screenshot after placing your order.
+                    </p>
+                  </div>
+
+                  <div className="flex justify-between pt-8">
+                    <button 
+                      onClick={() => setStep("map")}
+                      className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      <ArrowLeft className="h-5 w-5" /> Back
+                    </button>
+                    <button 
+                      onClick={() => setStep("review")}
+                      className="flex items-center gap-2 rounded-xl bg-accent px-8 py-3 font-serif font-bold text-accent-foreground transition-all hover:bg-accent/90"
+                    >
+                      Review Order
+                      <ArrowRight className="h-5 w-5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Step: Review */}
+              {step === "review" && (
+                <div className="space-y-8 animate-in fade-in duration-500">
+                  <h2 className="text-3xl font-serif">Order Review</h2>
+                  
+                  <div className="space-y-6">
+                    <div className="p-6 rounded-xl border border-border/50 bg-background/20 space-y-4">
+                      <div className="flex items-center justify-between border-b border-border/30 pb-4">
+                        <span className="text-xs uppercase tracking-widest text-muted-foreground">Delivery To</span>
+                        <button onClick={() => setStep("address")} className="text-[10px] text-accent font-bold uppercase">Change</button>
+                      </div>
+                      <div className="text-sm">
+                        {addresses.find(a => a.id === selectedAddressId) ? (
+                          <>
+                            <p className="font-bold">{addresses.find(a => a.id === selectedAddressId)?.full_name}</p>
+                            <p className="text-muted-foreground">{addresses.find(a => a.id === selectedAddressId)?.address_line1}</p>
+                            <p className="text-muted-foreground">{addresses.find(a => a.id === selectedAddressId)?.city}</p>
+                          </>
+                        ) : (
+                          <p className="text-destructive">Please select an address</p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="p-6 rounded-xl border border-border/50 bg-background/20 space-y-4">
+                      <div className="flex items-center justify-between border-b border-border/30 pb-4">
+                        <span className="text-xs uppercase tracking-widest text-muted-foreground">Payment Method</span>
+                        <button onClick={() => setStep("payment")} className="text-[10px] text-accent font-bold uppercase">Change</button>
+                      </div>
+                      <div className="text-sm font-bold flex items-center gap-2">
+                        {paymentMethod === "kbz_pay" ? "KBZ Pay" : "Bank Transfer"}
+                        <CheckCircle2 className="h-4 w-4 text-accent" />
+                      </div>
+                    </div>
+
+                    <div className="space-y-4">
+                      <h3 className="text-xs uppercase tracking-widest text-muted-foreground px-1">Order Items</h3>
+                      <div className="space-y-3">
+                        {cart.cart_items.map((item: any) => (
+                          <div key={item.id} className="flex justify-between items-center p-4 rounded-xl border border-border/30 bg-background/20">
+                            <div className="flex flex-col">
+                              <span className="font-serif text-lg">{item.product.name}</span>
+                              <span className="text-[10px] text-muted-foreground italic uppercase">
+                                {item.purchasing_mode} · {item.quantity} units
+                              </span>
+                            </div>
+                            <span className="font-serif font-bold">${item.subtotal.toFixed(2)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between pt-8">
+                    <button 
+                      onClick={() => setStep("payment")}
+                      className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                      disabled={isSubmitting}
+                    >
+                      <ArrowLeft className="h-5 w-5" /> Back
+                    </button>
+                    <button 
+                      onClick={handleCreateOrder}
+                      disabled={isSubmitting || !selectedAddressId}
+                      className="flex items-center gap-2 rounded-xl bg-accent px-12 py-4 font-serif text-xl font-bold text-accent-foreground transition-all hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed group"
+                    >
+                      {isSubmitting ? (
+                        <Loader2 className="h-6 w-6 animate-spin" />
+                      ) : (
+                        <>
+                          Complete Purchase
+                          <ArrowRight className="h-6 w-6 group-hover:translate-x-1 transition-transform" />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Sidebar Summary */}
+          <div className="space-y-8">
+            <div className="rounded-2xl border border-border/40 bg-card/30 p-8 backdrop-blur-sm sticky top-24">
+              <h2 className="mb-8 font-serif text-3xl">Order Summary</h2>
+              
+              <div className="space-y-4 text-sm font-sans">
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Subtotal (USD)</span>
+                  <span className="text-primary font-bold">${cart.total.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Exchange Rate</span>
+                  <span>$1 = {rate.toLocaleString()} MMK</span>
+                </div>
+                <div className="flex justify-between text-accent font-bold bg-accent/5 p-3 rounded-lg border border-accent/10">
+                  <span>MMK Equivalent</span>
+                  <span>{(cart.total * rate).toLocaleString()} MMK</span>
+                </div>
+                
+                <div className="my-6 h-[1px] bg-border/30" />
+                
+                <div className="flex justify-between text-xl font-bold">
+                  <span className="font-serif">Total</span>
+                  <div className="text-right">
+                    <span className="text-accent font-serif">${cart.total.toFixed(2)}</span>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1">Free Delivery</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-8 space-y-4">
+                <div className="flex gap-3 text-xs text-muted-foreground">
+                  <ShieldCheck className="h-5 w-5 text-accent shrink-0" />
+                  <p>Authenticity guaranteed on all premium spirits and wines.</p>
+                </div>
+                <div className="flex gap-3 text-xs text-muted-foreground">
+                  <CreditCard className="h-5 w-5 text-accent shrink-0" />
+                  <p>Multiple secure payment options supported in Myanmar.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
