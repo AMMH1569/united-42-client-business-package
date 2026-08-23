@@ -65,7 +65,7 @@ function AuthPage() {
 
   return (
     <div className="container flex items-center justify-center min-h-[80vh] py-12">
-      <Card className="w-full max-w-md bg-card/30 backdrop-blur-sm border-border/40">
+
         <CardHeader className="space-y-1">
           <CardTitle className="text-3xl font-serif text-center">
             {mode === "login" ? "Welcome Back" : "Create Account"}
