@@ -203,3 +203,21 @@ export const getAdminStats = createServerFn({ method: "GET" })
       customersCount: customers.count || 0,
     };
   });
+
+// --- Public / Utilities ---
+
+export const getExchangeRate = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { data, error } = await supabase
+      .from('exchange_rates')
+      .select('rate')
+      .eq('from_currency', 'USD')
+      .eq('to_currency', 'MMK')
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+      
+    if (error) throw new Error(error.message);
+    return data?.rate || 3500; // Fallback rate
+  });
+
