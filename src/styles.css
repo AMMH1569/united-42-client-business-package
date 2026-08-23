@@ -143,5 +143,20 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-serif {
+    font-family: var(--font-serif);
+    font-weight: 500;
+  }
+
+  .premium-border {
+    border: 1px solid var(--color-border);
+  }
+
+  .premium-gradient-gold {
+    background: linear-gradient(135deg, oklch(75% 0.12 85), oklch(85% 0.15 90));
   }
 }
