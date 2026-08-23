@@ -312,24 +312,31 @@ function Index() {
         </section>
 
         {/* Editorial Block */}
-        <section className="container py-20">
-          <div className="grid md:grid-cols-2 gap-0 rounded-3xl overflow-hidden bg-surface">
-            <div className="relative h-[500px] md:h-auto">
-              <img 
-                src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=1000" 
-                alt="Mixology" 
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="p-12 md:p-20 flex flex-col justify-center">
-              <span className="text-primary font-medium tracking-widest uppercase mb-4 block">Editorial Selection</span>
-              <h2 className="text-4xl md:text-5xl font-serif mb-6 leading-tight">Mastering the <br /> Art of Mixology</h2>
-              <p className="text-lg text-muted-foreground mb-8">
-                From classic cocktails to modern interpretations, our expert-curated collection provides the foundation for every exceptional drink.
-              </p>
-              <Button asChild size="lg" className="rounded-full w-fit px-8">
-                <Link to="/shop" search={{ sort: 'featured' }}>Discover the Collection</Link>
-              </Button>
+        <section className="py-24 bg-surface border-y border-border overflow-hidden relative">
+          <div className="absolute top-0 right-0 w-1/3 h-full opacity-10 pointer-events-none hidden lg:block">
+             <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=1200" alt="Editorial bg" className="w-full h-full object-cover" />
+             <div className="absolute inset-0 bg-gradient-to-l from-transparent to-surface" />
+          </div>
+          <div className="container relative z-10">
+            <div className="grid lg:grid-cols-2 gap-16 items-center">
+              <div className="relative aspect-square rounded-3xl overflow-hidden group">
+                <img 
+                  src="https://images.unsplash.com/photo-1598373182133-52452f7691ef?q=80&w=1200" 
+                  alt="Editorial Focus"
+                  className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-black/20" />
+              </div>
+              <div className="space-y-8">
+                <span className="text-primary font-bold tracking-[0.2em] uppercase text-xs">Curator's Selection</span>
+                <h2 className="text-5xl md:text-7xl font-serif italic leading-tight">The Art of the <br />Double Cask.</h2>
+                <p className="text-muted-foreground text-lg md:text-xl leading-relaxed max-w-lg">
+                  Discover the complex interplay of American and European oak. A journey through flavor that redefines the Highland style.
+                </p>
+                <Button asChild className="h-16 px-12 rounded-full text-lg font-bold">
+                  <Link to="/shop">Explore Collection</Link>
+                </Button>
+              </div>
             </div>
           </div>
         </section>
