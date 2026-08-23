@@ -199,6 +199,7 @@ function ShopPage() {
                 onChange={(e) => updateSearch({ sort: e.target.value as any })}
               >
                 <option value="featured">Featured</option>
+                <option value="newest">Newest Arrivals</option>
                 <option value="price-asc">Price: Low to High</option>
                 <option value="price-desc">Price: High to Low</option>
                 <option value="name">Name: A-Z</option>
