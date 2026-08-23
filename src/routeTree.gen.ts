@@ -22,16 +22,22 @@ import { Route as WholesaleRouteImport } from './routes/wholesale'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated/cart'
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
-import { Route as AuthenticatedFavoritesRouteImport } from './routes/_authenticated/favorites'
 import { Route as BrandsSlugRouteImport } from './routes/brands.$slug'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
+import { Route as AuthenticatedAccountIndexRouteImport } from './routes/_authenticated/account/index'
+import { Route as AuthenticatedAccountAddressesRouteImport } from './routes/_authenticated/account/addresses'
+import { Route as AuthenticatedAccountFavoritesRouteImport } from './routes/_authenticated/account/favorites'
+import { Route as AuthenticatedAccountOrdersRouteImport } from './routes/_authenticated/account/orders'
+import { Route as AuthenticatedAccountProfileRouteImport } from './routes/_authenticated/account/profile'
+import { Route as AuthenticatedAccountSettingsRouteImport } from './routes/_authenticated/account/settings'
 import { Route as AuthenticatedAdminExchangeRatesRouteImport } from './routes/_authenticated/admin/exchange-rates'
 import { Route as AuthenticatedAdminInventoryRouteImport } from './routes/_authenticated/admin/inventory'
 import { Route as AuthenticatedAdminOrdersRouteImport } from './routes/_authenticated/admin/orders'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin/payments'
 import { Route as ApiPublicExchangeRateRouteImport } from './routes/api/public/exchange-rate'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
+import { Route as AuthenticatedAccountOrdersOrderIdRouteImport } from './routes/_authenticated/account/orders.$orderId'
 import { Route as AuthenticatedAdminSettingsKbzPayRouteImport } from './routes/_authenticated/admin/settings/kbz-pay'
 import { Route as AuthenticatedCheckoutSuccessOrderIdRouteImport } from './routes/_authenticated/checkout/success.$orderId'
 
@@ -99,11 +105,6 @@ const AuthenticatedCheckoutRoute = AuthenticatedCheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedFavoritesRoute = AuthenticatedFavoritesRouteImport.update({
-  id: '/favorites',
-  path: '/favorites',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 const BrandsSlugRoute = BrandsSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -119,6 +120,42 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
   path: '/products/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAccountIndexRoute =
+  AuthenticatedAccountIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedAccountRoute,
+  } as any)
+const AuthenticatedAccountAddressesRoute =
+  AuthenticatedAccountAddressesRouteImport.update({
+    id: '/addresses',
+    path: '/addresses',
+    getParentRoute: () => AuthenticatedAccountRoute,
+  } as any)
+const AuthenticatedAccountFavoritesRoute =
+  AuthenticatedAccountFavoritesRouteImport.update({
+    id: '/favorites',
+    path: '/favorites',
+    getParentRoute: () => AuthenticatedAccountRoute,
+  } as any)
+const AuthenticatedAccountOrdersRoute =
+  AuthenticatedAccountOrdersRouteImport.update({
+    id: '/orders',
+    path: '/orders',
+    getParentRoute: () => AuthenticatedAccountRoute,
+  } as any)
+const AuthenticatedAccountProfileRoute =
+  AuthenticatedAccountProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
+    getParentRoute: () => AuthenticatedAccountRoute,
+  } as any)
+const AuthenticatedAccountSettingsRoute =
+  AuthenticatedAccountSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedAccountRoute,
+  } as any)
 const AuthenticatedAdminExchangeRatesRoute =
   AuthenticatedAdminExchangeRatesRouteImport.update({
     id: '/admin/exchange-rates',
@@ -153,6 +190,12 @@ const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
   path: '/api/public/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAccountOrdersOrderIdRoute =
+  AuthenticatedAccountOrdersOrderIdRouteImport.update({
+    id: '/$orderId',
+    path: '/$orderId',
+    getParentRoute: () => AuthenticatedAccountOrdersRoute,
+  } as any)
 const AuthenticatedAdminSettingsKbzPayRoute =
   AuthenticatedAdminSettingsKbzPayRouteImport.update({
     id: '/admin/settings/kbz-pay',
@@ -176,19 +219,25 @@ export interface FileRoutesByFullPath {
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
   '/wholesale': typeof WholesaleRoute
-  '/account': typeof AuthenticatedAccountRoute
+  '/account': typeof AuthenticatedAccountRouteWithChildren
   '/cart': typeof AuthenticatedCartRoute
   '/checkout': typeof AuthenticatedCheckoutRouteWithChildren
-  '/favorites': typeof AuthenticatedFavoritesRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/account/addresses': typeof AuthenticatedAccountAddressesRoute
+  '/account/favorites': typeof AuthenticatedAccountFavoritesRoute
+  '/account/orders': typeof AuthenticatedAccountOrdersRouteWithChildren
+  '/account/profile': typeof AuthenticatedAccountProfileRoute
+  '/account/settings': typeof AuthenticatedAccountSettingsRoute
   '/admin/exchange-rates': typeof AuthenticatedAdminExchangeRatesRoute
   '/admin/inventory': typeof AuthenticatedAdminInventoryRoute
   '/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
+  '/account/': typeof AuthenticatedAccountIndexRoute
+  '/account/orders/$orderId': typeof AuthenticatedAccountOrdersOrderIdRoute
   '/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
 }
@@ -202,19 +251,24 @@ export interface FileRoutesByTo {
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
   '/wholesale': typeof WholesaleRoute
-  '/account': typeof AuthenticatedAccountRoute
   '/cart': typeof AuthenticatedCartRoute
   '/checkout': typeof AuthenticatedCheckoutRouteWithChildren
-  '/favorites': typeof AuthenticatedFavoritesRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/account/addresses': typeof AuthenticatedAccountAddressesRoute
+  '/account/favorites': typeof AuthenticatedAccountFavoritesRoute
+  '/account/orders': typeof AuthenticatedAccountOrdersRouteWithChildren
+  '/account/profile': typeof AuthenticatedAccountProfileRoute
+  '/account/settings': typeof AuthenticatedAccountSettingsRoute
   '/admin/exchange-rates': typeof AuthenticatedAdminExchangeRatesRoute
   '/admin/inventory': typeof AuthenticatedAdminInventoryRoute
   '/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
+  '/account': typeof AuthenticatedAccountIndexRoute
+  '/account/orders/$orderId': typeof AuthenticatedAccountOrdersOrderIdRoute
   '/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
 }
@@ -230,19 +284,25 @@ export interface FileRoutesById {
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
   '/wholesale': typeof WholesaleRoute
-  '/_authenticated/account': typeof AuthenticatedAccountRoute
+  '/_authenticated/account': typeof AuthenticatedAccountRouteWithChildren
   '/_authenticated/cart': typeof AuthenticatedCartRoute
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRouteWithChildren
-  '/_authenticated/favorites': typeof AuthenticatedFavoritesRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/_authenticated/account/addresses': typeof AuthenticatedAccountAddressesRoute
+  '/_authenticated/account/favorites': typeof AuthenticatedAccountFavoritesRoute
+  '/_authenticated/account/orders': typeof AuthenticatedAccountOrdersRouteWithChildren
+  '/_authenticated/account/profile': typeof AuthenticatedAccountProfileRoute
+  '/_authenticated/account/settings': typeof AuthenticatedAccountSettingsRoute
   '/_authenticated/admin/exchange-rates': typeof AuthenticatedAdminExchangeRatesRoute
   '/_authenticated/admin/inventory': typeof AuthenticatedAdminInventoryRoute
   '/_authenticated/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
+  '/_authenticated/account/': typeof AuthenticatedAccountIndexRoute
+  '/_authenticated/account/orders/$orderId': typeof AuthenticatedAccountOrdersOrderIdRoute
   '/_authenticated/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/_authenticated/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
 }
@@ -261,16 +321,22 @@ export interface FileRouteTypes {
     | '/account'
     | '/cart'
     | '/checkout'
-    | '/favorites'
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
+    | '/account/addresses'
+    | '/account/favorites'
+    | '/account/orders'
+    | '/account/profile'
+    | '/account/settings'
     | '/admin/exchange-rates'
     | '/admin/inventory'
     | '/admin/orders'
     | '/admin/payments'
     | '/api/public/exchange-rate'
     | '/api/public/health'
+    | '/account/'
+    | '/account/orders/$orderId'
     | '/admin/settings/kbz-pay'
     | '/checkout/success/$orderId'
   fileRoutesByTo: FileRoutesByTo
@@ -284,19 +350,24 @@ export interface FileRouteTypes {
     | '/promotions'
     | '/shop'
     | '/wholesale'
-    | '/account'
     | '/cart'
     | '/checkout'
-    | '/favorites'
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
+    | '/account/addresses'
+    | '/account/favorites'
+    | '/account/orders'
+    | '/account/profile'
+    | '/account/settings'
     | '/admin/exchange-rates'
     | '/admin/inventory'
     | '/admin/orders'
     | '/admin/payments'
     | '/api/public/exchange-rate'
     | '/api/public/health'
+    | '/account'
+    | '/account/orders/$orderId'
     | '/admin/settings/kbz-pay'
     | '/checkout/success/$orderId'
   id:
@@ -314,16 +385,22 @@ export interface FileRouteTypes {
     | '/_authenticated/account'
     | '/_authenticated/cart'
     | '/_authenticated/checkout'
-    | '/_authenticated/favorites'
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
+    | '/_authenticated/account/addresses'
+    | '/_authenticated/account/favorites'
+    | '/_authenticated/account/orders'
+    | '/_authenticated/account/profile'
+    | '/_authenticated/account/settings'
     | '/_authenticated/admin/exchange-rates'
     | '/_authenticated/admin/inventory'
     | '/_authenticated/admin/orders'
     | '/_authenticated/admin/payments'
     | '/api/public/exchange-rate'
     | '/api/public/health'
+    | '/_authenticated/account/'
+    | '/_authenticated/account/orders/$orderId'
     | '/_authenticated/admin/settings/kbz-pay'
     | '/_authenticated/checkout/success/$orderId'
   fileRoutesById: FileRoutesById
@@ -437,13 +514,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCheckoutRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/favorites': {
-      id: '/_authenticated/favorites'
-      path: '/favorites'
-      fullPath: '/favorites'
-      preLoaderRoute: typeof AuthenticatedFavoritesRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/brands/$slug': {
       id: '/brands/$slug'
       path: '/$slug'
@@ -464,6 +534,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/products/$slug'
       preLoaderRoute: typeof ProductsSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/account/': {
+      id: '/_authenticated/account/'
+      path: '/'
+      fullPath: '/account/'
+      preLoaderRoute: typeof AuthenticatedAccountIndexRouteImport
+      parentRoute: typeof AuthenticatedAccountRoute
+    }
+    '/_authenticated/account/addresses': {
+      id: '/_authenticated/account/addresses'
+      path: '/addresses'
+      fullPath: '/account/addresses'
+      preLoaderRoute: typeof AuthenticatedAccountAddressesRouteImport
+      parentRoute: typeof AuthenticatedAccountRoute
+    }
+    '/_authenticated/account/favorites': {
+      id: '/_authenticated/account/favorites'
+      path: '/favorites'
+      fullPath: '/account/favorites'
+      preLoaderRoute: typeof AuthenticatedAccountFavoritesRouteImport
+      parentRoute: typeof AuthenticatedAccountRoute
+    }
+    '/_authenticated/account/orders': {
+      id: '/_authenticated/account/orders'
+      path: '/orders'
+      fullPath: '/account/orders'
+      preLoaderRoute: typeof AuthenticatedAccountOrdersRouteImport
+      parentRoute: typeof AuthenticatedAccountRoute
+    }
+    '/_authenticated/account/profile': {
+      id: '/_authenticated/account/profile'
+      path: '/profile'
+      fullPath: '/account/profile'
+      preLoaderRoute: typeof AuthenticatedAccountProfileRouteImport
+      parentRoute: typeof AuthenticatedAccountRoute
+    }
+    '/_authenticated/account/settings': {
+      id: '/_authenticated/account/settings'
+      path: '/settings'
+      fullPath: '/account/settings'
+      preLoaderRoute: typeof AuthenticatedAccountSettingsRouteImport
+      parentRoute: typeof AuthenticatedAccountRoute
     }
     '/_authenticated/admin/exchange-rates': {
       id: '/_authenticated/admin/exchange-rates'
@@ -507,6 +619,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/account/orders/$orderId': {
+      id: '/_authenticated/account/orders/$orderId'
+      path: '/$orderId'
+      fullPath: '/account/orders/$orderId'
+      preLoaderRoute: typeof AuthenticatedAccountOrdersOrderIdRouteImport
+      parentRoute: typeof AuthenticatedAccountOrdersRoute
+    }
     '/_authenticated/admin/settings/kbz-pay': {
       id: '/_authenticated/admin/settings/kbz-pay'
       path: '/admin/settings/kbz-pay'
@@ -524,6 +643,42 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedAccountOrdersRouteChildren {
+  AuthenticatedAccountOrdersOrderIdRoute: typeof AuthenticatedAccountOrdersOrderIdRoute
+}
+
+const AuthenticatedAccountOrdersRouteChildren: AuthenticatedAccountOrdersRouteChildren =
+  {
+    AuthenticatedAccountOrdersOrderIdRoute:
+      AuthenticatedAccountOrdersOrderIdRoute,
+  }
+
+const AuthenticatedAccountOrdersRouteWithChildren =
+  AuthenticatedAccountOrdersRoute._addFileChildren(
+    AuthenticatedAccountOrdersRouteChildren,
+  )
+
+interface AuthenticatedAccountRouteChildren {
+  AuthenticatedAccountAddressesRoute: typeof AuthenticatedAccountAddressesRoute
+  AuthenticatedAccountFavoritesRoute: typeof AuthenticatedAccountFavoritesRoute
+  AuthenticatedAccountOrdersRoute: typeof AuthenticatedAccountOrdersRouteWithChildren
+  AuthenticatedAccountProfileRoute: typeof AuthenticatedAccountProfileRoute
+  AuthenticatedAccountSettingsRoute: typeof AuthenticatedAccountSettingsRoute
+  AuthenticatedAccountIndexRoute: typeof AuthenticatedAccountIndexRoute
+}
+
+const AuthenticatedAccountRouteChildren: AuthenticatedAccountRouteChildren = {
+  AuthenticatedAccountAddressesRoute: AuthenticatedAccountAddressesRoute,
+  AuthenticatedAccountFavoritesRoute: AuthenticatedAccountFavoritesRoute,
+  AuthenticatedAccountOrdersRoute: AuthenticatedAccountOrdersRouteWithChildren,
+  AuthenticatedAccountProfileRoute: AuthenticatedAccountProfileRoute,
+  AuthenticatedAccountSettingsRoute: AuthenticatedAccountSettingsRoute,
+  AuthenticatedAccountIndexRoute: AuthenticatedAccountIndexRoute,
+}
+
+const AuthenticatedAccountRouteWithChildren =
+  AuthenticatedAccountRoute._addFileChildren(AuthenticatedAccountRouteChildren)
+
 interface AuthenticatedCheckoutRouteChildren {
   AuthenticatedCheckoutSuccessOrderIdRoute: typeof AuthenticatedCheckoutSuccessOrderIdRoute
 }
@@ -539,10 +694,9 @@ const AuthenticatedCheckoutRouteWithChildren =
   )
 
 interface AuthenticatedRouteChildren {
-  AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+  AuthenticatedAccountRoute: typeof AuthenticatedAccountRouteWithChildren
   AuthenticatedCartRoute: typeof AuthenticatedCartRoute
   AuthenticatedCheckoutRoute: typeof AuthenticatedCheckoutRouteWithChildren
-  AuthenticatedFavoritesRoute: typeof AuthenticatedFavoritesRoute
   AuthenticatedAdminExchangeRatesRoute: typeof AuthenticatedAdminExchangeRatesRoute
   AuthenticatedAdminInventoryRoute: typeof AuthenticatedAdminInventoryRoute
   AuthenticatedAdminOrdersRoute: typeof AuthenticatedAdminOrdersRoute
@@ -551,10 +705,9 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+  AuthenticatedAccountRoute: AuthenticatedAccountRouteWithChildren,
   AuthenticatedCartRoute: AuthenticatedCartRoute,
   AuthenticatedCheckoutRoute: AuthenticatedCheckoutRouteWithChildren,
-  AuthenticatedFavoritesRoute: AuthenticatedFavoritesRoute,
   AuthenticatedAdminExchangeRatesRoute: AuthenticatedAdminExchangeRatesRoute,
   AuthenticatedAdminInventoryRoute: AuthenticatedAdminInventoryRoute,
   AuthenticatedAdminOrdersRoute: AuthenticatedAdminOrdersRoute,

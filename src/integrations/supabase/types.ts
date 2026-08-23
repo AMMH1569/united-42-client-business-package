@@ -496,6 +496,7 @@ export type Database = {
           id: string
           notes: string | null
           order_id: string
+          previous_status: Database["public"]["Enums"]["order_status"] | null
           status: Database["public"]["Enums"]["order_status"]
         }
         Insert: {
@@ -504,6 +505,7 @@ export type Database = {
           id?: string
           notes?: string | null
           order_id: string
+          previous_status?: Database["public"]["Enums"]["order_status"] | null
           status: Database["public"]["Enums"]["order_status"]
         }
         Update: {
@@ -512,6 +514,7 @@ export type Database = {
           id?: string
           notes?: string | null
           order_id?: string
+          previous_status?: Database["public"]["Enums"]["order_status"] | null
           status?: Database["public"]["Enums"]["order_status"]
         }
         Relationships: [
@@ -535,9 +538,12 @@ export type Database = {
           delivery_notes: string | null
           exchange_rate_used: number | null
           id: string
+          latitude: number | null
+          longitude: number | null
           order_number: string
           payment_method: Database["public"]["Enums"]["payment_method"]
           payment_proof_url: string | null
+          payment_status: Database["public"]["Enums"]["payment_status"] | null
           status: Database["public"]["Enums"]["order_status"]
           total_amount_mmk: number
           total_amount_usd: number
@@ -554,9 +560,12 @@ export type Database = {
           delivery_notes?: string | null
           exchange_rate_used?: number | null
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           order_number: string
           payment_method: Database["public"]["Enums"]["payment_method"]
           payment_proof_url?: string | null
+          payment_status?: Database["public"]["Enums"]["payment_status"] | null
           status?: Database["public"]["Enums"]["order_status"]
           total_amount_mmk: number
           total_amount_usd: number
@@ -573,9 +582,12 @@ export type Database = {
           delivery_notes?: string | null
           exchange_rate_used?: number | null
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           order_number?: string
           payment_method?: Database["public"]["Enums"]["payment_method"]
           payment_proof_url?: string | null
+          payment_status?: Database["public"]["Enums"]["payment_status"] | null
           status?: Database["public"]["Enums"]["order_status"]
           total_amount_mmk?: number
           total_amount_usd?: number
@@ -1184,7 +1196,14 @@ export type Database = {
         | "shipping"
         | "delivered"
         | "cancelled"
+        | "pending"
+        | "payment_review"
+        | "payment_confirmed"
+        | "preparing"
+        | "dispatched"
+        | "rejected"
       payment_method: "bank_transfer" | "kbz_pay" | "cash_on_delivery"
+      payment_status: "pending" | "confirmed" | "rejected" | "refunded"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1319,8 +1338,15 @@ export const Constants = {
         "shipping",
         "delivered",
         "cancelled",
+        "pending",
+        "payment_review",
+        "payment_confirmed",
+        "preparing",
+        "dispatched",
+        "rejected",
       ],
       payment_method: ["bank_transfer", "kbz_pay", "cash_on_delivery"],
+      payment_status: ["pending", "confirmed", "rejected", "refunded"],
     },
   },
 } as const

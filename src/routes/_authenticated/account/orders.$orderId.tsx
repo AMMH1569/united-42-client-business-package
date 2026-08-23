@@ -1,0 +1,240 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { getOrderDetails } from "@/lib/auth.functions";
+import { 
+  Package, 
+  ChevronLeft, 
+  Clock, 
+  CheckCircle2, 
+  CreditCard,
+  MapPin,
+  TrendingUp,
+  FileText,
+  AlertCircle,
+  Truck
+} from "lucide-react";
+import { formatMMK } from "@/lib/commerce.server";
+
+export const Route = createFileRoute("/_authenticated/account/orders/$orderId")({
+  loader: async ({ context, params }) => {
+    await context.queryClient.ensureQueryData({
+      queryKey: ["order", params.orderId],
+      queryFn: () => getOrderDetails({ data: { orderNumber: params.orderId } }),
+    });
+  },
+  component: OrderDetailsPage,
+});
+
+function OrderDetailsPage() {
+  const { orderId } = Route.useParams();
+  const { data: order } = useSuspenseQuery({
+    queryKey: ["order", orderId],
+    queryFn: () => getOrderDetails({ data: { orderNumber: orderId } }),
+  });
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'pending': return 'bg-amber-500/10 text-amber-500 border-amber-500/20';
+      case 'payment_review': return 'bg-blue-500/10 text-blue-500 border-blue-500/20';
+      case 'payment_confirmed': return 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20';
+      case 'preparing': return 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20';
+      case 'dispatched': return 'bg-purple-500/10 text-purple-500 border-purple-500/20';
+      case 'delivered': return 'bg-emerald-500 text-white border-emerald-600';
+      case 'rejected':
+      case 'cancelled': return 'bg-destructive/10 text-destructive border-destructive/20';
+      default: return 'bg-muted/10 text-muted-foreground border-border/20';
+    }
+  };
+
+  return (
+    <div className="space-y-8 animate-in fade-in duration-500">
+      <div className="flex items-center gap-4">
+        <Link to="/account/orders" className="p-2 rounded-full border border-border/40 hover:bg-accent/5 transition-all">
+          <ChevronLeft className="h-5 w-5" />
+        </Link>
+        <div>
+          <h2 className="text-3xl font-serif">Order Details</h2>
+          <p className="font-mono text-sm text-muted-foreground uppercase tracking-widest">#{order.order_number}</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Main Content */}
+        <div className="lg:col-span-2 space-y-8">
+          {/* Status Banner */}
+          <div className={`p-6 rounded-2xl border flex items-center justify-between ${getStatusColor(order.status)}`}>
+            <div className="flex items-center gap-3">
+              {order.status === 'delivered' ? <CheckCircle2 className="h-6 w-6" /> : <Clock className="h-6 w-6" />}
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest opacity-70">Order Status</p>
+                <p className="text-xl font-serif font-bold uppercase tracking-tight">{order.status.replace('_', ' ')}</p>
+              </div>
+            </div>
+            <div className="text-right">
+              <p className="text-[10px] font-bold uppercase tracking-widest opacity-70">Ordered On</p>
+              <p className="font-bold">{new Date(order.created_at || "").toLocaleDateString()}</p>
+            </div>
+          </div>
+
+          {/* Items Table */}
+          <div className="rounded-2xl border border-border/40 bg-background/20 overflow-hidden">
+            <div className="p-6 border-b border-border/40 bg-background/40">
+              <h3 className="font-serif text-lg">Order Items</h3>
+            </div>
+            <div className="divide-y divide-border/20">
+              {order.order_items.map((item: any) => (
+                <div key={item.id} className="p-6 flex items-center justify-between gap-4">
+                  <div className="flex gap-4 items-center">
+                    <div className="h-16 w-16 rounded-xl bg-background border border-border/20 flex items-center justify-center text-[10px] font-bold text-muted-foreground uppercase text-center p-2">
+                      {item.product_name.split(' ').slice(0, 2).join('\n')}
+                    </div>
+                    <div>
+                      <p className="font-bold">{item.product_name}</p>
+                      <p className="text-xs text-muted-foreground italic">{item.sku_snapshot}</p>
+                      <p className="text-[10px] uppercase tracking-widest mt-1 font-bold text-accent/60">
+                        {item.purchase_mode === 'wholesale' ? 'Wholesale Price' : 'Retail Price'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold">${item.unit_price_usd.toFixed(2)} x {item.quantity}</p>
+                    <p className="text-xs text-muted-foreground font-serif">${(item.unit_price_usd * item.quantity).toFixed(2)}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="p-6 bg-accent/5 border-t border-border/40 space-y-4">
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-muted-foreground italic">Subtotal (USD)</span>
+                <span className="font-serif font-bold">${order.total_amount_usd.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between items-center pt-4 border-t border-border/20">
+                <div>
+                  <div className="flex items-center gap-2 text-accent">
+                    <TrendingUp className="h-3 w-3" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest">Rate: $1 = {formatMMK(Number(order.usd_mmk_rate || 0))} MMK</span>
+                  </div>
+                  <span className="text-lg font-serif">Total Amount Paid</span>
+                </div>
+                <div className="text-right">
+                  <span className="font-serif font-bold text-accent">{formatMMK(Number(order.total_amount_mmk || 0))}</span>
+                  <span className="text-[10px] block text-accent/60 font-bold uppercase">MMK</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Status History */}
+          {order.order_status_history?.length > 0 && (
+            <div className="rounded-2xl border border-border/40 bg-background/20 overflow-hidden">
+              <div className="p-6 border-b border-border/40 bg-background/40">
+                <h3 className="font-serif text-lg">Status Timeline</h3>
+              </div>
+              <div className="p-6 space-y-6">
+                {order.order_status_history.map((history: any, idx: number) => (
+                  <div key={history.id} className="relative flex gap-6">
+                    {idx !== order.order_status_history.length - 1 && (
+                      <div className="absolute left-3 top-6 bottom-0 w-px bg-border/40" />
+                    )}
+                    <div className="relative z-10 h-6 w-6 rounded-full border border-accent/20 bg-background flex items-center justify-center">
+                      <div className="h-2 w-2 rounded-full bg-accent" />
+                    </div>
+                    <div className="space-y-1 pb-4">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold uppercase tracking-widest">{history.new_status.replace('_', ' ')}</span>
+                        <span className="text-[10px] text-muted-foreground">{new Date(history.created_at || "").toLocaleString()}</span>
+                      </div>
+                      {history.note && <p className="text-sm text-muted-foreground italic">"{history.note}"</p>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Sidebar Info */}
+        <div className="space-y-8">
+          {/* Shipping Info */}
+          <div className="rounded-2xl border border-border/40 bg-background/20 p-6 space-y-6">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <MapPin className="h-5 w-5" />
+              <h3 className="font-serif text-lg">Delivery Information</h3>
+            </div>
+            <div className="space-y-4">
+              <div className="space-y-1">
+                <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Recipient</p>
+                <p className="font-bold">{order.customer_name}</p>
+                <p className="text-sm">{order.customer_phone}</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Address</p>
+                <p className="text-sm leading-relaxed">{order.delivery_address}</p>
+              </div>
+              {order.latitude && order.longitude && (
+                <a 
+                  href={`https://www.google.com/maps?q=${order.latitude},${order.longitude}`} 
+                  target="_blank" 
+                  rel="noreferrer"
+                  className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-accent border border-accent/20 p-3 rounded-xl hover:bg-accent/5 transition-all text-center justify-center"
+                >
+                  <MapPin className="h-3 w-3" /> View on Google Maps
+                </a>
+              )}
+            </div>
+          </div>
+
+          {/* Payment Info */}
+          <div className="rounded-2xl border border-border/40 bg-background/20 p-6 space-y-6">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <CreditCard className="h-5 w-5" />
+              <h3 className="font-serif text-lg">Payment Details</h3>
+            </div>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-muted-foreground italic">Method</span>
+                <span className="font-bold uppercase tracking-tighter">{order.payment_method.replace('_', ' ')}</span>
+              </div>
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-muted-foreground italic">Payment Status</span>
+                <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border ${
+                  order.payment_status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-amber-500/10 text-amber-500 border-amber-500/20'
+                }`}>
+                  {order.payment_status || 'pending'}
+                </span>
+              </div>
+              
+              {order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer') && (
+                <div className="pt-4 border-t border-border/20">
+                  {order.payment_proof_url ? (
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 text-emerald-500">
+                        <CheckCircle2 className="h-4 w-4" />
+                        <span className="text-[10px] font-bold uppercase tracking-widest">Proof Uploaded</span>
+                      </div>
+                      <Link 
+                        to="/checkout/success/$orderId" 
+                        params={{ orderId: order.order_number }}
+                        className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-accent transition-colors"
+                      >
+                        <FileText className="h-3 w-3" /> View Receipt
+                      </Link>
+                    </div>
+                  ) : (
+                    <Link 
+                      to="/checkout/success/$orderId" 
+                      params={{ orderId: order.order_number }}
+                      className="flex items-center justify-center gap-2 w-full py-4 rounded-xl bg-accent text-white font-bold text-xs uppercase tracking-widest hover:bg-accent/90 transition-all"
+                    >
+                      Upload Payment Proof
+                    </Link>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
