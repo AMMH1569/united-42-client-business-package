@@ -161,7 +161,7 @@ function AdminOrdersPage() {
                       </div>
                       <div>
                         <p className="font-bold">{order.customer_name}</p>
-                        <p className="text-xs text-muted-foreground">{order.customer_email}</p>
+                        <p className="text-xs text-muted-foreground">{order.customer_email || 'No email'}</p>
                         <p className="text-xs text-muted-foreground">{order.customer_phone}</p>
                       </div>
                     </div>
@@ -171,7 +171,7 @@ function AdminOrdersPage() {
                         <Calendar className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-sm">{new Date(order.created_at).toLocaleDateString()}</p>
+                        <p className="text-sm">{new Date(order.created_at || '').toLocaleDateString()}</p>
                         <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Order Date</p>
                       </div>
                     </div>
@@ -187,9 +187,9 @@ function AdminOrdersPage() {
                       <div>
                         <p className="text-sm leading-relaxed">{order.delivery_address}</p>
                         <p className="text-xs text-muted-foreground">{order.delivery_city}</p>
-                        {order.latitude && (
+                        {(order as any).latitude && (
                           <a 
-                            href={`https://www.google.com/maps?q=${order.latitude},${order.longitude}`} 
+                            href={`https://www.google.com/maps?q=${(order as any).latitude},${(order as any).longitude}`} 
                             target="_blank" 
                             rel="noopener noreferrer"
                             className="text-[10px] text-accent hover:underline flex items-center gap-1 mt-1"
@@ -209,9 +209,9 @@ function AdminOrdersPage() {
                         <span className="text-sm capitalize">{order.payment_method.replace('_', ' ')}</span>
                       </div>
                       <span className={`text-[10px] font-bold uppercase tracking-tighter px-2 py-0.5 rounded border ${
-                        order.payment_status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-amber-500/10 text-amber-500 border-amber-500/20'
+                        (order as any).payment_status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-amber-500/10 text-amber-500 border-amber-500/20'
                       }`}>
-                        {order.payment_status || 'pending'}
+                        {(order as any).payment_status || 'pending'}
                       </span>
                     </div>
                   </div>
