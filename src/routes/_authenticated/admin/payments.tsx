@@ -172,10 +172,10 @@ function AdminPaymentsPage() {
                       <div>
                         <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest block mb-2">Amount (MMK)</span>
                         <div className="space-y-1">
-                          <p className="font-serif text-3xl font-bold">{formatMMK(payment.amount)}</p>
+                          <p className="font-serif text-3xl font-bold">{formatMMK(payment.amount || 0)}</p>
                           <div className="flex items-center gap-2 text-[10px] text-accent font-bold uppercase tracking-wider">
                             <CreditCard className="h-3 w-3" />
-                            <span>{payment.method.replace('_', ' ')}</span>
+                            <span>{(payment.method || '').replace('_', ' ')}</span>
                           </div>
                         </div>
                       </div>
