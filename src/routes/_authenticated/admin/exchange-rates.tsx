@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/admin/exchange-rates")({
+export const Route = createFileRoute("/_authenticated/admin/exchange-rates")({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["exchangeRateHistory"],

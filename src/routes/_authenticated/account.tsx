@@ -17,7 +17,7 @@ import {
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-export const Route = createFileRoute("/account")({
+export const Route = createFileRoute("/_authenticated/account")({
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData({

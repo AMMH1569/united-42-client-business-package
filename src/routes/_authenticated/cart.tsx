@@ -6,7 +6,7 @@ import { ShoppingCart, Trash2, Minus, Plus, ArrowRight, ShieldCheck, AlertTriang
 import { useTransition } from "react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/cart")({
+export const Route = createFileRoute("/_authenticated/cart")({
   loader: async ({ context }) => {
     const [cart, rate] = await Promise.all([
       context.queryClient.ensureQueryData({

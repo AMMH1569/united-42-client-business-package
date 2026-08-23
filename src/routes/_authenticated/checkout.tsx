@@ -21,7 +21,7 @@ import {
 import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/checkout")({
+export const Route = createFileRoute("/_authenticated/checkout")({
   loader: async ({ context }) => {
     const [cart, rate, addresses] = await Promise.all([
       context.queryClient.ensureQueryData({
