@@ -25,6 +25,7 @@ import { Route as AdminExchangeRatesRouteImport } from './routes/admin/exchange-
 import { Route as BrandsSlugRouteImport } from './routes/brands.$slug'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
+import { Route as ApiPublicExchangeRateRouteImport } from './routes/api/public/exchange-rate'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as CheckoutSuccessOrderIdRouteImport } from './routes/checkout.success.$orderId'
 
@@ -108,6 +109,11 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
   path: '/products/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicExchangeRateRoute = ApiPublicExchangeRateRouteImport.update({
+  id: '/api/public/exchange-rate',
+  path: '/api/public/exchange-rate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
   id: '/api/public/health',
   path: '/api/public/health',
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
 }
@@ -156,6 +163,7 @@ export interface FileRoutesByTo {
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
 }
@@ -177,6 +185,7 @@ export interface FileRoutesById {
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
 }
@@ -199,6 +208,7 @@ export interface FileRouteTypes {
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
+    | '/api/public/exchange-rate'
     | '/api/public/health'
     | '/checkout/success/$orderId'
   fileRoutesByTo: FileRoutesByTo
@@ -219,6 +229,7 @@ export interface FileRouteTypes {
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
+    | '/api/public/exchange-rate'
     | '/api/public/health'
     | '/checkout/success/$orderId'
   id:
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
+    | '/api/public/exchange-rate'
     | '/api/public/health'
     | '/checkout/success/$orderId'
   fileRoutesById: FileRoutesById
@@ -258,6 +270,7 @@ export interface RootRouteChildren {
   WholesaleRoute: typeof WholesaleRoute
   AdminExchangeRatesRoute: typeof AdminExchangeRatesRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
+  ApiPublicExchangeRateRoute: typeof ApiPublicExchangeRateRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
 }
 
@@ -375,6 +388,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/exchange-rate': {
+      id: '/api/public/exchange-rate'
+      path: '/api/public/exchange-rate'
+      fullPath: '/api/public/exchange-rate'
+      preLoaderRoute: typeof ApiPublicExchangeRateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/health': {
       id: '/api/public/health'
       path: '/api/public/health'
@@ -442,6 +462,7 @@ const rootRouteChildren: RootRouteChildren = {
   WholesaleRoute: WholesaleRoute,
   AdminExchangeRatesRoute: AdminExchangeRatesRoute,
   ProductsSlugRoute: ProductsSlugRoute,
+  ApiPublicExchangeRateRoute: ApiPublicExchangeRateRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
 }
 export const routeTree = rootRouteImport
