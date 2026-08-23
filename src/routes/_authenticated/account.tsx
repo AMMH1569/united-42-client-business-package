@@ -243,12 +243,12 @@ function AccountPage() {
                                 to="/checkout/success/$orderId" 
                                 params={{ orderId: order.order_number }}
                                 className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl border transition-all text-xs uppercase tracking-widest font-bold ${
-                                  order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer')
+                                  order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer') && !order.payment_proof_url
                                     ? 'bg-accent text-white border-accent hover:bg-accent/90'
                                     : 'border-border/40 hover:border-accent text-foreground'
                                 }`}
                               >
-                                {order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer') ? (
+                                {order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer') && !order.payment_proof_url ? (
                                   <>
                                     Upload Payment Proof
                                     <FileText className="h-4 w-4" />
