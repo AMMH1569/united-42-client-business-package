@@ -7,7 +7,9 @@ import { ShoppingCart, Heart, ShieldCheck, Truck, RotateCcw, AlertCircle, CheckC
 import { useState, useTransition } from "react";
 import { addToCart } from "@/lib/cart.functions";
 import { toast } from "sonner";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
+import { getExchangeRate } from "@/lib/auth.functions";
+import { formatMMK, convertUsdToMmk } from "@/lib/commerce.server";
 
 
 export const Route = createFileRoute("/products/$slug")({
@@ -32,6 +34,12 @@ function ProductDetail() {
   const [purchaseMode, setPurchaseMode] = useState<"retail" | "wholesale">("retail");
   const [isAdding, startTransition] = useTransition();
   const queryClient = useQueryClient();
+  const { data: rate } = useQuery({
+    queryKey: ["exchange-rate"],
+    queryFn: () => getExchangeRate(),
+  });
+
+  const exchangeRate = rate || 3500;
 
   // Map database fields to display names
   const retailPrice = product.retail_price_usd || product.base_price_usd;
@@ -83,11 +91,13 @@ function ProductDetail() {
               <div className={purchaseMode === 'retail' ? 'opacity-100 scale-105 transition-all' : 'opacity-40 grayscale transition-all'}>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Retail Price</span>
                 <p className="font-serif text-3xl font-bold text-accent">${retailPrice}</p>
+                <p className="text-xs text-muted-foreground/80 font-sans">{formatMMK(convertUsdToMmk(retailPrice, exchangeRate))}</p>
               </div>
               {wholesalePrice && (
                 <div className={`text-right ${purchaseMode === 'wholesale' ? 'opacity-100 scale-105 transition-all' : 'opacity-40 grayscale transition-all'}`}>
                   <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Wholesale Price</span>
                   <p className="font-serif text-3xl font-bold text-accent">${wholesalePrice}</p>
+                  <p className="text-xs text-muted-foreground/80 font-sans">{formatMMK(convertUsdToMmk(wholesalePrice, exchangeRate))}</p>
                 </div>
               )}
             </div>
