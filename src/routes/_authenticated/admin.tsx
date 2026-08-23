@@ -9,8 +9,9 @@ import {
   Users, 
   RefreshCcw, 
   Zap, 
-  Collection, 
+  Library, 
   FileText, 
+
   Database as DbIcon, 
   Settings, 
   Search,
@@ -30,7 +31,9 @@ const sidebarItems = [
   { label: "Customers", icon: Users, href: "/admin/customers" },
   { label: "Exchange Rates", icon: RefreshCcw, href: "/admin/exchange-rates" },
   { label: "Promotions", icon: Zap, href: "/admin/promotions" },
+  { label: "Collections", icon: Library, href: "/admin/collections" },
   { label: "AI Knowledge", icon: DbIcon, href: "/admin/knowledge" },
+
   { label: "Settings", icon: Settings, href: "/admin/settings" },
 ];
 
