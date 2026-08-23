@@ -6,6 +6,16 @@ import { Sparkles, Percent } from 'lucide-react';
 
 export const Route = createFileRoute('/promotions')({
   component: PromotionsPage,
+  head: () => ({
+    title: 'Promotions & Special Offers | UNITED 42',
+    meta: [
+      { name: 'description', content: 'Exclusive deals and rare finds from UNITED 42. Save up to 18% with our volume-based wholesale pricing.' },
+      { property: 'og:title', content: 'Promotions & Special Offers | UNITED 42' },
+      { property: 'og:description', content: 'Discover curated premium spirits at exceptional value.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' }
+    ],
+  }),
 });
 
 function PromotionsPage() {
