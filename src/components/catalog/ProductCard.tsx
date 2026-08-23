@@ -1,0 +1,112 @@
+import { Link } from "@tanstack/react-router";
+import { Heart, Info, ShoppingCart } from "lucide-react";
+
+interface ProductCardProps {
+  product: any;
+}
+
+export function ProductCard({ product }: ProductCardProps) {
+  const primaryImage = product.images?.find((img: any) => img.sort_order === 0) || product.images?.[0];
+  const placeholder = "/placeholder.svg";
+
+  return (
+    <div className="group relative flex flex-col overflow-hidden rounded-lg border border-border/40 bg-card/30 backdrop-blur-sm transition-all duration-300 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/5">
+      {/* Product Image */}
+      <Link 
+        to="/products/$slug" 
+        params={{ slug: product.slug }}
+        className="relative aspect-[3/4] overflow-hidden"
+      >
+        <img
+          src={primaryImage?.url || placeholder}
+          alt={primaryImage?.alt_text || product.name}
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+          loading="lazy"
+        />
+        
+        {/* Badges */}
+        <div className="absolute left-3 top-3 flex flex-col gap-2">
+          {product.is_new_arrival && (
+            <span className="rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-accent-foreground uppercase shadow-lg">
+              New
+            </span>
+          )}
+          {product.is_featured && (
+            <span className="rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-primary-foreground uppercase shadow-lg">
+              Featured
+            </span>
+          )}
+        </div>
+
+        {/* Action Overlay */}
+        <div className="absolute inset-0 flex items-center justify-center gap-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-black/20 backdrop-blur-[2px]">
+          <button className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground shadow-lg transition-transform hover:scale-110 hover:text-accent">
+            <Heart className="h-5 w-5" />
+          </button>
+          <Link 
+            to="/products/$slug" 
+            params={{ slug: product.slug }}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg transition-transform hover:scale-110"
+          >
+            <Info className="h-5 w-5" />
+          </Link>
+        </div>
+      </Link>
+
+      {/* Product Details */}
+      <div className="flex flex-col p-5">
+        <div className="mb-1 flex items-center justify-between">
+          <Link 
+            to="/brands/$slug" 
+            params={{ slug: product.brand?.slug || "#" }}
+            className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase hover:text-accent transition-colors"
+          >
+            {product.brand?.name}
+          </Link>
+          <span className="text-[10px] font-bold text-muted-foreground/60">
+            {product.origin}
+          </span>
+        </div>
+        
+        <Link 
+          to="/products/$slug" 
+          params={{ slug: product.slug }}
+          className="mb-3 line-clamp-1 font-serif text-lg font-medium transition-colors hover:text-accent"
+        >
+          {product.name}
+        </Link>
+
+        <div className="mb-4 flex items-center gap-4 text-xs text-muted-foreground">
+          {product.abv && (
+            <span className="flex items-center gap-1">
+              {product.abv}% ABV
+            </span>
+          )}
+          {product.size && (
+            <span className="flex items-center gap-1 border-l border-border/50 pl-4">
+              {product.size}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-auto flex items-end justify-between border-t border-border/20 pt-4">
+          <div className="flex flex-col">
+            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Retail</span>
+            <span className="font-serif text-xl font-bold text-accent">${product.price}</span>
+          </div>
+          {product.wholesale_price && (
+            <div className="flex flex-col items-end">
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Wholesale</span>
+              <span className="text-sm font-medium text-muted-foreground">${product.wholesale_price}</span>
+            </div>
+          )}
+        </div>
+        
+        <button className="mt-4 flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2.5 text-xs font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:shadow-lg hover:shadow-accent/20">
+          <ShoppingCart className="h-4 w-4" />
+          ADD TO CART
+        </button>
+      </div>
+    </div>
+  );
+}
