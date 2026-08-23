@@ -1,8 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Heart, Info, ShoppingCart } from "lucide-react";
-import { formatMMK, convertUsdToMmk } from "@/lib/commerce.server";
+import { formatMMK, convertUsdToMmk, getCurrentExchangeRate } from "@/lib/commerce.server";
 import { useQuery } from "@tanstack/react-query";
-import { getExchangeRate } from "@/lib/auth.functions";
 
 interface ProductCardProps {
   product: any;
@@ -10,8 +9,9 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { data: rate } = useQuery({
-    queryKey: ["exchange-rate"],
-    queryFn: () => getExchangeRate(),
+    queryKey: ["exchangeRate"],
+    queryFn: () => getCurrentExchangeRate(),
+    staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
   // Use display_order or sort_order for primary image
