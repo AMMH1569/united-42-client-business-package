@@ -1,47 +1,42 @@
-# Plan: USD → MMK Exchange Rate System
+# USD to MMK Exchange Rate System
 
-Implement a centralized exchange rate system to handle conversions across the platform, with administrative control and historical tracking.
-
-## User Interface
-
-### Customer
-- **Header**: Display current rate (e.g., "1 USD = 3,500 MMK") in the announcement bar or navigation.
-- **Product Listing/Detail**: Show both USD and MMK prices for retail and wholesale.
-- **Cart & Checkout**: Display MMK totals next to USD, clearly showing the rate being used.
-- **Order Confirmation**: Show the fixed rate captured at the time of purchase.
-
-### Admin
-- **Exchange Rate Management**: New dashboard route to view rate history and set new rates.
-- **Security**: Strict RBAC (Admin/Super Admin) for changing rates.
-- **Validation**: Ensure rates are positive and within configured bounds.
+Implement a centralized exchange rate management system that ensures consistent conversion across all product views, carts, and checkouts, while maintaining immutable historical records for orders.
 
 ## Technical Details
 
-### Database & Backend
-- **Exchange Rates Table**: Use `exchange_rates` as an immutable log. The latest record (by `updated_at`) is the active rate.
-- **Centralized Utility**: Update `src/lib/commerce.server.ts` to provide `getCurrentExchangeRate()` and conversion helpers.
-- **Order Snapshots**: Ensure `orders` and `order_items` capture the `usd_mmk_rate` at the moment of creation.
-- **Server Functions**: New functions in `src/lib/exchange-rates.functions.ts` for admin CRUD operations.
+### 1. Database Schema
+- **Table**: `exchange_rates`
+  - `id` (uuid, PK)
+  - `from_currency` (text, default 'USD')
+  - `to_currency` (text, default 'MMK')
+  - `rate` (numeric)
+  - `updated_at` (timestamp)
+  - `updated_by` (text, author profile name)
+- **RLS**:
+  - `anon` and `authenticated` can `SELECT`.
+  - Only `admin` and `super_admin` can `INSERT`.
+- **Order Table Snapshots**:
+  - `orders` table includes `usd_mmk_rate`, `total_amount_usd`, and `total_amount_mmk`.
+  - `order_items` table includes `exchange_rate` and `mmk_equivalent` (line subtotal in MMK).
 
-### Data Flow
-- **Price Calculation**: Always calculate MMK = USD * Rate.
-- **Immutability**: Historical orders must reference their own `usd_mmk_rate` column, never the current global rate.
-- **Caching**: The current rate can be fetched in loaders to ensure consistency across the page lifecycle.
+### 2. Backend Logic
+- Centralized conversion utilities in `src/lib/commerce.server.ts`:
+  - `getCurrentExchangeRate()`: Fetches the latest rate from the DB.
+  - `formatMMK(value)`: Formats numbers for MMK display (e.g., 3,500).
+  - `convertUsdToMmk(usd, rate)`: Performs the calculation.
+- Admin server functions in `src/lib/exchange-rates.functions.ts`:
+  - `getExchangeRateHistory()`: Fetches all historical rates for admin audit.
+  - `createExchangeRate(rate)`: Adds a new active rate (requires admin).
 
-## Implementation Steps
+### 3. UI Components
+- **Header**: Live rate display in the top announcement bar.
+- **Product Listing & Detail**: Dual currency display for Retail and Wholesale prices.
+- **Cart & Checkout**: Real-time conversion of subtotals and totals.
+- **Checkout Success**: Shows the fixed rate and exact MMK amount to be paid via KBZ Pay.
+- **Account / Order History**: Displays the historical rate snapshot for every past order.
+- **Admin Management**: Dedicated route `/admin/exchange-rates` for updating the rate and viewing history.
 
-1. **Backend & Logic**:
-   - Update `src/lib/commerce.server.ts` with robust conversion utilities.
-   - Create `src/lib/exchange-rates.functions.ts` for Admin CRUD.
-   
-2. **Admin Interface**:
-   - Create `src/routes/admin/exchange-rates.tsx` (and parent layout if needed).
-   
-3. **Product & Catalog**:
-   - Update `ProductCard.tsx` and `products.$slug.tsx`.
-   
-4. **Checkout & Cart**:
-   - Refine `cart.tsx` and `checkout.tsx` to display and capture rates correctly.
-   
-5. **Post-Purchase**:
-   - Update `checkout.success.$orderId.tsx` and order history view in `account.tsx`.
+### 4. Data Immutability
+- Orders snapshot the exchange rate at the exact moment of creation.
+- Cart and Checkout use the live rate.
+- Historical orders never recalculate based on current rates; they always show the rate stored at the time of purchase.

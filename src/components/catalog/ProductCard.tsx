@@ -1,14 +1,23 @@
 import { Link } from "@tanstack/react-router";
 import { Heart, Info, ShoppingCart } from "lucide-react";
+import { formatMMK, convertUsdToMmk } from "@/lib/commerce.server";
+import { useQuery } from "@tanstack/react-query";
+import { getExchangeRate } from "@/lib/auth.functions";
 
 interface ProductCardProps {
   product: any;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const { data: rate } = useQuery({
+    queryKey: ["exchange-rate"],
+    queryFn: () => getExchangeRate(),
+  });
+
   // Use display_order or sort_order for primary image
   const primaryImage = product.images?.find((img: any) => (img.display_order || img.sort_order) === 0) || product.images?.[0];
   const placeholder = "/placeholder.svg";
+  const exchangeRate = rate || 3500;
 
   // Use base_price_usd or retail_price_usd
   const price = product.retail_price_usd || product.base_price_usd;
@@ -99,12 +108,18 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="mt-auto flex items-end justify-between border-t border-border/20 pt-4">
           <div className="flex flex-col">
             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Retail</span>
-            <span className="font-serif text-xl font-bold text-accent">${price}</span>
+            <div className="flex flex-col">
+              <span className="font-serif text-xl font-bold text-accent">${price}</span>
+              <span className="text-[10px] text-muted-foreground/80 font-sans">{formatMMK(convertUsdToMmk(price, exchangeRate))}</span>
+            </div>
           </div>
           {wholesalePrice && (
             <div className="flex flex-col items-end">
               <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Wholesale</span>
-              <span className="text-sm font-medium text-muted-foreground">${wholesalePrice}</span>
+              <div className="flex flex-col items-end">
+                <span className="text-sm font-medium text-muted-foreground">${wholesalePrice}</span>
+                <span className="text-[9px] text-muted-foreground/60 font-sans">{formatMMK(convertUsdToMmk(wholesalePrice, exchangeRate))}</span>
+              </div>
             </div>
           )}
         </div>

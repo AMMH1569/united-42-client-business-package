@@ -1,7 +1,7 @@
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getCart, updateCartItem, removeFromCart } from "@/lib/cart.functions";
-import { getCurrentExchangeRate } from "@/lib/commerce.server";
+import { getCurrentExchangeRate, formatMMK } from "@/lib/commerce.server";
 import { ShoppingCart, Trash2, Minus, Plus, ArrowRight, ShieldCheck, AlertTriangle, Info } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -169,8 +169,9 @@ function CartPage() {
                   </div>
 
                   <div className="text-right">
-                    <p className="text-xs text-muted-foreground">Unit: ${item.unitPrice.toFixed(2)}</p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Subtotal</p>
                     <p className="font-serif text-2xl font-bold text-accent">${item.subtotal.toFixed(2)}</p>
+                    <p className="text-xs text-muted-foreground italic font-medium">{formatMMK(item.subtotal * rate)} MMK</p>
                   </div>
                 </div>
               </div>
@@ -193,11 +194,13 @@ function CartPage() {
                   Exchange Rate 
                   <Info className="h-3 w-3 cursor-help" />
                 </span>
-                <span>$1 = {rate.toLocaleString()} MMK</span>
+                <span>$1 = {formatMMK(rate)} MMK</span>
               </div>
-              <div className="flex justify-between text-accent font-bold bg-accent/5 p-3 rounded-lg border border-accent/10">
-                <span>MMK Equivalent</span>
-                <span>{(cart.total * rate).toLocaleString()} MMK</span>
+              <div className="flex justify-between items-center p-4 bg-accent/5 rounded-xl border border-accent/20 my-4">
+                <div>
+                  <span className="block text-[10px] font-bold text-accent uppercase tracking-[0.2em] mb-1">MMK Equivalent</span>
+                  <span className="text-2xl font-serif text-accent font-bold">{formatMMK(cart.total * rate)} MMK</span>
+                </div>
               </div>
               <div className="flex justify-between text-muted-foreground">
                 <span>Shipping</span>

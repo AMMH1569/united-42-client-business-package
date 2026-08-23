@@ -84,12 +84,26 @@ export async function getCurrentExchangeRate(): Promise<number> {
     .eq("to_currency", "MMK")
     .order("updated_at", { ascending: false })
     .limit(1)
-    .single();
+    .maybeSingle();
 
   if (error || !data) {
-    // Fallback or handle error
-    return 3500; // Example fallback
+    // Log error internally if needed, but return a stable fallback
+    return 3500; 
   }
 
   return data.rate;
+}
+
+/**
+ * Format price in MMK with proper separators
+ */
+export function formatMMK(amount: number): string {
+  return new Intl.NumberFormat('en-US').format(Math.round(amount)) + " MMK";
+}
+
+/**
+ * Convert USD to MMK based on a provided rate
+ */
+export function convertUsdToMmk(usdAmount: number, rate: number): number {
+  return usdAmount * rate;
 }

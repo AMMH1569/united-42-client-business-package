@@ -5,6 +5,8 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { getCart } from "@/lib/cart.functions";
+import { getExchangeRate } from "@/lib/auth.functions";
+import { formatMMK } from "@/lib/commerce.server";
 
 
 export function Header() {
@@ -12,6 +14,12 @@ export function Header() {
   const { data: cart } = useQuery({
     queryKey: ["cart"],
     queryFn: () => getCart(),
+  });
+  
+  const { data: rate } = useQuery({
+    queryKey: ["exchange-rate"],
+    queryFn: () => getExchangeRate(),
+    staleTime: 1000 * 60 * 10, // 10 minutes
   });
 
   const cartItemCount = cart?.cart_items?.length || 0;
@@ -21,8 +29,14 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-md">
       {/* Announcement Bar */}
       <div className="bg-primary py-2 text-center text-[10px] font-medium tracking-widest text-primary-foreground uppercase md:text-xs">
-        <span className="hidden md:inline">Yangon-wide delivery · Retail & wholesale supply · Quantity pricing</span>
-        <span className="md:hidden">Yangon delivery · Quantity pricing</span>
+        <span className="hidden md:inline">
+          Yangon-wide delivery · Retail & wholesale supply · 
+          {rate && <span className="text-accent ml-2">1 USD = {formatMMK(rate)}</span>}
+        </span>
+        <span className="md:hidden">
+          Yangon delivery · 
+          {rate && <span className="text-accent ml-2">1 USD = {formatMMK(rate)}</span>}
+        </span>
       </div>
 
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-6">
