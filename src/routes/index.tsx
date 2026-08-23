@@ -14,6 +14,16 @@ import { ProductCard } from '@/components/ProductCard';
 
 export const Route = createFileRoute('/')({
   component: Index,
+  head: () => ({
+    title: 'UNITED 42 | Premium Liquor & Beverage Supply Myanmar',
+    meta: [
+      { name: 'description', content: 'Myanmar\'s premier dark editorial storefront for premium liquor and beverages. Wholesale supply for bars, hotels, and retailers.' },
+      { property: 'og:title', content: 'UNITED 42 | Premium Liquor & Beverage Supply' },
+      { property: 'og:description', content: 'The finest selection of spirits, wines, and wholesale beverage solutions in Myanmar.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' }
+    ],
+  }),
 });
 
 function Index() {
