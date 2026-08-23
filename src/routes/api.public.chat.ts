@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getSettings } from '@/lib/api.functions'
-import { ai_gateway } from '@/integrations/lovable/index'
+import { ai_gateway } from '@/integrations/lovable'
 
 export const Route = createFileRoute('/api/public/chat')({
   server: {
