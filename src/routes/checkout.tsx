@@ -1,4 +1,4 @@
-import { createFileRoute, head } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { getCart } from "@/lib/cart.functions";

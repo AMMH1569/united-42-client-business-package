@@ -1,4 +1,3 @@
-import { head } from "@tanstack/react-start";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getCart, updateCartItem, removeFromCart } from "@/lib/cart.functions";
