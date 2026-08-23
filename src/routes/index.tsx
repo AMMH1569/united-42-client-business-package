@@ -4,7 +4,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentExchangeRate, formatMMK } from "@/lib/commerce.server";
-import { TrendingUp, ShieldCheck, Truck, Clock } from "lucide-react";
+import { TrendingUp, ShieldCheck, Truck, Clock, Search, ArrowRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ProductCard } from "@/components/catalog/ProductCard";
+import { getFeaturedProducts, getNewArrivals, getActivePromotions, getBrands, getCategories } from "@/lib/catalog.functions";
 
 const getStats = createServerFn({ method: "GET" }).handler(async () => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
