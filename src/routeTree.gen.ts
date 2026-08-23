@@ -29,7 +29,7 @@ import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 import { Route as AuthenticatedAdminExchangeRatesRouteImport } from './routes/_authenticated/admin/exchange-rates'
 import { Route as ApiPublicExchangeRateRouteImport } from './routes/api/public/exchange-rate'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
-import { Route as CheckoutSuccessOrderIdRouteImport } from './routes/checkout.success.$orderId'
+import { Route as AuthenticatedCheckoutSuccessOrderIdRouteImport } from './routes/_authenticated/checkout/success.$orderId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -131,11 +131,12 @@ const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
   path: '/api/public/health',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CheckoutSuccessOrderIdRoute = CheckoutSuccessOrderIdRouteImport.update({
-  id: '/checkout/success/$orderId',
-  path: '/checkout/success/$orderId',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const AuthenticatedCheckoutSuccessOrderIdRoute =
+  AuthenticatedCheckoutSuccessOrderIdRouteImport.update({
+    id: '/success/$orderId',
+    path: '/success/$orderId',
+    getParentRoute: () => AuthenticatedCheckoutRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -150,14 +151,14 @@ export interface FileRoutesByFullPath {
   '/wholesale': typeof WholesaleRoute
   '/account': typeof AuthenticatedAccountRoute
   '/cart': typeof AuthenticatedCartRoute
-  '/checkout': typeof AuthenticatedCheckoutRoute
+  '/checkout': typeof AuthenticatedCheckoutRouteWithChildren
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin/exchange-rates': typeof AuthenticatedAdminExchangeRatesRoute
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
-  '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
+  '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -172,14 +173,14 @@ export interface FileRoutesByTo {
   '/wholesale': typeof WholesaleRoute
   '/account': typeof AuthenticatedAccountRoute
   '/cart': typeof AuthenticatedCartRoute
-  '/checkout': typeof AuthenticatedCheckoutRoute
+  '/checkout': typeof AuthenticatedCheckoutRouteWithChildren
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin/exchange-rates': typeof AuthenticatedAdminExchangeRatesRoute
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
-  '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
+  '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -196,14 +197,14 @@ export interface FileRoutesById {
   '/wholesale': typeof WholesaleRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/cart': typeof AuthenticatedCartRoute
-  '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
+  '/_authenticated/checkout': typeof AuthenticatedCheckoutRouteWithChildren
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/_authenticated/admin/exchange-rates': typeof AuthenticatedAdminExchangeRatesRoute
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
-  '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
+  '/_authenticated/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -272,7 +273,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/exchange-rates'
     | '/api/public/exchange-rate'
     | '/api/public/health'
-    | '/checkout/success/$orderId'
+    | '/_authenticated/checkout/success/$orderId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -290,7 +291,6 @@ export interface RootRouteChildren {
   ProductsSlugRoute: typeof ProductsSlugRoute
   ApiPublicExchangeRateRoute: typeof ApiPublicExchangeRateRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
-  CheckoutSuccessOrderIdRoute: typeof CheckoutSuccessOrderIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -435,27 +435,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/checkout/success/$orderId': {
-      id: '/checkout/success/$orderId'
-      path: '/checkout/success/$orderId'
+    '/_authenticated/checkout/success/$orderId': {
+      id: '/_authenticated/checkout/success/$orderId'
+      path: '/success/$orderId'
       fullPath: '/checkout/success/$orderId'
-      preLoaderRoute: typeof CheckoutSuccessOrderIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedCheckoutSuccessOrderIdRouteImport
+      parentRoute: typeof AuthenticatedCheckoutRoute
     }
   }
 }
 
+interface AuthenticatedCheckoutRouteChildren {
+  AuthenticatedCheckoutSuccessOrderIdRoute: typeof AuthenticatedCheckoutSuccessOrderIdRoute
+}
+
+const AuthenticatedCheckoutRouteChildren: AuthenticatedCheckoutRouteChildren = {
+  AuthenticatedCheckoutSuccessOrderIdRoute:
+    AuthenticatedCheckoutSuccessOrderIdRoute,
+}
+
+const AuthenticatedCheckoutRouteWithChildren =
+  AuthenticatedCheckoutRoute._addFileChildren(
+    AuthenticatedCheckoutRouteChildren,
+  )
+
 interface AuthenticatedRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedCartRoute: typeof AuthenticatedCartRoute
-  AuthenticatedCheckoutRoute: typeof AuthenticatedCheckoutRoute
+  AuthenticatedCheckoutRoute: typeof AuthenticatedCheckoutRouteWithChildren
   AuthenticatedAdminExchangeRatesRoute: typeof AuthenticatedAdminExchangeRatesRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedCartRoute: AuthenticatedCartRoute,
-  AuthenticatedCheckoutRoute: AuthenticatedCheckoutRoute,
+  AuthenticatedCheckoutRoute: AuthenticatedCheckoutRouteWithChildren,
   AuthenticatedAdminExchangeRatesRoute: AuthenticatedAdminExchangeRatesRoute,
 }
 
@@ -501,7 +515,6 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsSlugRoute: ProductsSlugRoute,
   ApiPublicExchangeRateRoute: ApiPublicExchangeRateRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
-  CheckoutSuccessOrderIdRoute: CheckoutSuccessOrderIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

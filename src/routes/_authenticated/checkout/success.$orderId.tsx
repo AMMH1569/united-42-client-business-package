@@ -19,7 +19,7 @@ const getOrderById = createServerFn({ method: "GET" })
     return data;
   });
 
-export const Route = createFileRoute("/checkout/success/$orderId")({
+export const Route = createFileRoute("/_authenticated/checkout/success/$orderId")({
   head: ({ params }) => ({
     meta: [
       { title: `Order Confirmed - ${params.orderId} | UNITED 42` },
