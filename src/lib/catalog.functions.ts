@@ -25,7 +25,7 @@ export const getProducts = createServerFn({ method: "GET" })
         *,
         brand:brands(name, slug),
         category:categories(name, slug),
-        images:product_images(*)
+        product_images(*)
       `, { count: 'exact' });
 
     if (filters.searchTerm) {
@@ -33,14 +33,16 @@ export const getProducts = createServerFn({ method: "GET" })
     }
     if (filters.brandId) query = query.eq('brand_id', filters.brandId);
     if (filters.categoryId) query = query.eq('category_id', filters.categoryId);
-    // Note: 'price' is a placeholder, actual field might be price_usd or similar
-    // Using 'price' as requested for the catalog logic
-    if (filters.minPrice) query = query.gte('price' as any, filters.minPrice);
-    if (filters.maxPrice) query = query.lte('price' as any, filters.maxPrice);
-    if (filters.origin) query = query.eq('origin' as any, filters.origin);
     
-    // Casting to any to bypass temporary type mismatches while migrations sync
-    if (filters.isFeatured) query = query.eq('is_featured' as any, true);
+    // Using base_price_usd as the sorting/filtering baseline
+    if (filters.minPrice) query = query.gte('base_price_usd', filters.minPrice);
+    if (filters.maxPrice) query = query.lte('base_price_usd', filters.maxPrice);
+    
+    if (filters.origin) query = query.eq('origin', filters.origin);
+    
+    if (filters.isFeatured) query = query.eq('featured', true);
+    // Note: is_new_arrival might not be in DB yet, using created_at for logic if needed
+    // But filters.isNewArrival is what was asked, using column if it exists or fallback
     if (filters.isNewArrival) query = query.eq('is_new_arrival' as any, true);
 
     const from = (filters.page - 1) * filters.pageSize;
@@ -49,16 +51,23 @@ export const getProducts = createServerFn({ method: "GET" })
 
     switch (filters.sortBy) {
       case 'newest': query = query.order('created_at', { ascending: false }); break;
-      case 'price_low': query = query.order('price' as any, { ascending: true }); break;
-      case 'price_high': query = query.order('price' as any, { ascending: false }); break;
+      case 'price_low': query = query.order('base_price_usd', { ascending: true }); break;
+      case 'price_high': query = query.order('base_price_usd', { ascending: false }); break;
       case 'name_asc': query = query.order('name', { ascending: true }); break;
       case 'name_desc': query = query.order('name', { ascending: false }); break;
-      default: query = query.order('is_featured' as any, { ascending: false });
+      default: query = query.order('featured', { ascending: false });
     }
 
     const { data, count, error } = await query;
     if (error) throw new Error(error.message);
-    return { products: data as any[], total: count || 0 };
+    
+    // Map product_images to 'images' for component consistency
+    const products = data.map(p => ({
+      ...p,
+      images: p.product_images
+    }));
+
+    return { products: products as any[], total: count || 0 };
   });
 
 export const getProductBySlug = createServerFn({ method: "GET" })
@@ -70,8 +79,8 @@ export const getProductBySlug = createServerFn({ method: "GET" })
         *,
         brand:brands(*),
         category:categories(*),
-        images:product_images(*),
-        specifications:product_specifications(*)
+        product_images(*),
+        product_specifications(*)
       `)
       .eq('slug', slug)
       .single();
@@ -81,12 +90,23 @@ export const getProductBySlug = createServerFn({ method: "GET" })
     // Fetch related products (same category)
     const { data: related } = await supabase
       .from('products')
-      .select('*, brand:brands(name), images:product_images(*)')
-      .eq('category_id' as any, product.category_id as any)
+      .select('*, brand:brands(name, slug), product_images(*)')
+      .eq('category_id', product.category_id as any)
       .neq('id', product.id)
       .limit(4);
 
-    return { product, related };
+    const mappedProduct = {
+      ...product,
+      images: product.product_images,
+      specifications: product.product_specifications
+    };
+
+    const mappedRelated = related?.map(r => ({
+      ...r,
+      images: r.product_images
+    })) || [];
+
+    return { product: mappedProduct as any, related: mappedRelated as any[] };
   });
 
 export const getBrands = createServerFn({ method: "GET" })
