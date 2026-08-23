@@ -117,7 +117,7 @@ function OrderDetailsPage() {
                   <span className="text-lg font-serif">Total Amount Paid</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-3xl font-serif font-bold text-accent">{formatMMK(order.total_amount_mmk)}</span>
+                  <span className="font-serif font-bold text-accent">{formatMMK(Number(order.total_amount_mmk || 0))}</span>
                   <span className="text-[10px] block text-accent/60 font-bold uppercase">MMK</span>
                 </div>
               </div>
