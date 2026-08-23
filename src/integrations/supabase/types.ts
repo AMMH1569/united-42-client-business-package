@@ -150,6 +150,7 @@ export type Database = {
           country: string | null
           created_at: string | null
           description: string | null
+          featured: boolean | null
           id: string
           logo_url: string | null
           name: string
@@ -162,6 +163,7 @@ export type Database = {
           country?: string | null
           created_at?: string | null
           description?: string | null
+          featured?: boolean | null
           id?: string
           logo_url?: string | null
           name: string
@@ -174,6 +176,7 @@ export type Database = {
           country?: string | null
           created_at?: string | null
           description?: string | null
+          featured?: boolean | null
           id?: string
           logo_url?: string | null
           name?: string
