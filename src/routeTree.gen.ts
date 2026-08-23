@@ -15,6 +15,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as BrandsRouteImport } from './routes/brands'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CategoriesRouteImport } from './routes/categories'
+import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as PromotionsRouteImport } from './routes/promotions'
@@ -23,6 +24,8 @@ import { Route as WholesaleRouteImport } from './routes/wholesale'
 import { Route as BrandsSlugRouteImport } from './routes/brands.$slug'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
+import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
+import { Route as CheckoutSuccessOrderIdRouteImport } from './routes/checkout.success.$orderId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +55,11 @@ const CartRoute = CartRouteImport.update({
 const CategoriesRoute = CategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -94,6 +102,16 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
   path: '/products/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
+  id: '/api/public/health',
+  path: '/api/public/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutSuccessOrderIdRoute = CheckoutSuccessOrderIdRouteImport.update({
+  id: '/success/$orderId',
+  path: '/success/$orderId',
+  getParentRoute: () => CheckoutRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -102,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/brands': typeof BrandsRouteWithChildren
   '/cart': typeof CartRoute
   '/categories': typeof CategoriesRouteWithChildren
+  '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
   '/favorites': typeof FavoritesRoute
   '/promotions': typeof PromotionsRoute
@@ -110,6 +129,8 @@ export interface FileRoutesByFullPath {
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -118,6 +139,7 @@ export interface FileRoutesByTo {
   '/brands': typeof BrandsRouteWithChildren
   '/cart': typeof CartRoute
   '/categories': typeof CategoriesRouteWithChildren
+  '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
   '/favorites': typeof FavoritesRoute
   '/promotions': typeof PromotionsRoute
@@ -126,6 +148,8 @@ export interface FileRoutesByTo {
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -135,6 +159,7 @@ export interface FileRoutesById {
   '/brands': typeof BrandsRouteWithChildren
   '/cart': typeof CartRoute
   '/categories': typeof CategoriesRouteWithChildren
+  '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
   '/favorites': typeof FavoritesRoute
   '/promotions': typeof PromotionsRoute
@@ -143,6 +168,8 @@ export interface FileRoutesById {
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -153,6 +180,7 @@ export interface FileRouteTypes {
     | '/brands'
     | '/cart'
     | '/categories'
+    | '/checkout'
     | '/contact'
     | '/favorites'
     | '/promotions'
@@ -161,6 +189,8 @@ export interface FileRouteTypes {
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
+    | '/api/public/health'
+    | '/checkout/success/$orderId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -169,6 +199,7 @@ export interface FileRouteTypes {
     | '/brands'
     | '/cart'
     | '/categories'
+    | '/checkout'
     | '/contact'
     | '/favorites'
     | '/promotions'
@@ -177,6 +208,8 @@ export interface FileRouteTypes {
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
+    | '/api/public/health'
+    | '/checkout/success/$orderId'
   id:
     | '__root__'
     | '/'
@@ -185,6 +218,7 @@ export interface FileRouteTypes {
     | '/brands'
     | '/cart'
     | '/categories'
+    | '/checkout'
     | '/contact'
     | '/favorites'
     | '/promotions'
@@ -193,6 +227,8 @@ export interface FileRouteTypes {
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
+    | '/api/public/health'
+    | '/checkout/success/$orderId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -202,12 +238,14 @@ export interface RootRouteChildren {
   BrandsRoute: typeof BrandsRouteWithChildren
   CartRoute: typeof CartRoute
   CategoriesRoute: typeof CategoriesRouteWithChildren
+  CheckoutRoute: typeof CheckoutRouteWithChildren
   ContactRoute: typeof ContactRoute
   FavoritesRoute: typeof FavoritesRoute
   PromotionsRoute: typeof PromotionsRoute
   ShopRoute: typeof ShopRoute
   WholesaleRoute: typeof WholesaleRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
+  ApiPublicHealthRoute: typeof ApiPublicHealthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -252,6 +290,13 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/categories'
       preLoaderRoute: typeof CategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -310,6 +355,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/health': {
+      id: '/api/public/health'
+      path: '/api/public/health'
+      fullPath: '/api/public/health'
+      preLoaderRoute: typeof ApiPublicHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/success/$orderId': {
+      id: '/checkout/success/$orderId'
+      path: '/success/$orderId'
+      fullPath: '/checkout/success/$orderId'
+      preLoaderRoute: typeof CheckoutSuccessOrderIdRouteImport
+      parentRoute: typeof CheckoutRoute
+    }
   }
 }
 
@@ -336,6 +395,18 @@ const CategoriesRouteWithChildren = CategoriesRoute._addFileChildren(
   CategoriesRouteChildren,
 )
 
+interface CheckoutRouteChildren {
+  CheckoutSuccessOrderIdRoute: typeof CheckoutSuccessOrderIdRoute
+}
+
+const CheckoutRouteChildren: CheckoutRouteChildren = {
+  CheckoutSuccessOrderIdRoute: CheckoutSuccessOrderIdRoute,
+}
+
+const CheckoutRouteWithChildren = CheckoutRoute._addFileChildren(
+  CheckoutRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
@@ -343,12 +414,14 @@ const rootRouteChildren: RootRouteChildren = {
   BrandsRoute: BrandsRouteWithChildren,
   CartRoute: CartRoute,
   CategoriesRoute: CategoriesRouteWithChildren,
+  CheckoutRoute: CheckoutRouteWithChildren,
   ContactRoute: ContactRoute,
   FavoritesRoute: FavoritesRoute,
   PromotionsRoute: PromotionsRoute,
   ShopRoute: ShopRoute,
   WholesaleRoute: WholesaleRoute,
   ProductsSlugRoute: ProductsSlugRoute,
+  ApiPublicHealthRoute: ApiPublicHealthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

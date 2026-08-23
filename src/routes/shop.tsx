@@ -13,6 +13,14 @@ export const Route = createFileRoute("/shop")({
       queryFn: () => getProducts({ data: {} }),
     });
   },
+  head: () => ({
+    meta: [
+      { title: "Shop Premium Spirits & Wines | UNITED 42" },
+      { name: "description", content: "Explore the full collection of international spirits, whiskies, and wines at UNITED 42. Retail and wholesale options available for delivery in Yangon." },
+      { property: "og:title", content: "Shop Premium Spirits & Wines | UNITED 42" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Shop,
 });
 

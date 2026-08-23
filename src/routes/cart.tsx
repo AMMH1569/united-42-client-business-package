@@ -1,17 +1,34 @@
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getCart, updateCartItem, removeFromCart } from "@/lib/cart.functions";
-import { ShoppingCart, Trash2, Minus, Plus, ArrowRight, ShieldCheck, AlertTriangle } from "lucide-react";
+import { getCurrentExchangeRate } from "@/lib/commerce.server";
+import { ShoppingCart, Trash2, Minus, Plus, ArrowRight, ShieldCheck, AlertTriangle, Info } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/cart")({
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData({
-      queryKey: ["cart"],
-      queryFn: () => getCart(),
-    });
+    const [cart, rate] = await Promise.all([
+      context.queryClient.ensureQueryData({
+        queryKey: ["cart"],
+        queryFn: () => getCart(),
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["exchangeRate"],
+        queryFn: () => getCurrentExchangeRate(),
+      }),
+    ]);
+    return { cart, rate };
   },
+  head: () => ({
+    meta: [
+      { title: "Shopping Cart | UNITED 42 Premium Spirits" },
+      { name: "description", content: "Review your selection of premium spirits, whiskies, and wines at UNITED 42. Secure checkout for retail and wholesale orders in Myanmar." },
+      { property: "og:title", content: "Shopping Cart | UNITED 42" },
+      { property: "og:description", content: "Review your selection of premium spirits at UNITED 42. Secure checkout for retail and wholesale orders in Myanmar." },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: CartPage,
 });
 
@@ -22,6 +39,11 @@ function CartPage() {
   const { data: cart } = useSuspenseQuery({
     queryKey: ["cart"],
     queryFn: () => getCart(),
+  });
+
+  const { data: rate } = useSuspenseQuery({
+    queryKey: ["exchangeRate"],
+    queryFn: () => getCurrentExchangeRate(),
   });
 
   const handleUpdateQty = (itemId: string, newQty: number, mode: any) => {
@@ -163,8 +185,19 @@ function CartPage() {
             
             <div className="space-y-4 text-sm font-sans">
               <div className="flex justify-between text-muted-foreground">
-                <span>Subtotal</span>
+                <span>Subtotal (USD)</span>
                 <span className="text-primary font-bold">${cart.total.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between text-muted-foreground">
+                <span className="flex items-center gap-1">
+                  Exchange Rate 
+                  <Info className="h-3 w-3 cursor-help" />
+                </span>
+                <span>$1 = {rate.toLocaleString()} MMK</span>
+              </div>
+              <div className="flex justify-between text-accent font-bold bg-accent/5 p-3 rounded-lg border border-accent/10">
+                <span>MMK Equivalent</span>
+                <span>{(cart.total * rate).toLocaleString()} MMK</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
                 <span>Shipping</span>
@@ -182,10 +215,13 @@ function CartPage() {
               </div>
             </div>
 
-            <button className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-4 font-serif text-xl font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:scale-[1.02] active:scale-[0.98]">
+            <Link 
+              to="/checkout"
+              className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-4 font-serif text-xl font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:scale-[1.02] active:scale-[0.98]"
+            >
               Proceed to Checkout
               <ArrowRight className="h-5 w-5" />
-            </button>
+            </Link>
 
             <div className="mt-8 space-y-4">
               <div className="flex gap-3 text-xs text-muted-foreground">

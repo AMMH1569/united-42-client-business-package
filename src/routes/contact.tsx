@@ -1,5 +1,87 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/contact")({
-  component: () => <div className="p-20 text-center">Contact Page Coming Soon</div>,
+  head: () => ({
+    meta: [
+      { title: "Contact Us | UNITED 42 Premium Support" },
+      { name: "description", content: "Get in touch with UNITED 42 for inquiries about retail, wholesale, or our premium spirit collection in Yangon." },
+      { property: "og:title", content: "Contact Us | UNITED 42" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: () => (
+    <div className="container mx-auto px-4 py-32 max-w-6xl">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
+        <div className="space-y-12">
+          <div className="space-y-4">
+            <h1 className="font-serif text-5xl md:text-6xl text-primary">Get in Touch</h1>
+            <p className="text-muted-foreground text-lg">Our concierge team is available to assist with your premium beverage needs.</p>
+          </div>
+          
+          <div className="space-y-8">
+            <div className="flex gap-6">
+              <div className="h-12 w-12 rounded-full border border-accent/30 flex items-center justify-center shrink-0">
+                <span className="text-accent font-serif text-xl">A</span>
+              </div>
+              <div>
+                <h3 className="font-serif text-xl mb-1">Yangon Headquarters</h3>
+                <p className="text-sm text-muted-foreground">42 Merchant St, Botahtaung Township,<br />Yangon, Myanmar</p>
+              </div>
+            </div>
+            
+            <div className="flex gap-6">
+              <div className="h-12 w-12 rounded-full border border-accent/30 flex items-center justify-center shrink-0">
+                <span className="text-accent font-serif text-xl">T</span>
+              </div>
+              <div>
+                <h3 className="font-serif text-xl mb-1">Concierge Line</h3>
+                <p className="text-sm text-muted-foreground">+95 9 123 456 789</p>
+              </div>
+            </div>
+            
+            <div className="flex gap-6">
+              <div className="h-12 w-12 rounded-full border border-accent/30 flex items-center justify-center shrink-0">
+                <span className="text-accent font-serif text-xl">E</span>
+              </div>
+              <div>
+                <h3 className="font-serif text-xl mb-1">Direct Inquiry</h3>
+                <p className="text-sm text-muted-foreground">concierge@united42.shop</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-3xl border border-border/50 bg-card/30 p-10 backdrop-blur-sm">
+          <form className="space-y-6">
+            <div className="grid grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Full Name</label>
+                <input type="text" className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Email Address</label>
+                <input type="email" className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Subject</label>
+              <select className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors appearance-none">
+                <option>General Inquiry</option>
+                <option>Wholesale Application</option>
+                <option>Event Supply</option>
+                <option>Track My Order</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Message</label>
+              <textarea rows={5} className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors resize-none"></textarea>
+            </div>
+            <button className="w-full rounded-xl bg-accent py-4 font-serif text-xl font-bold text-accent-foreground transition-all hover:bg-accent/90">
+              Send Concierge Message
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  ),
 });
