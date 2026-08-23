@@ -1,9 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
 
-const getPublicClient = () => createClient<Database>(
+const getPublicClient = () => createClient(
   process.env['SUPABASE_URL']!,
   process.env['SUPABASE_PUBLISHABLE_KEY']!,
   {
@@ -22,7 +21,7 @@ export const getSettings = createServerFn({ method: "GET" })
     if (error) throw error;
     
     const settings: Record<string, any> = {};
-    data.forEach(s => {
+    (data as any[]).forEach(s => {
       settings[s.key] = s.value;
     });
     return settings;
@@ -33,7 +32,7 @@ export const getCategories = createServerFn({ method: "GET" })
     const supabase = getPublicClient();
     const { data, error } = await supabase.from("categories").select("*").order("name");
     if (error) throw error;
-    return data;
+    return data as any[];
   });
 
 export const getProducts = createServerFn({ method: "GET" })
@@ -53,5 +52,5 @@ export const getProducts = createServerFn({ method: "GET" })
     
     const { data, error } = await query.limit(filter.limit);
     if (error) throw error;
-    return data;
+    return data as any[];
   });
