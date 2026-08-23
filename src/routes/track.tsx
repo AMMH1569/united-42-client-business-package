@@ -18,20 +18,31 @@ export const Route = createFileRoute('/track')({
 });
 
 function TrackPage() {
-  const [orderIdInput, setOrderIdInput] = useState('');
-  const [phoneInput, setPhoneInput] = useState('');
+  const search = useSearch({ from: '/track' });
+  const [orderIdInput, setOrderIdInput] = useState(search.orderId || '');
+  const [phoneInput, setPhoneInput] = useState(search.phone || '');
   const [foundOrder, setFoundOrder] = useState<any>(null);
   const [hasSearched, setHasSearched] = useState(false);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    if (search.orderId && search.phone) {
+      performSearch(search.orderId, search.phone);
+    }
+  }, [search.orderId, search.phone]);
+
+  const performSearch = (oid: string, phone: string) => {
     const savedOrders = JSON.parse(localStorage.getItem('u42-orders') || '[]');
     const order = savedOrders.find((o: any) => 
-      o.id.toLowerCase() === orderIdInput.toLowerCase().trim() &&
-      o.formData.phone.includes(phoneInput.trim())
+      o.id.toLowerCase() === oid.toLowerCase().trim() &&
+      o.formData.phone.includes(phone.trim())
     );
     setFoundOrder(order || null);
     setHasSearched(true);
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    performSearch(orderIdInput, phoneInput);
   };
 
   return (
