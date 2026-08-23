@@ -221,7 +221,7 @@ function AccountPage() {
                                   {order.order_items?.map((item: any) => (
                                     <div key={item.id} className="flex justify-between text-sm py-1 border-b border-border/10 last:border-0">
                                       <span className="text-muted-foreground">{item.product_name} x {item.quantity}</span>
-                                      <span className="font-serif">${item.unit_price.toFixed(2)}</span>
+                                      <span className="font-serif">${(item.unit_price_usd || 0).toFixed(2)}</span>
                                     </div>
                                   ))}
                                 </div>
