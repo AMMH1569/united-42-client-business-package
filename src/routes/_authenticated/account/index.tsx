@@ -134,7 +134,7 @@ function AccountDashboard() {
                 </div>
                 <div className="flex items-center gap-8">
                   <div className="text-right hidden sm:block">
-                    <p className="text-xs font-bold text-accent uppercase tracking-widest">{formatMMK(order.total_amount_mmk)}</p>
+                    <p className="text-xs font-bold text-accent uppercase tracking-widest">{formatMMK(Number(order.total_amount_mmk || 0))}</p>
                     <p className="text-[10px] text-muted-foreground uppercase">{order.status.replace('_', ' ')}</p>
                   </div>
                   <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-accent transition-colors" />
