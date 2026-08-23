@@ -391,8 +391,8 @@ export const updateArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const updateData = { ...data.data };
-    if (updateData.published && !updateData.published_at) {
-      updateData.published_at = new Date().toISOString();
+    if (updateData["published"] && !updateData["published_at"]) {
+      updateData["published_at"] = new Date().toISOString();
     }
 
     const { data: article, error } = await context.supabase
