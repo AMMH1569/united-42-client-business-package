@@ -45,6 +45,26 @@ export const Route = createFileRoute("/")({
         queryKey: ["exchangeRate"],
         queryFn: () => getCurrentExchangeRate(),
       }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["featuredProducts"],
+        queryFn: () => getFeaturedProducts(),
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["newArrivals"],
+        queryFn: () => getNewArrivals(),
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["promotions"],
+        queryFn: () => getActivePromotions(),
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["brands"],
+        queryFn: () => getBrands(),
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["categories"],
+        queryFn: () => getCategories(),
+      }),
     ]);
   },
 });
@@ -124,39 +144,78 @@ function Index() {
         </div>
       </section>
 
-      {/* Category Section Placeholder */}
+      {/* Categories */}
       <section className="mx-auto max-w-7xl px-4 md:px-6">
-        <div className="mb-12 text-center">
-          <h2 className="mb-4 text-3xl font-medium md:text-5xl">Every aisle, one invoice</h2>
-          <p className="mx-auto max-w-2xl text-muted-foreground">
-            Combine products from all categories into a single order. Retail or wholesale, we handle the logistics.
-          </p>
+        <div className="mb-12 flex items-end justify-between">
+          <h2 className="text-3xl font-serif font-medium md:text-5xl">Shop by Category</h2>
+          <Link to="/categories" className="text-xs font-bold uppercase tracking-widest text-accent underline underline-offset-4">View All</Link>
         </div>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {/* Categories will be mapped here */}
-          <div className="group relative aspect-4/5 overflow-hidden rounded-lg bg-accent/20">
-            <div className="absolute inset-0 z-10 flex flex-col justify-end p-8 transition-transform duration-500 group-hover:translate-y-[-8px]">
-              <h3 className="mb-2 text-2xl font-bold">Spirits</h3>
-              <p className="text-sm text-muted-foreground">Premium whiskies, vodkas, and gins.</p>
-            </div>
-            <div className="absolute inset-0 bg-linear-to-t from-background/90 via-background/20 to-transparent z-0" />
-          </div>
-          <div className="group relative aspect-4/5 overflow-hidden rounded-lg bg-accent/20">
-            <div className="absolute inset-0 z-10 flex flex-col justify-end p-8 transition-transform duration-500 group-hover:translate-y-[-8px]">
-              <h3 className="mb-2 text-2xl font-bold">Wines</h3>
-              <p className="text-sm text-muted-foreground">Curated selection from global vineyards.</p>
-            </div>
-            <div className="absolute inset-0 bg-linear-to-t from-background/90 via-background/20 to-transparent z-0" />
-          </div>
-          <div className="group relative aspect-4/5 overflow-hidden rounded-lg bg-accent/20">
-            <div className="absolute inset-0 z-10 flex flex-col justify-end p-8 transition-transform duration-500 group-hover:translate-y-[-8px]">
-              <h3 className="mb-2 text-2xl font-bold">Beverages</h3>
-              <p className="text-sm text-muted-foreground">Soft drinks, mixers, and essentials.</p>
-            </div>
-            <div className="absolute inset-0 bg-linear-to-t from-background/90 via-background/20 to-transparent z-0" />
-          </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {/* @ts-ignore */}
+          {categories.map(cat => (
+             <Link key={cat.id} to="/categories/$slug" params={{ slug: cat.slug }} className="group relative aspect-square overflow-hidden rounded-xl bg-accent/10">
+               <div className="absolute inset-0 bg-linear-to-t from-black/80 to-transparent z-10 p-6 flex flex-col justify-end">
+                  <h3 className="text-white font-serif font-bold text-lg">{cat.name}</h3>
+               </div>
+             </Link>
+          ))}
         </div>
       </section>
+
+      {/* Featured Products */}
+      <section className="mx-auto max-w-7xl px-4 md:px-6">
+        <div className="mb-12 flex items-end justify-between">
+          <h2 className="text-3xl font-serif font-medium md:text-5xl">Featured Selection</h2>
+          <Link to="/shop" className="text-xs font-bold uppercase tracking-widest text-accent underline underline-offset-4">View All</Link>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {/* @ts-ignore */}
+          {featured.map(product => <ProductCard key={product.id} product={product} />)}
+        </div>
+      </section>
+
+      {/* Promotions Section */}
+      {promotions.length > 0 && (
+         <section className="mx-auto max-w-7xl px-4 md:px-6">
+            <div className="rounded-3xl bg-accent p-12 text-white">
+              <h2 className="font-serif text-4xl mb-4">{promotions[0].title}</h2>
+              <p className="opacity-90 max-w-lg mb-8">{promotions[0].description}</p>
+              <Button asChild variant="secondary">
+                <Link to="/promotions">View Offer</Link>
+              </Button>
+            </div>
+         </section>
+      )}
+
+      {/* New Arrivals */}
+      <section className="mx-auto max-w-7xl px-4 md:px-6">
+        <div className="mb-12 flex items-end justify-between">
+          <h2 className="text-3xl font-serif font-medium md:text-5xl">New Arrivals</h2>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {/* @ts-ignore */}
+          {arrivals.map(product => <ProductCard key={product.id} product={product} />)}
+        </div>
+      </section>
+
+      {/* Service Promises */}
+      <section className="mx-auto max-w-7xl px-4 md:px-6 border-t border-border/20 pt-16">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
+            {[
+              { title: "Manual Verification", desc: "For all payments" },
+              { title: "Yangon Delivery", desc: "Reliable & Fast" },
+              { title: "Local Stock", desc: "Ready for Dispatch" },
+              { title: "Premium Spirits", desc: "International Quality" },
+              { title: "Support", desc: "Expert Assistance" }
+            ].map(p => (
+              <div key={p.title} className="text-center">
+                <h4 className="font-bold text-sm uppercase tracking-widest">{p.title}</h4>
+                <p className="text-xs text-muted-foreground mt-1">{p.desc}</p>
+              </div>
+            ))}
+        </div>
+      </section>
+
     </div>
   );
 }
