@@ -72,7 +72,7 @@ function OrdersListPage() {
                   </div>
                   <div className="text-right">
                     <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 block">Date</span>
-                    <span className="text-sm">{new Date(order.created_at).toLocaleDateString()}</span>
+                    <span className="text-sm">{new Date(order.created_at || "").toLocaleDateString()}</span>
                   </div>
                 </div>
               </div>
@@ -81,7 +81,7 @@ function OrdersListPage() {
                 <div className="flex-1 min-w-[200px] space-y-2">
                   <div className="flex items-center gap-2 text-accent/60">
                     <TrendingUp className="h-3 w-3" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">Rate: $1 = {formatMMK(order.usd_mmk_rate)} MMK</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest">Rate: $1 = {formatMMK(Number(order.usd_mmk_rate || 0))} MMK</span>
                   </div>
                   <div className="flex items-center gap-4">
                     <div>
@@ -91,7 +91,7 @@ function OrdersListPage() {
                     <div className="h-8 w-px bg-border/40" />
                     <div>
                       <span className="text-[10px] font-bold text-accent uppercase tracking-widest mb-1 block">Total MMK</span>
-                      <span className="font-serif text-xl font-bold text-accent">{formatMMK(order.total_amount_mmk)}</span>
+                      <span className="font-serif text-xl font-bold text-accent">{formatMMK(Number(order.total_amount_mmk || 0))}</span>
                     </div>
                   </div>
                 </div>
