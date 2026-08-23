@@ -5,6 +5,15 @@ import { Phone, Mail, MapPin, MessageSquare } from 'lucide-react';
 
 export const Route = createFileRoute('/contact')({
   component: ContactPage,
+  head: () => ({
+    title: 'Contact Us | UNITED 42',
+    meta: [
+      { name: 'description', content: 'Get in touch with UNITED 42. Contact us for inquiries, support, or wholesale consultations.' },
+      { property: 'og:title', content: 'Contact Us | UNITED 42' },
+      { property: 'og:description', content: 'We are here to help with your premium beverage needs.' },
+      { property: 'og:type', content: 'website' },
+    ],
+  }),
 });
 
 function ContactPage() {
