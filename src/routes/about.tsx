@@ -2,6 +2,15 @@ import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/about')({
   component: AboutPage,
+  head: () => ({
+    title: 'Our Story | UNITED 42',
+    meta: [
+      { name: 'description', content: 'Learn about UNITED 42, Myanmar\'s premier online storefront for premium beverages and authentic spirits.' },
+      { property: 'og:title', content: 'Our Story | UNITED 42' },
+      { property: 'og:description', content: 'Elevating the Spirit of Myanmar through authenticity and luxury service.' },
+      { property: 'og:type', content: 'website' },
+    ],
+  }),
 });
 
 function AboutPage() {
