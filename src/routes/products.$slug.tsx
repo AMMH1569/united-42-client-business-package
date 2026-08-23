@@ -3,8 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getProductBySlug } from "@/lib/catalog.functions";
 import { ProductGallery } from "@/components/catalog/ProductGallery";
 import { ProductCard } from "@/components/catalog/ProductCard";
-import { ShoppingCart, Heart, ShieldCheck, Truck, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { ShoppingCart, Heart, ShieldCheck, Truck, RotateCcw, AlertCircle, CheckCircle2 } from "lucide-react";
+import { useState, useTransition } from "react";
+import { addToCart } from "@/lib/cart.functions";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+
 
 export const Route = createFileRoute("/products/$slug")({
   loader: async ({ params, context }) => {
@@ -26,10 +30,14 @@ function ProductDetail() {
   const { product, related } = data;
   const [quantity, setQuantity] = useState(1);
   const [purchaseMode, setPurchaseMode] = useState<"retail" | "wholesale">("retail");
+  const [isAdding, startTransition] = useTransition();
+  const queryClient = useQueryClient();
 
   // Map database fields to display names
-  const price = product.retail_price_usd || product.base_price_usd;
+  const retailPrice = product.retail_price_usd || product.base_price_usd;
   const wholesalePrice = product.wholesale_price_usd;
+  const minWholesaleQty = product.min_wholesale_qty || 24;
+
   const size = product.volume_ml ? `${product.volume_ml}ml` : product.size;
   const isInStock = product.in_stock !== false && (product.inventory_count === null || product.inventory_count > 0);
 
@@ -72,17 +80,18 @@ function ProductDetail() {
 
           <div className="mb-8 flex flex-col gap-2 rounded-xl border border-border/40 bg-card/30 p-6 backdrop-blur-sm">
             <div className="flex items-center justify-between">
-              <div>
+              <div className={purchaseMode === 'retail' ? 'opacity-100 scale-105 transition-all' : 'opacity-40 grayscale transition-all'}>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Retail Price</span>
-                <p className="font-serif text-3xl font-bold text-accent">${price}</p>
+                <p className="font-serif text-3xl font-bold text-accent">${retailPrice}</p>
               </div>
               {wholesalePrice && (
-                <div className="text-right">
+                <div className={`text-right ${purchaseMode === 'wholesale' ? 'opacity-100 scale-105 transition-all' : 'opacity-40 grayscale transition-all'}`}>
                   <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Wholesale Price</span>
-                  <p className="text-xl font-medium text-muted-foreground">${wholesalePrice}</p>
+                  <p className="font-serif text-3xl font-bold text-accent">${wholesalePrice}</p>
                 </div>
               )}
             </div>
+
             <div className="mt-4 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
               Stock Status: <span className={isInStock ? "text-emerald-500" : "text-destructive"}>
                 {isInStock ? "IN STOCK" : "OUT OF STOCK"}
@@ -92,35 +101,78 @@ function ProductDetail() {
 
           {/* Purchase Controls */}
           <div className="mb-8 space-y-6">
-            <div className="flex gap-4 p-1 bg-accent/5 rounded-lg border border-accent/10">
-              <button 
-                onClick={() => setPurchaseMode("retail")}
-                className={`flex-1 rounded-md py-3 text-xs font-bold uppercase tracking-widest transition-all ${
-                  purchaseMode === "retail" ? "bg-accent text-accent-foreground shadow-lg" : "hover:bg-accent/10"
-                }`}
-              >
-                Retail
-              </button>
-              <button 
-                onClick={() => setPurchaseMode("wholesale")}
-                className={`flex-1 rounded-md py-3 text-xs font-bold uppercase tracking-widest transition-all ${
-                  purchaseMode === "wholesale" ? "bg-accent text-accent-foreground shadow-lg" : "hover:bg-accent/10"
-                }`}
-              >
-                Wholesale
-              </button>
+            <div>
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-widest text-primary">Select Purchase Mode</span>
+                {purchaseMode === 'wholesale' && (
+                  <span className="text-[10px] font-medium text-accent bg-accent/10 px-2 py-0.5 rounded flex items-center gap-1 animate-pulse">
+                    <CheckCircle2 className="h-3 w-3" /> Minimum {minWholesaleQty} units
+                  </span>
+                )}
+              </div>
+              <div className="flex gap-4 p-1 bg-accent/5 rounded-lg border border-accent/10">
+                <button 
+                  onClick={() => {
+                    setPurchaseMode("retail");
+                  }}
+                  className={`flex-1 rounded-md py-3 text-xs font-bold uppercase tracking-widest transition-all ${
+                    purchaseMode === "retail" ? "bg-accent text-accent-foreground shadow-lg" : "hover:bg-accent/10 text-muted-foreground"
+                  }`}
+                >
+                  Retail
+                </button>
+                <button 
+                  onClick={() => {
+                    setPurchaseMode("wholesale");
+                    if (quantity < minWholesaleQty) setQuantity(minWholesaleQty);
+                  }}
+                  className={`flex-1 rounded-md py-3 text-xs font-bold uppercase tracking-widest transition-all ${
+                    purchaseMode === "wholesale" ? "bg-accent text-accent-foreground shadow-lg" : "hover:bg-accent/10 text-muted-foreground"
+                  }`}
+                >
+                  Wholesale
+                </button>
+              </div>
             </div>
+
 
             <div className="flex gap-4">
               <div className="flex h-14 items-center rounded-lg border border-border/50 bg-card/20 px-4">
-                <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="p-2 hover:text-accent">-</button>
+                <button 
+                  onClick={() => setQuantity(Math.max(purchaseMode === 'wholesale' ? minWholesaleQty : 1, quantity - 1))} 
+                  className="p-2 hover:text-accent disabled:opacity-30"
+                  disabled={quantity <= (purchaseMode === 'wholesale' ? minWholesaleQty : 1)}
+                >
+                  -
+                </button>
                 <span className="w-12 text-center font-bold">{quantity}</span>
                 <button onClick={() => setQuantity(quantity + 1)} className="p-2 hover:text-accent">+</button>
               </div>
-              <button className="flex h-14 flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-8 font-serif text-lg font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:scale-[1.02] active:scale-[0.98]">
+              <button 
+                onClick={() => {
+                  startTransition(async () => {
+                    try {
+                      await addToCart({
+                        data: {
+                          productId: product.id,
+                          mode: purchaseMode,
+                          quantity
+                        }
+                      });
+                      toast.success(`Added ${quantity} units to cart`);
+                      queryClient.invalidateQueries({ queryKey: ['cart'] });
+                    } catch (error: any) {
+                      toast.error(error.message || "Failed to add to cart");
+                    }
+                  });
+                }}
+                disabled={!isInStock || isAdding}
+                className="flex h-14 flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-8 font-serif text-lg font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:grayscale disabled:scale-100"
+              >
                 <ShoppingCart className="h-5 w-5" />
-                Add to Cart
+                {isAdding ? "Adding..." : "Add to Cart"}
               </button>
+
               <button className="flex h-14 w-14 items-center justify-center rounded-lg border border-border/50 bg-card/20 transition-all hover:border-accent/50 hover:text-accent">
                 <Heart className="h-6 w-6" />
               </button>
