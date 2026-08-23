@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
-import { Helmet } from 'react-helmet-async';
 
 export const Route = createFileRoute('/wholesale')({
   component: WholesalePage,
@@ -10,6 +9,8 @@ export const Route = createFileRoute('/wholesale')({
       { name: 'description', content: 'Premium beverage supply for bars, hotels, and retailers across Myanmar. Volume-based pricing and priority logistics.' },
       { property: 'og:title', content: 'Wholesale & Trade | UNITED 42' },
       { property: 'og:description', content: 'Unlock professional pricing and supply solutions for your business.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' }
     ],
   }),
 });
