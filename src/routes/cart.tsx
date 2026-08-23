@@ -1,3 +1,4 @@
+import { head } from "@tanstack/react-start";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getCart, updateCartItem, removeFromCart } from "@/lib/cart.functions";
@@ -20,6 +21,15 @@ export const Route = createFileRoute("/cart")({
     ]);
     return { cart, rate };
   },
+  head: () => ({
+    meta: [
+      { title: "Shopping Cart | UNITED 42 Premium Spirits" },
+      { name: "description", content: "Review your selection of premium spirits, whiskies, and wines at UNITED 42. Secure checkout for retail and wholesale orders in Myanmar." },
+      { property: "og:title", content: "Shopping Cart | UNITED 42" },
+      { property: "og:description", content: "Review your selection of premium spirits at UNITED 42. Secure checkout for retail and wholesale orders in Myanmar." },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: CartPage,
 });
 

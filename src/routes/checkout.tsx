@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, head } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { getCart } from "@/lib/cart.functions";
@@ -48,6 +48,15 @@ export const Route = createFileRoute("/checkout")({
 
     return { cart, rate, addresses };
   },
+  head: () => ({
+    meta: [
+      { title: "Checkout | UNITED 42 Secure Purchase" },
+      { name: "description", content: "Securely complete your purchase of premium international spirits at UNITED 42. Support for KBZ Pay and bank transfers in Myanmar." },
+      { property: "og:title", content: "Checkout | UNITED 42" },
+      { property: "og:description", content: "Securely complete your purchase of premium international spirits at UNITED 42." },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: CheckoutPage,
 });
 

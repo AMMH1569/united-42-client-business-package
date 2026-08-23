@@ -1,6 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, head } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/checkout/success/$orderId")({
+  head: ({ params }) => ({
+    meta: [
+      { title: `Order Confirmed - ${params.orderId} | UNITED 42` },
+      { name: "description", content: "Your order at UNITED 42 has been successfully placed. Follow the instructions to complete your payment via KBZ Pay." },
+      { property: "og:title", content: "Order Confirmed | UNITED 42" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: SuccessPage,
 });
 
