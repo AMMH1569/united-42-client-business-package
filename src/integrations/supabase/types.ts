@@ -190,7 +190,7 @@ export type Database = {
           created_at: string | null
           id: string
           product_id: string
-          purchasing_mode: string | null
+          purchasing_mode: string
           quantity: number
           updated_at: string | null
         }
@@ -199,7 +199,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           product_id: string
-          purchasing_mode?: string | null
+          purchasing_mode?: string
           quantity?: number
           updated_at?: string | null
         }
@@ -208,7 +208,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           product_id?: string
-          purchasing_mode?: string | null
+          purchasing_mode?: string
           quantity?: number
           updated_at?: string | null
         }
@@ -416,32 +416,50 @@ export type Database = {
       }
       order_items: {
         Row: {
+          brand_name: string | null
           created_at: string | null
+          currency: string | null
+          exchange_rate: number | null
           id: string
+          mmk_equivalent: number | null
           order_id: string | null
           product_id: string | null
           product_name: string
+          purchasing_mode: string | null
           quantity: number
+          sku: string | null
           total_price_usd: number
           unit_price_usd: number
         }
         Insert: {
+          brand_name?: string | null
           created_at?: string | null
+          currency?: string | null
+          exchange_rate?: number | null
           id?: string
+          mmk_equivalent?: number | null
           order_id?: string | null
           product_id?: string | null
           product_name: string
+          purchasing_mode?: string | null
           quantity: number
+          sku?: string | null
           total_price_usd: number
           unit_price_usd: number
         }
         Update: {
+          brand_name?: string | null
           created_at?: string | null
+          currency?: string | null
+          exchange_rate?: number | null
           id?: string
+          mmk_equivalent?: number | null
           order_id?: string | null
           product_id?: string | null
           product_name?: string
+          purchasing_mode?: string | null
           quantity?: number
+          sku?: string | null
           total_price_usd?: number
           unit_price_usd?: number
         }
@@ -506,6 +524,7 @@ export type Database = {
           delivery_address: string
           delivery_city: string
           delivery_notes: string | null
+          exchange_rate_used: number | null
           id: string
           order_number: string
           payment_method: Database["public"]["Enums"]["payment_method"]
@@ -513,6 +532,7 @@ export type Database = {
           status: Database["public"]["Enums"]["order_status"]
           total_amount_mmk: number
           total_amount_usd: number
+          total_mmk: number | null
           usd_mmk_rate: number
         }
         Insert: {
@@ -523,6 +543,7 @@ export type Database = {
           delivery_address: string
           delivery_city: string
           delivery_notes?: string | null
+          exchange_rate_used?: number | null
           id?: string
           order_number: string
           payment_method: Database["public"]["Enums"]["payment_method"]
@@ -530,6 +551,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["order_status"]
           total_amount_mmk: number
           total_amount_usd: number
+          total_mmk?: number | null
           usd_mmk_rate: number
         }
         Update: {
@@ -540,6 +562,7 @@ export type Database = {
           delivery_address?: string
           delivery_city?: string
           delivery_notes?: string | null
+          exchange_rate_used?: number | null
           id?: string
           order_number?: string
           payment_method?: Database["public"]["Enums"]["payment_method"]
@@ -547,6 +570,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["order_status"]
           total_amount_mmk?: number
           total_amount_usd?: number
+          total_mmk?: number | null
           usd_mmk_rate?: number
         }
         Relationships: []
