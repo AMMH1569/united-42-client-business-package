@@ -5,16 +5,18 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { getCart } from "@/lib/cart.functions";
-// getExchangeRate removed, using getCurrentExchangeRate from commerce.server
 import { formatMMK, getCurrentExchangeRate } from "@/lib/commerce.server";
-
+import { useAuth } from "@/hooks/use-auth";
 
 export function Header() {
+  const { session } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { data: cart } = useQuery({
-    queryKey: ["cart"],
+    queryKey: ["cart", session?.user?.id],
     queryFn: () => getCart(),
+    enabled: !!session,
   });
+
   
   const { data: rate } = useQuery({
     queryKey: ["exchange-rate"],
