@@ -278,6 +278,26 @@ function Index() {
                 ))}
               </div>
             </div>
+            <div>
+              <div className="flex items-end justify-between mb-8">
+                <div>
+                  <h2 className="text-3xl font-serif mb-2">Featured Brands</h2>
+                  <p className="text-muted-foreground">The world's most prestigious distilleries</p>
+                </div>
+                <Button variant="link" asChild className="text-primary p-0 h-auto">
+                  <Link to="/brands" className="flex items-center gap-2">
+                    View All <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-8 opacity-60 grayscale hover:grayscale-0 transition-all">
+                {brands.slice(0, 6).map(brand => (
+                  <Link key={brand.id} to="/brands/$slug" params={{ slug: brand.slug }} className="hover:opacity-100 transition-opacity">
+                    <span className="text-2xl font-serif font-bold italic tracking-tighter">{brand.name}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -301,6 +321,26 @@ function Index() {
                 <Link to="/shop" search={{ sort: 'featured' }}>Discover the Collection</Link>
               </Button>
             </div>
+          </div>
+        </section>
+
+        {/* New Arrivals */}
+        <section className="container py-20">
+          <div className="flex items-end justify-between mb-12">
+            <div>
+              <h2 className="text-3xl font-serif mb-2">New Arrivals</h2>
+              <p className="text-muted-foreground">The latest additions to our cellar</p>
+            </div>
+            <Button variant="link" asChild className="text-primary p-0 h-auto">
+              <Link to="/shop" search={{ sort: 'newest' }} className="flex items-center gap-2">
+                View All <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {products.slice(0, 4).map(product => (
+              <ProductCard key={product.id} product={product} />
+            ))}
           </div>
         </section>
 
