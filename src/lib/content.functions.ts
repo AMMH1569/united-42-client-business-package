@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const getPromotions = createServerFn({ method: "GET" })
   .handler(async () => {
     const { data, error } = await supabase
-      .from("promotions")
+      .from("promotions" as any)
       .select(`
         *,
         promotion_products(product:products(*, brand:brands(name), product_images(*))),
@@ -25,13 +25,13 @@ export const getPromotionBySlug = createServerFn({ method: "GET" })
   .inputValidator(z.string().parse)
   .handler(async ({ data: slug }) => {
     const { data, error } = await supabase
-      .from("promotions")
+      .from("promotions" as any)
       .select(`
         *,
         promotion_products(product:products(*, brand:brands(name), product_images(*))),
         promotion_categories(category:categories(*))
       `)
-      .eq("link_url", `/promotions/${slug}`) // Assuming slug is part of URL or we add a slug column
+      .eq("link_url", `/promotions/${slug}`)
       .single();
     
     if (error) throw new Error(error.message);
@@ -43,7 +43,7 @@ export const getPromotionBySlug = createServerFn({ method: "GET" })
 export const getCollections = createServerFn({ method: "GET" })
   .handler(async () => {
     const { data, error } = await supabase
-      .from("collections")
+      .from("collections" as any)
       .select("*")
       .eq("is_published", true)
       .order("created_at", { ascending: false });
@@ -56,7 +56,7 @@ export const getCollectionBySlug = createServerFn({ method: "GET" })
   .inputValidator(z.string().parse)
   .handler(async ({ data: slug }) => {
     const { data, error } = await supabase
-      .from("collections")
+      .from("collections" as any)
       .select(`
         *,
         collection_products(
@@ -74,12 +74,13 @@ export const getCollectionBySlug = createServerFn({ method: "GET" })
     
     if (error) throw new Error(error.message);
     
+    const collectionData = data as any;
     // Sort products by sort_order
-    if (data.collection_products) {
-      data.collection_products.sort((a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0));
+    if (collectionData && collectionData.collection_products) {
+      collectionData.collection_products.sort((a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0));
     }
     
-    return data;
+    return collectionData;
   });
 
 // --- Articles ---
@@ -91,7 +92,7 @@ export const getArticles = createServerFn({ method: "GET" })
   }).parse)
   .handler(async ({ data: filters }) => {
     let query = supabase
-      .from("articles")
+      .from("articles" as any)
       .select("*")
       .eq("published", true)
       .order("published_at", { ascending: false })
@@ -110,7 +111,7 @@ export const getArticleBySlug = createServerFn({ method: "GET" })
   .inputValidator(z.string().parse)
   .handler(async ({ data: slug }) => {
     const { data, error } = await supabase
-      .from("articles")
+      .from("articles" as any)
       .select("*")
       .eq("slug", slug)
       .eq("published", true)
