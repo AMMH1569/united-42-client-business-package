@@ -15,6 +15,14 @@ const trackSearchSchema = z.object({
 export const Route = createFileRoute('/track')({
   validateSearch: (search) => trackSearchSchema.parse(search),
   component: TrackPage,
+  head: () => ({
+    title: 'Track Your Order | UNITED 42',
+    meta: [
+      { name: 'description', content: 'Track the status of your UNITED 42 premium beverage order.' },
+      { property: 'og:title', content: 'Track Your Order | UNITED 42' },
+      { property: 'og:type', content: 'website' },
+    ],
+  }),
 });
 
 function TrackPage() {
