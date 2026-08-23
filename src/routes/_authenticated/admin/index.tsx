@@ -12,8 +12,9 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, cn } from "@/lib/utils";
 import { format } from "date-fns";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   component: AdminDashboard,
@@ -24,6 +25,7 @@ function AdminDashboard() {
     queryKey: ["admin", "stats"],
     queryFn: () => getDashboardStats(),
   });
+
 
   const cards = [
     { 
