@@ -114,8 +114,8 @@ function SuccessPage() {
             <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">KBZ Pay Information</p>
             {kbzSettings ? (
               <div className="space-y-2 mt-2">
-                <p className="font-mono font-bold text-lg">{kbzSettings.merchant_name || kbzSettings.account_name}</p>
-                <p className="font-mono text-sm text-accent">ID/Phone: {kbzSettings.merchant_id || kbzSettings.phone_number}</p>
+                <p className="font-mono font-bold text-lg">{(kbzSettings as any).merchant_name || (kbzSettings as any).account_name}</p>
+                <p className="font-mono text-sm text-accent">ID/Phone: {(kbzSettings as any).merchant_id || (kbzSettings as any).phone_number}</p>
                 {kbzSettings.instructions && (
                   <p className="text-[10px] text-muted-foreground mt-2 italic">{kbzSettings.instructions}</p>
                 )}
