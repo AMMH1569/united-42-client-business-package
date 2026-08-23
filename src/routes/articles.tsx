@@ -17,7 +17,7 @@ export const Route = createFileRoute("/articles")({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["articles"],
-      queryFn: () => getArticles({ data: { limit: 12 } } as any),
+      queryFn: () => getArticles({ data: { limit: 12 } }),
     });
   },
   component: ArticlesIndexPage,
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/articles")({
 function ArticlesIndexPage() {
   const { data: articles } = useSuspenseQuery({
     queryKey: ["articles"],
-    queryFn: () => getArticles({ data: { limit: 12 } } as any),
+    queryFn: () => getArticles({ data: { limit: 12 } }),
   });
 
   return (
