@@ -50,6 +50,17 @@ export function ProductCard({ product }: ProductCardProps) {
               Featured
             </span>
           )}
+        {/* Stock Status */}
+        <div className="absolute right-3 top-3">
+          {product.stock_quantity > 0 ? (
+            <span className="rounded-full bg-green-500/10 backdrop-blur-md border border-green-500/20 px-2 py-0.5 text-[8px] font-bold text-green-500 uppercase">
+              In Stock
+            </span>
+          ) : (
+            <span className="rounded-full bg-red-500/10 backdrop-blur-md border border-red-500/20 px-2 py-0.5 text-[8px] font-bold text-red-500 uppercase">
+              Out of Stock
+            </span>
+          )}
         </div>
 
         {/* Action Overlay */}
@@ -66,6 +77,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </Link>
         </div>
       </Link>
+
 
       {/* Product Details */}
       <div className="flex flex-col p-5">
