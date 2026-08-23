@@ -210,34 +210,62 @@ function Index() {
          </section>
       )}
 
-      {/* New Arrivals */}
+      {/* Wholesale Section */}
       <section className="mx-auto max-w-7xl px-4 md:px-6">
-        <div className="mb-12 flex items-end justify-between">
-          <h2 className="text-3xl font-serif font-medium md:text-5xl">New Arrivals</h2>
+        <div className="rounded-3xl border border-accent/20 bg-accent/5 p-12 md:p-20 overflow-hidden relative">
+          <div className="relative z-10 max-w-2xl">
+            <span className="text-[10px] font-bold tracking-[0.3em] text-accent uppercase mb-4 block">B2B Solutions</span>
+            <h2 className="text-4xl md:text-6xl font-serif font-medium mb-6">Partner with UNITED 42</h2>
+            <p className="text-lg text-muted-foreground mb-10 leading-relaxed italic">
+              We provide comprehensive wholesale distribution for hotels, restaurants, and bars across Myanmar. 
+              Benefit from quantity-based pricing, dedicated account management, and reliable Yangon logistics.
+            </p>
+            <Button asChild size="lg" className="h-14 px-10 text-xs font-bold uppercase tracking-widest">
+              <Link to="/wholesale">Shop Wholesale <ArrowRight className="ml-2 h-4 w-4" /></Link>
+            </Button>
+          </div>
+          {/* Subtle design element */}
+          <div className="absolute right-[-10%] top-[-10%] w-96 h-96 rounded-full bg-accent/10 blur-3xl" />
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {/* @ts-ignore */}
-          {arrivals.map(product => <ProductCard key={product.id} product={product} />)}
+      </section>
+
+      {/* Featured Brands */}
+      <section className="mx-auto max-w-7xl px-4 md:px-6">
+        <div className="mb-12 text-center">
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.4em] text-muted-foreground/60 mb-4">Premium Curated Brands</h2>
+          <div className="h-px w-20 bg-accent/30 mx-auto" />
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-12 items-center">
+           {/* @ts-ignore */}
+           {brands.slice(0, 6).map(brand => (
+             <Link key={brand.id} to="/brands/$slug" params={{ slug: brand.slug }} className="grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all flex flex-col items-center gap-2">
+                <span className="font-serif font-bold text-xl">{brand.name}</span>
+             </Link>
+           ))}
         </div>
       </section>
 
       {/* Service Promises */}
       <section className="mx-auto max-w-7xl px-4 md:px-6 border-t border-border/20 pt-16">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
             {[
-              { title: "Manual Verification", desc: "For all payments" },
-              { title: "Yangon Delivery", desc: "Reliable & Fast" },
-              { title: "Local Stock", desc: "Ready for Dispatch" },
-              { title: "Premium Spirits", desc: "International Quality" },
-              { title: "Support", desc: "Expert Assistance" }
+              { title: "Quantity-Based Pricing", desc: "Competitive rates for both retail enthusiasts and high-volume business partners.", icon: <TrendingUp className="h-5 w-5" /> },
+              { title: "Manual Verification", desc: "Every transaction is personally reviewed by our team to ensure security and order accuracy.", icon: <ShieldCheck className="h-5 w-5" /> },
+              { title: "Yangon Delivery", desc: "Fast, temperature-controlled delivery across the city from our local inventory.", icon: <Truck className="h-5 w-5" /> }
             ].map(p => (
-              <div key={p.title} className="text-center">
-                <h4 className="font-bold text-sm uppercase tracking-widest">{p.title}</h4>
-                <p className="text-xs text-muted-foreground mt-1">{p.desc}</p>
+              <div key={p.title} className="flex gap-6">
+                <div className="h-12 w-12 rounded-2xl bg-accent/5 border border-accent/10 flex items-center justify-center text-accent shrink-0">
+                  {p.icon}
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm uppercase tracking-widest mb-2">{p.title}</h4>
+                  <p className="text-xs text-muted-foreground leading-relaxed italic">{p.desc}</p>
+                </div>
               </div>
             ))}
         </div>
       </section>
+
 
     </div>
   );
