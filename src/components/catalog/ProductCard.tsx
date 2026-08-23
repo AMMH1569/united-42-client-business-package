@@ -56,13 +56,15 @@ export function ProductCard({ product }: ProductCardProps) {
       {/* Product Details */}
       <div className="flex flex-col p-5">
         <div className="mb-1 flex items-center justify-between">
-          <Link 
-            to="/brands/$slug" 
-            params={{ slug: product.brand?.slug || "#" }}
-            className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase hover:text-accent transition-colors"
-          >
-            {product.brand?.name}
-          </Link>
+          {product.brand && (
+            <Link 
+              to="/brands/$slug" 
+              params={{ slug: product.brand.slug }}
+              className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase hover:text-accent transition-colors"
+            >
+              {product.brand.name}
+            </Link>
+          )}
           <span className="text-[10px] font-bold text-muted-foreground/60">
             {product.origin}
           </span>
