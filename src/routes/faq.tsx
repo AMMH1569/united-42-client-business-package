@@ -2,6 +2,14 @@ import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/faq')({
   component: FAQPage,
+  head: () => ({
+    title: 'FAQ | UNITED 42',
+    meta: [
+      { name: 'description', content: 'Answers to common questions about UNITED 42 delivery, authenticity, payments, and wholesale.' },
+      { property: 'og:title', content: 'FAQ | UNITED 42' },
+      { property: 'og:type', content: 'website' },
+    ],
+  }),
 });
 
 function FAQPage() {
