@@ -135,7 +135,7 @@ function AdminPaymentsPage() {
                         <div className="mt-4 flex justify-center">
                           {payment.payment_proofs?.[0] && (
                             <img 
-                              src={`${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/payment-proofs/${payment.payment_proofs[0].image_url}`}
+                              src={`${import.meta.env['VITE_SUPABASE_URL']}/storage/v1/object/public/payment-proofs/${payment.payment_proofs[0].image_url}`}
                               alt="Full Proof"
                               className="max-h-[70vh] w-auto rounded-lg shadow-2xl"
                             />
