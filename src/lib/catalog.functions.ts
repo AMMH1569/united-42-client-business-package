@@ -14,6 +14,9 @@ const productFilterSchema = z.object({
   sortBy: z.enum(['featured', 'newest', 'price_low', 'price_high', 'name_asc', 'name_desc']).default('featured'),
   page: z.number().default(1),
   pageSize: z.number().default(20),
+  size: z.string().optional(),
+  abv: z.number().optional(),
+  availability: z.enum(['in_stock', 'out_of_stock', 'all']).optional(),
 });
 
 export const getProducts = createServerFn({ method: "GET" })
@@ -29,20 +32,26 @@ export const getProducts = createServerFn({ method: "GET" })
       `, { count: 'exact' });
 
     if (filters.searchTerm) {
-      query = query.or(`name.ilike.%${filters.searchTerm}%,sku.ilike.%${filters.searchTerm}%,search_keywords.cs.{${filters.searchTerm}}`);
+      // Search across multiple fields
+      query = query.or(`name.ilike.%${filters.searchTerm}%,sku.ilike.%${filters.searchTerm}%,origin.ilike.%${filters.searchTerm}%,search_keywords.cs.{${filters.searchTerm}}`);
     }
     if (filters.brandId) query = query.eq('brand_id', filters.brandId);
     if (filters.categoryId) query = query.eq('category_id', filters.categoryId);
     
-    // Using base_price_usd as the sorting/filtering baseline
     if (filters.minPrice) query = query.gte('base_price_usd', filters.minPrice);
     if (filters.maxPrice) query = query.lte('base_price_usd', filters.maxPrice);
     
     if (filters.origin) query = query.eq('origin', filters.origin);
+    if (filters.size) query = query.eq('size', filters.size);
+    if (filters.abv) query = query.gte('abv', filters.abv);
+    
+    if (filters.availability === 'in_stock') {
+      query = query.gt('stock_quantity', 0);
+    } else if (filters.availability === 'out_of_stock') {
+      query = query.eq('stock_quantity', 0);
+    }
     
     if (filters.isFeatured) query = query.eq('featured', true);
-    // Note: is_new_arrival might not be in DB yet, using created_at for logic if needed
-    // But filters.isNewArrival is what was asked, using column if it exists or fallback
     if (filters.isNewArrival) query = query.eq('is_new_arrival' as any, true);
 
     const from = (filters.page - 1) * filters.pageSize;
