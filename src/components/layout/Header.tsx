@@ -82,7 +82,7 @@ export function Header() {
           <button className="hidden p-2 transition-colors hover:text-primary md:block">
             <Search className="h-5 w-5" />
           </button>
-          <Link to="/favorites" className="hidden p-2 transition-colors hover:text-primary md:block">
+          <Link to="/account/favorites" className="hidden p-2 transition-colors hover:text-primary md:block">
             <Heart className="h-5 w-5" />
           </Link>
           <Link to="/cart" className="relative p-2 transition-colors hover:text-primary">
@@ -121,7 +121,7 @@ export function Header() {
                     { label: "Categories", to: "/categories" },
                     { label: "Promotions", to: "/promotions" },
                     { label: "Wholesale", to: "/wholesale" },
-                    { label: "Favorites", to: "/favorites" },
+                    { label: "Favorites", to: "/account/favorites" },
                     { label: "Track Order", to: "/account" },
                     { label: "Account", to: "/account" },
                     { label: "About", to: "/about" },
