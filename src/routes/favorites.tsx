@@ -8,6 +8,14 @@ import { Link } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/favorites')({
   component: FavoritesPage,
+  head: () => ({
+    title: 'Your Favorites | UNITED 42',
+    meta: [
+      { name: 'description', content: 'Your curated list of premium spirits and rare finds from UNITED 42.' },
+      { property: 'og:title', content: 'Your Favorites | UNITED 42' },
+      { property: 'og:type', content: 'website' },
+    ],
+  }),
 });
 
 function FavoritesPage() {
