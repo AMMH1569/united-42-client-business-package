@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { getCart } from "@/lib/cart.functions";
-import { getCurrentExchangeRate } from "@/lib/commerce.server";
+import { getCurrentExchangeRate, formatMMK } from "@/lib/commerce.server";
 import { getProfile } from "@/lib/auth.functions";
 import { getAddresses, createOrder } from "@/lib/checkout.functions";
 import { 
@@ -485,11 +485,13 @@ function CheckoutPage() {
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Exchange Rate</span>
-                  <span>$1 = {rate.toLocaleString()} MMK</span>
+                  <span>$1 = {formatMMK(rate)} MMK</span>
                 </div>
-                <div className="flex justify-between text-accent font-bold bg-accent/5 p-3 rounded-lg border border-accent/10">
-                  <span>MMK Equivalent</span>
-                  <span>{((cart?.total ?? 0) * rate).toLocaleString()} MMK</span>
+                <div className="flex justify-between items-center p-4 bg-accent/5 rounded-xl border border-accent/20 my-4">
+                  <div>
+                    <span className="block text-[10px] font-bold text-accent uppercase tracking-[0.2em] mb-1">MMK Equivalent</span>
+                    <span className="text-2xl font-serif text-accent font-bold">{formatMMK((cart?.total ?? 0) * rate)} MMK</span>
+                  </div>
                 </div>
                 
                 <div className="my-6 h-[1px] bg-border/30" />
