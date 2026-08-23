@@ -8,18 +8,17 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/collections/$slug")({
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${(loaderData as any)?.collection?.name || 'Collection'} | UNITED 42` },
-      { name: "description", content: (loaderData as any)?.collection?.description || "Curated premium beverage collections." },
-      { property: "og:title", content: (loaderData as any)?.collection?.name },
+      { title: `${(loaderData as any)?.name || 'Collection'} | UNITED 42` },
+      { name: "description", content: (loaderData as any)?.description || "Curated premium beverage collections." },
+      { property: "og:title", content: (loaderData as any)?.name },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: async ({ params, context }) => {
-    const collection = await context.queryClient.ensureQueryData({
+    return await context.queryClient.ensureQueryData({
       queryKey: ["collection", params.slug],
       queryFn: () => getCollectionBySlug({ data: params.slug }),
     });
-    return { collection };
   },
   component: CollectionPage,
 });
