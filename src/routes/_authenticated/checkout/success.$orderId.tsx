@@ -52,6 +52,11 @@ function SuccessPage() {
     queryFn: () => getOrderById({ data: orderId }),
   });
 
+  const { data: kbzSettings } = useSuspenseQuery({
+    queryKey: ["kbz-settings"],
+    queryFn: () => getKBZPaySettings(),
+  });
+
   return (
     <div className="container mx-auto px-4 py-32 text-center max-w-2xl">
       <div className="mb-12 flex h-24 w-24 items-center justify-center rounded-full bg-accent/10 mx-auto">
