@@ -63,7 +63,26 @@ function CheckoutPage() {
 
   const handleSubmit = () => {
     const orderId = `U42-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
-    const order = { id: orderId, items, formData, subtotal: cartSubtotalUSD, date: new Date().toISOString() };
+    
+    const orderItems = cartProducts.map(item => {
+      const tier = resolveTier(item.product.priceTiers, item.quantity);
+      return {
+        productId: item.productId,
+        productName: item.product.name,
+        quantity: item.quantity,
+        priceAtPurchase: tier.unitPrice * item.quantity,
+        unitPrice: tier.unitPrice
+      };
+    });
+
+    const order = { 
+      id: orderId, 
+      items: orderItems, 
+      formData, 
+      subtotal: cartSubtotalUSD, 
+      date: new Date().toISOString() 
+    };
+    
     const savedOrders = JSON.parse(localStorage.getItem('u42-orders') || '[]');
     localStorage.setItem('u42-orders', JSON.stringify([...savedOrders, order]));
     clear();
