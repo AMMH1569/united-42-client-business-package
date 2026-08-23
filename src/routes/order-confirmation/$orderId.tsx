@@ -6,6 +6,14 @@ import { formatUSD, formatMMK } from '@/lib/pricing';
 
 export const Route = createFileRoute('/order-confirmation/$orderId')({
   component: OrderConfirmationPage,
+  head: ({ params }) => ({
+    title: `Order Confirmation ${params.orderId} | UNITED 42`,
+    meta: [
+      { name: 'description', content: 'Thank you for your order with UNITED 42. Your premium beverages are on their way.' },
+      { property: 'og:title', content: `Order Confirmed | UNITED 42` },
+      { property: 'og:type', content: 'website' },
+    ],
+  }),
 });
 
 function OrderConfirmationPage() {
