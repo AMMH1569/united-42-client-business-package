@@ -105,62 +105,64 @@ function Index() {
     <div className="flex flex-col gap-20 pb-20">
       <Hero />
 
-      {/* Live Exchange Rate Feature Bar */}
-      <section className="mx-auto max-w-7xl px-4 md:px-6 -mt-10 relative z-10">
-        <div className="bg-card/40 backdrop-blur-xl border border-accent/20 rounded-2xl p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.3)] flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-full bg-accent/20 flex items-center justify-center text-accent">
-              <TrendingUp className="h-6 w-6" />
+      {/* Search Section */}
+      <section className="mx-auto max-w-7xl px-4 md:px-6 -mt-10 relative z-10 w-full">
+        <div className="bg-card/40 backdrop-blur-xl border border-accent/20 rounded-2xl p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.3)] flex flex-col gap-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 rounded-full bg-accent/20 flex items-center justify-center text-accent">
+                <Search className="h-6 w-6" />
+              </div>
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Premium Selection</span>
+                <h2 className="text-xl font-serif">Search our Collection</h2>
+              </div>
             </div>
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Real-time Conversion</span>
-              <h2 className="text-xl font-serif">Today's Exchange Rate</h2>
+            
+            <div className="relative w-full md:max-w-xl">
+               <input 
+                  type="text" 
+                  placeholder="Whisky, Gin, Vodka, Wine..."
+                  className="w-full bg-background/50 border border-border/40 rounded-xl py-4 pl-6 pr-16 text-lg focus:outline-none focus:border-accent transition-all"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      window.location.href = `/shop?searchTerm=${encodeURIComponent(e.currentTarget.value)}`;
+                    }
+                  }}
+               />
+               <button className="absolute right-2 top-1/2 -translate-y-1/2 bg-accent p-2 rounded-lg text-white">
+                  <ArrowRight className="h-5 w-5" />
+               </button>
             </div>
-          </div>
-          
-          <div className="flex items-baseline gap-3">
-            <span className="text-2xl font-serif text-muted-foreground">$1 USD =</span>
-            <span className="text-5xl font-serif font-bold text-accent">{formatMMK(rate)}</span>
-            <span className="text-2xl font-serif text-muted-foreground">MMK</span>
           </div>
 
-          <div className="hidden md:block h-12 w-[1px] bg-border/40" />
+          <div className="h-px bg-border/20 w-full" />
 
-          <div className="flex gap-8">
-            <div className="text-center">
-              <ShieldCheck className="h-5 w-5 text-accent mx-auto mb-1 opacity-60" />
-              <p className="text-[9px] uppercase tracking-widest text-muted-foreground font-bold">Guaranteed</p>
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-4">
+              <div className="h-10 w-10 rounded-full bg-accent/10 flex items-center justify-center text-accent">
+                <TrendingUp className="h-5 w-5" />
+              </div>
+              <div>
+                <span className="text-[8px] font-bold uppercase tracking-[0.2em] text-accent/70">Live Rate</span>
+                <p className="text-sm font-serif">$1 USD = <span className="text-accent font-bold">{formatMMK(rate)}</span> MMK</p>
+              </div>
             </div>
-            <div className="text-center">
-              <Truck className="h-5 w-5 text-accent mx-auto mb-1 opacity-60" />
-              <p className="text-[9px] uppercase tracking-widest text-muted-foreground font-bold">Delivery</p>
-            </div>
-            <div className="text-center">
-              <Clock className="h-5 w-5 text-accent mx-auto mb-1 opacity-60" />
-              <p className="text-[9px] uppercase tracking-widest text-muted-foreground font-bold">Support</p>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Stats Section */}
-      <section className="mx-auto max-w-7xl px-4 md:px-6">
-        <div className="grid grid-cols-2 gap-8 border-y border-border/50 py-12 md:grid-cols-4 lg:gap-16">
-          <div className="text-center">
-            <p className="font-serif text-3xl font-medium text-primary md:text-4xl">{stats.products}+</p>
-            <p className="mt-2 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Products</p>
-          </div>
-          <div className="text-center">
-            <p className="font-serif text-3xl font-medium text-primary md:text-4xl">{stats.brands}</p>
-            <p className="mt-2 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Premium Brands</p>
-          </div>
-          <div className="text-center">
-            <p className="font-serif text-3xl font-medium text-primary md:text-4xl">{stats.categories}</p>
-            <p className="mt-2 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Categories</p>
-          </div>
-          <div className="text-center">
-            <p className="font-serif text-3xl font-medium text-primary md:text-4xl">24/7</p>
-            <p className="mt-2 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Wholesale Access</p>
+            <div className="flex items-center gap-12">
+               <div className="text-center">
+                  <p className="font-serif text-2xl font-bold text-primary">{stats.products}+</p>
+                  <p className="text-[8px] font-bold tracking-[0.2em] text-muted-foreground uppercase">Spirits</p>
+               </div>
+               <div className="text-center border-l border-border/40 pl-12">
+                  <p className="font-serif text-2xl font-bold text-primary">{stats.brands}</p>
+                  <p className="text-[8px] font-bold tracking-[0.2em] text-muted-foreground uppercase">Brands</p>
+               </div>
+               <div className="hidden md:block text-center border-l border-border/40 pl-12">
+                  <p className="font-serif text-2xl font-bold text-primary">24/7</p>
+                  <p className="text-[8px] font-bold tracking-[0.2em] text-muted-foreground uppercase">Wholesale</p>
+               </div>
+            </div>
           </div>
         </div>
       </section>
