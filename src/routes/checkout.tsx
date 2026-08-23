@@ -407,7 +407,7 @@ function CheckoutPage() {
                     <div className="space-y-4">
                       <h3 className="text-xs uppercase tracking-widest text-muted-foreground px-1">Order Items</h3>
                       <div className="space-y-3">
-                        {cart.cart_items.map((item: any) => (
+                        {cart?.cart_items.map((item: any) => (
                           <div key={item.id} className="flex justify-between items-center p-4 rounded-xl border border-border/30 bg-background/20">
                             <div className="flex flex-col">
                               <span className="font-serif text-lg">{item.product.name}</span>
@@ -458,7 +458,7 @@ function CheckoutPage() {
               <div className="space-y-4 text-sm font-sans">
                 <div className="flex justify-between text-muted-foreground">
                   <span>Subtotal (USD)</span>
-                  <span className="text-primary font-bold">${cart.total.toFixed(2)}</span>
+                  <span className="text-primary font-bold">${(cart?.total ?? 0).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Exchange Rate</span>
@@ -466,7 +466,7 @@ function CheckoutPage() {
                 </div>
                 <div className="flex justify-between text-accent font-bold bg-accent/5 p-3 rounded-lg border border-accent/10">
                   <span>MMK Equivalent</span>
-                  <span>{(cart.total * rate).toLocaleString()} MMK</span>
+                  <span>{((cart?.total ?? 0) * rate).toLocaleString()} MMK</span>
                 </div>
                 
                 <div className="my-6 h-[1px] bg-border/30" />
@@ -474,7 +474,7 @@ function CheckoutPage() {
                 <div className="flex justify-between text-xl font-bold">
                   <span className="font-serif">Total</span>
                   <div className="text-right">
-                    <span className="text-accent font-serif">${cart.total.toFixed(2)}</span>
+                    <span className="text-accent font-serif">${(cart?.total ?? 0).toFixed(2)}</span>
                     <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1">Free Delivery</p>
                   </div>
                 </div>

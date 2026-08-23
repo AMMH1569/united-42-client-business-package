@@ -15,6 +15,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as BrandsRouteImport } from './routes/brands'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CategoriesRouteImport } from './routes/categories'
+import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as PromotionsRouteImport } from './routes/promotions'
@@ -52,6 +53,11 @@ const CartRoute = CartRouteImport.update({
 const CategoriesRoute = CategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/brands': typeof BrandsRouteWithChildren
   '/cart': typeof CartRoute
   '/categories': typeof CategoriesRouteWithChildren
+  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/favorites': typeof FavoritesRoute
   '/promotions': typeof PromotionsRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/brands': typeof BrandsRouteWithChildren
   '/cart': typeof CartRoute
   '/categories': typeof CategoriesRouteWithChildren
+  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/favorites': typeof FavoritesRoute
   '/promotions': typeof PromotionsRoute
@@ -135,6 +143,7 @@ export interface FileRoutesById {
   '/brands': typeof BrandsRouteWithChildren
   '/cart': typeof CartRoute
   '/categories': typeof CategoriesRouteWithChildren
+  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/favorites': typeof FavoritesRoute
   '/promotions': typeof PromotionsRoute
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/brands'
     | '/cart'
     | '/categories'
+    | '/checkout'
     | '/contact'
     | '/favorites'
     | '/promotions'
@@ -169,6 +179,7 @@ export interface FileRouteTypes {
     | '/brands'
     | '/cart'
     | '/categories'
+    | '/checkout'
     | '/contact'
     | '/favorites'
     | '/promotions'
@@ -185,6 +196,7 @@ export interface FileRouteTypes {
     | '/brands'
     | '/cart'
     | '/categories'
+    | '/checkout'
     | '/contact'
     | '/favorites'
     | '/promotions'
@@ -202,6 +214,7 @@ export interface RootRouteChildren {
   BrandsRoute: typeof BrandsRouteWithChildren
   CartRoute: typeof CartRoute
   CategoriesRoute: typeof CategoriesRouteWithChildren
+  CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
   FavoritesRoute: typeof FavoritesRoute
   PromotionsRoute: typeof PromotionsRoute
@@ -252,6 +265,13 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/categories'
       preLoaderRoute: typeof CategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -343,6 +363,7 @@ const rootRouteChildren: RootRouteChildren = {
   BrandsRoute: BrandsRouteWithChildren,
   CartRoute: CartRoute,
   CategoriesRoute: CategoriesRouteWithChildren,
+  CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
   FavoritesRoute: FavoritesRoute,
   PromotionsRoute: PromotionsRoute,
