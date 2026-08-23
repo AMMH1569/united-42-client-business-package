@@ -170,7 +170,14 @@ function AccountPage() {
                           <div className="p-6 border-b border-border/40 flex flex-wrap items-center justify-between gap-4">
                             <div>
                               <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 block">Order Number</span>
-                              <span className="font-mono font-bold text-lg">{order.order_number}</span>
+                              <div className="flex items-center gap-3">
+                                <span className="font-mono font-bold text-lg">{order.order_number}</span>
+                                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-tighter ${
+                                  order.payment_method === 'kbz_pay' ? 'bg-accent/10 text-accent border-accent/20' : 'bg-muted/10 text-muted-foreground border-border/20'
+                                }`}>
+                                  {order.payment_method.replace('_', ' ')}
+                                </span>
+                              </div>
                             </div>
                             <div className="flex items-center gap-6">
                               <div className="text-right">
