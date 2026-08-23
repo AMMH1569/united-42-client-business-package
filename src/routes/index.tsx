@@ -19,6 +19,14 @@ const getStats = createServerFn({ method: "GET" }).handler(async () => {
 });
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "UNITED 42 | Premium International Liquor Merchant Myanmar" },
+      { name: "description", content: "Myanmar's premier international liquor merchant. We supply premium spirits, whiskies, and fine wines for retail and wholesale customers across Yangon." },
+      { property: "og:title", content: "UNITED 42 | Premium International Liquor Merchant" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
