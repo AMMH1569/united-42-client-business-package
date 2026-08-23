@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { PaymentProofUpload } from "@/components/commerce/PaymentProofUpload";
 import { createServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { formatMMK } from "@/lib/commerce.server";
@@ -83,9 +84,15 @@ function SuccessPage() {
             <li>Open your <span className="text-primary font-bold">KBZ Pay</span> app</li>
             <li>Transfer <span className="text-accent font-bold">{formatMMK(order.total_amount_mmk)} MMK</span> to our merchant account</li>
             <li>Take a <span className="text-primary">screenshot</span> of the successful transaction</li>
-            <li>Go to <Link to="/account" className="text-accent underline decoration-accent/30 hover:decoration-accent transition-all">Order History</Link> to upload your proof of payment</li>
-          </ol>
-          <div className="mt-6 p-4 bg-background/50 rounded-lg border border-border/50">
+             {/* Placeholder until order history or a dedicated payment page exists */}
+             <li>Go to <Link to="/account" className="text-accent underline decoration-accent/30 hover:decoration-accent transition-all">Order History</Link> to upload your proof of payment</li>
+           </ol>
+           {/* Add Payment Proof Component placeholder here or in a dedicated payment tab in account */}
+           <div className="mt-8">
+             <h4 className="text-sm font-bold uppercase tracking-widest mb-4">Submit Payment Proof</h4>
+             <PaymentProofUpload paymentId={order.id} orderId={order.id} />
+           </div>
+           <div className="mt-6 p-4 bg-background/50 rounded-lg border border-border/50">
             <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">KBZ Pay Merchant ID</p>
             <p className="font-mono font-bold text-lg">1234567890 (UNITED 42 CO.)</p>
           </div>
