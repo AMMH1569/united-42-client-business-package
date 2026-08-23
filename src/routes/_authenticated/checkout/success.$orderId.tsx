@@ -31,10 +31,16 @@ export const Route = createFileRoute("/_authenticated/checkout/success/$orderId"
     ],
   }),
   loader: async ({ params, context }) => {
-    await context.queryClient.ensureQueryData({
-      queryKey: ["order", params.orderId],
-      queryFn: () => getOrderById({ data: params.orderId }),
-    });
+    await Promise.all([
+      context.queryClient.ensureQueryData({
+        queryKey: ["order", params.orderId],
+        queryFn: () => getOrderById({ data: params.orderId }),
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["kbz-settings"],
+        queryFn: () => getKBZPaySettings(),
+      }),
+    ]);
   },
   component: SuccessPage,
 });
