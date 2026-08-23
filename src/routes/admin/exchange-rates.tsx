@@ -186,7 +186,7 @@ function ExchangeRateAdmin() {
                 </tr>
               </thead>
               <tbody>
-                {history.map((rate, index) => {
+                {history.map((rate: any, index: number) => {
                   const prevRate = history[index + 1];
                   const isCurrent = index === 0;
                   

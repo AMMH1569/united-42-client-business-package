@@ -21,6 +21,7 @@ import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as PromotionsRouteImport } from './routes/promotions'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as WholesaleRouteImport } from './routes/wholesale'
+import { Route as AdminExchangeRatesRouteImport } from './routes/admin/exchange-rates'
 import { Route as BrandsSlugRouteImport } from './routes/brands.$slug'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
@@ -87,6 +88,11 @@ const WholesaleRoute = WholesaleRouteImport.update({
   path: '/wholesale',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminExchangeRatesRoute = AdminExchangeRatesRouteImport.update({
+  id: '/admin/exchange-rates',
+  path: '/admin/exchange-rates',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BrandsSlugRoute = BrandsSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
   '/wholesale': typeof WholesaleRoute
+  '/admin/exchange-rates': typeof AdminExchangeRatesRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -145,6 +152,7 @@ export interface FileRoutesByTo {
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
   '/wholesale': typeof WholesaleRoute
+  '/admin/exchange-rates': typeof AdminExchangeRatesRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -165,6 +173,7 @@ export interface FileRoutesById {
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
   '/wholesale': typeof WholesaleRoute
+  '/admin/exchange-rates': typeof AdminExchangeRatesRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/promotions'
     | '/shop'
     | '/wholesale'
+    | '/admin/exchange-rates'
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
     | '/promotions'
     | '/shop'
     | '/wholesale'
+    | '/admin/exchange-rates'
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
     | '/promotions'
     | '/shop'
     | '/wholesale'
+    | '/admin/exchange-rates'
     | '/brands/$slug'
     | '/categories/$slug'
     | '/products/$slug'
@@ -244,6 +256,7 @@ export interface RootRouteChildren {
   PromotionsRoute: typeof PromotionsRoute
   ShopRoute: typeof ShopRoute
   WholesaleRoute: typeof WholesaleRoute
+  AdminExchangeRatesRoute: typeof AdminExchangeRatesRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
 }
@@ -334,6 +347,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WholesaleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/exchange-rates': {
+      id: '/admin/exchange-rates'
+      path: '/admin/exchange-rates'
+      fullPath: '/admin/exchange-rates'
+      preLoaderRoute: typeof AdminExchangeRatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/brands/$slug': {
       id: '/brands/$slug'
       path: '/$slug'
@@ -420,6 +440,7 @@ const rootRouteChildren: RootRouteChildren = {
   PromotionsRoute: PromotionsRoute,
   ShopRoute: ShopRoute,
   WholesaleRoute: WholesaleRoute,
+  AdminExchangeRatesRoute: AdminExchangeRatesRoute,
   ProductsSlugRoute: ProductsSlugRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
 }
