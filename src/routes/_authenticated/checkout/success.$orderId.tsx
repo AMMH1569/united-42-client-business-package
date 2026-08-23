@@ -12,12 +12,12 @@ const getOrderById = createServerFn({ method: "GET" })
   .handler(async ({ data: orderNumber }) => {
     const { data, error } = await supabase
       .from("orders")
-      .select("*")
+      .select("*, payments(*)")
       .eq("order_number", orderNumber)
       .single();
     
     if (error) throw new Error(error.message);
-    return data;
+    return data as any; // Cast to any because the relationship might not be fully typed in types.ts for auto-select
   });
 
 export const Route = createFileRoute("/_authenticated/checkout/success/$orderId")({
