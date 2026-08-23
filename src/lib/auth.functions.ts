@@ -2,17 +2,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { restrictToRole } from "./auth.server";
+import { supabase } from "@/integrations/supabase/client";
 
 // Helper to handle exactOptionalPropertyTypes and null vs undefined
 const cleanForDb = <T extends object>(obj: T): T => {
-  const newObj = { ...obj };
+  const newObj = { ...obj } as any;
   Object.keys(newObj).forEach(key => {
-    if (newObj[key as keyof T] === undefined) {
-      delete newObj[key as keyof T];
+    if (newObj[key] === undefined) {
+      delete newObj[key];
     }
   });
   return newObj;
 };
+
 
 // --- Profiles ---
 
