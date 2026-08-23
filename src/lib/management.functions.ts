@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { adminOnly } from "./auth.server";
 
 export const getInventoryHistory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
