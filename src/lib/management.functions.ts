@@ -4,18 +4,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminOnly } from "./auth.server";
 
 export const getInventoryHistory = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ context }) => {
-    // Check admin role
-    const { data: roleData } = await context.supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", context.userId)
-      .eq("role", "admin")
-      .maybeSingle();
-
-    if (!roleData) throw new Error("Unauthorized: Admin access required");
-
     const { data, error } = await context.supabase
       .from("inventory_transactions")
       .select("*, product:products(name, sku)")
