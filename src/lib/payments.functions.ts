@@ -1,0 +1,195 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { adminOnly } from "./auth.server";
+import { supabase } from "@/integrations/supabase/client";
+
+// --- Settings ---
+
+export const getKBZPaySettings = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { data, error } = await supabase
+      .from('kbz_pay_settings')
+      .select('*')
+      .eq('is_active', true)
+      .maybeSingle();
+      
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
+export const updateKBZPaySettings = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({
+    merchant_name: z.string().nullable().optional(),
+    merchant_id: z.string().nullable().optional(),
+    account_name: z.string().nullable().optional(),
+    account_number: z.string().nullable().optional(),
+    phone_number: z.string().nullable().optional(),
+    instructions: z.string().nullable().optional(),
+    qr_code_url: z.string().nullable().optional(),
+    is_active: z.boolean().default(true),
+  }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data: input, context }) => {
+    const { data: existing } = await context.supabase
+      .from('kbz_pay_settings')
+      .select('id')
+      .limit(1)
+      .maybeSingle();
+
+    let result;
+    if (existing) {
+      result = await context.supabase
+        .from('kbz_pay_settings')
+        .update(input as any)
+        .eq('id', existing.id)
+        .select()
+        .single();
+    } else {
+      result = await context.supabase
+        .from('kbz_pay_settings')
+        .insert(input as any)
+        .select()
+        .single();
+    }
+    
+    if (result.error) throw new Error(result.error.message);
+    return result.data;
+  });
+
+// --- Payments ---
+
+export const getPaymentDetails = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.object({ orderId: z.string() }).parse(data))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data: input, context }) => {
+    const { data, error } = await context.supabase
+      .from('payments')
+      .select(`
+        *,
+        payment_proofs (*)
+      `)
+      .eq('order_id', input.orderId)
+      .maybeSingle();
+      
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
+export const submitPaymentProof = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({
+    paymentId: z.string(),
+    orderId: z.string(),
+    fileUrl: z.string(),
+    filename: z.string(),
+    originalFilename: z.string(),
+    mimeType: z.string(),
+    fileSize: z.number(),
+  }).parse(data))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data: input, context }) => {
+    // 1. Record the proof in DB
+    const { data: proof, error: proofError } = await context.supabase
+      .from('payment_proofs')
+      .insert({
+        payment_id: input.paymentId,
+        image_url: input.fileUrl,
+        filename: input.filename,
+        original_filename: input.originalFilename,
+        mime_type: input.mimeType,
+        file_size: input.fileSize
+      } as any)
+      .select()
+      .single();
+
+    if (proofError) throw new Error(proofError.message);
+
+    // 2. Update payment status to pending
+    const { error: paymentError } = await context.supabase
+      .from('payments')
+      .update({ status: 'pending' } as any)
+      .eq('id', input.paymentId);
+
+    if (paymentError) throw new Error(paymentError.message);
+
+    return proof;
+  });
+
+// --- Admin ---
+
+export const adminGetPendingPayments = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from('payments')
+      .select(`
+        *,
+        order:orders (*),
+        payment_proofs (*)
+      `)
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false });
+      
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
+export const adminProcessPayment = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({
+    paymentId: z.string(),
+    status: z.enum(['confirmed', 'rejected']),
+    notes: z.string().optional(),
+  }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data: input, context }) => {
+    // We use context.supabase (which is authenticated as admin) 
+    // but for status changes that might trigger triggers or history, 
+    // it's good to be explicit.
+    
+    // 1. Get payment and order info
+    const { data: payment, error: getError } = await context.supabase
+      .from('payments')
+      .select('order_id, amount')
+      .eq('id', input.paymentId)
+      .single();
+
+    if (getError) throw new Error(getError.message);
+
+    // 2. Update payment status
+    const { error: paymentError } = await context.supabase
+      .from('payments')
+      .update({ 
+        status: input.status,
+        updated_at: new Date().toISOString()
+      } as any)
+      .eq('id', input.paymentId);
+
+    if (paymentError) throw new Error(paymentError.message);
+
+    // 3. Update order status
+    const orderStatus = input.status === 'confirmed' ? 'verified' : 'placed'; // 'placed' if rejected to allow retry? or 'cancelled'?
+    // Prompt says: "When rejected: Store rejection reason, Notify customer through the application's order status UI"
+    
+    const { error: orderError } = await context.supabase
+      .from('orders')
+      .update({ 
+        status: orderStatus
+      } as any)
+      .eq('id', payment.order_id);
+
+    if (orderError) throw new Error(orderError.message);
+
+    // 4. Record history
+    const { error: historyError } = await context.supabase
+      .from('order_status_history')
+      .insert({
+        order_id: payment.order_id,
+        status: orderStatus,
+        notes: input.notes || `Payment ${input.status}`,
+        created_by: context.userId
+      } as any);
+
+    if (historyError) throw new Error(historyError.message);
+
+    return { success: true };
+  });
