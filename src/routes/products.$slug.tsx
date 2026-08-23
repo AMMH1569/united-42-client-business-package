@@ -8,8 +8,7 @@ import { useState, useTransition } from "react";
 import { addToCart } from "@/lib/cart.functions";
 import { toast } from "sonner";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
-import { getExchangeRate } from "@/lib/auth.functions";
-import { formatMMK, convertUsdToMmk } from "@/lib/commerce.server";
+import { formatMMK, convertUsdToMmk, getCurrentExchangeRate } from "@/lib/commerce.server";
 
 
 export const Route = createFileRoute("/products/$slug")({
@@ -35,8 +34,9 @@ function ProductDetail() {
   const [isAdding, startTransition] = useTransition();
   const queryClient = useQueryClient();
   const { data: rate } = useQuery({
-    queryKey: ["exchange-rate"],
-    queryFn: () => getExchangeRate(),
+    queryKey: ["exchangeRate"],
+    queryFn: () => getCurrentExchangeRate(),
+    staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
   const exchangeRate = rate || 3500;
