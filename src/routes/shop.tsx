@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch, Link } from "@tanstack/react-router";
 import { getProducts, getBrands, getCategories } from "@/lib/catalog.functions";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { CatalogFilters } from "@/components/catalog/CatalogFilters";
@@ -33,7 +33,7 @@ const shopSearchSchema = z.object({
   new: z.boolean().optional(),
   availability: z.enum(['in_stock', 'out_of_stock', 'all']).optional(),
   sort: z.enum(['featured', 'newest', 'price_low', 'price_high', 'name_asc', 'name_desc']).optional(),
-  page: z.number().optional().default(1),
+  page: z.number().catch(1).optional(),
 });
 
 export const Route = createFileRoute("/shop")({
