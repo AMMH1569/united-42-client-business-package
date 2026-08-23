@@ -40,10 +40,10 @@ function Index() {
   });
   const { data: featuredProducts } = useSuspenseQuery({
     queryKey: ["featured-products"],
-    queryFn: () => getProducts({ featured: true, limit: 4 }),
+    queryFn: () => getProducts({ data: { featured: true, limit: 4 } }),
   });
 
-  const usdMmkRate = settings?.usd_mmk_rate?.rate || 5000;
+  const usdMmkRate = settings['usd_mmk_rate']?.rate || 5000;
 
   return (
     <div className="space-y-24 pb-24">
