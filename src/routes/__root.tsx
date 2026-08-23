@@ -6,7 +6,7 @@ import {
 import { HeadContent, Scripts } from '@tanstack/react-router';
 import * as React from 'react';
 import { type ReactNode } from 'react';
-import './styles.css';
+import '@/styles.css';
 import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createRootRoute({
