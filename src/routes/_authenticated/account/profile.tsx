@@ -38,8 +38,10 @@ function ProfilePage() {
     setIsSubmitting(true);
     try {
       await updateProfileFn({
-        full_name: formData.full_name,
-        phone: formData.phone,
+        data: {
+          full_name: formData.full_name,
+          phone: formData.phone,
+        }
       });
       toast.success("Profile updated successfully");
     } catch (error: any) {
