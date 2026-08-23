@@ -10,8 +10,8 @@ Build a premium dark-editorial e-commerce platform for imported liquor in Myanma
 ## Proposed Changes
 
 ### Design System & Assets
-- Configure  with oklch tokens for a dark ink-brown base and brass/gold accents.
-- Load Cormorant Garamond (serif) and Inter (sans) via Google Fonts in .
+- Configure `src/styles.css` with oklch tokens for a dark ink-brown base and brass/gold accents.
+- Load Cormorant Garamond (serif) and Inter (sans) via Google Fonts in `src/routes/__root.tsx`.
 - Implement editorial UI rules: hairline borders, tracking-widest eyebrows, and gold dividers.
 
 ### Database Schema (Lovable Cloud)
@@ -32,6 +32,6 @@ Build a premium dark-editorial e-commerce platform for imported liquor in Myanma
 ### Technical Details
 - Using TanStack Start v1 with file-based routing and server functions.
 - Supabase for persistence with RLS and proper GRANTs.
-- Local profile and favorites stored in  (no account signup).
+- Local profile and favorites stored in `localStorage` (no account signup).
 - Responsive, accessible, and high-performance editorial design.
 
