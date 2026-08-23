@@ -215,6 +215,21 @@ function AdminOrdersPage() {
                       </span>
                     </div>
                   </div>
+
+                  {selectedOrder?.latitude && selectedOrder?.longitude && (
+                    <div>
+                      <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest block mb-2">Delivery Location</span>
+                      <a 
+                        href={`https://www.google.com/maps?q=${selectedOrder.latitude},${selectedOrder.longitude}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 text-accent hover:underline text-xs"
+                      >
+                        <MapPin className="h-3 w-3" />
+                        View on Google Maps ({selectedOrder.latitude.toFixed(4)}, {selectedOrder.longitude.toFixed(4)})
+                      </a>
+                    </div>
+                  )}
                 </div>
 
                 {/* Actions & Totals */}
