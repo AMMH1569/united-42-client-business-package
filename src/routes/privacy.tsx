@@ -2,6 +2,14 @@ import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/privacy')({
   component: PrivacyPage,
+  head: () => ({
+    title: 'Privacy Policy | UNITED 42',
+    meta: [
+      { name: 'description', content: 'Understand how UNITED 42 protects your privacy and manages your personal information.' },
+      { property: 'og:title', content: 'Privacy Policy | UNITED 42' },
+      { property: 'og:type', content: 'website' },
+    ],
+  }),
 });
 
 function PrivacyPage() {
