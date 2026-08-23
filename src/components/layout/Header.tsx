@@ -30,15 +30,21 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-md">
       {/* Announcement Bar */}
-      <div className="bg-primary py-2 text-center text-[10px] font-medium tracking-widest text-primary-foreground uppercase md:text-xs">
-        <span className="hidden md:inline">
-          Yangon-wide delivery · Retail & wholesale supply · 
-          {rate && <span className="text-accent ml-2">1 USD = {formatMMK(rate)}</span>}
-        </span>
-        <span className="md:hidden">
-          Yangon delivery · 
-          {rate && <span className="text-accent ml-2">1 USD = {formatMMK(rate)}</span>}
-        </span>
+      <div className="bg-primary py-2 px-4 text-center text-[10px] font-medium tracking-[0.2em] text-primary-foreground uppercase md:text-xs">
+        <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-center gap-2 md:gap-8">
+          <span>Yangon-wide delivery · Retail & wholesale supply</span>
+          <span className="hidden md:inline text-border/40">|</span>
+          {rate && (
+            <span className="flex items-center gap-2">
+              <span className="opacity-70">Exchange Rate:</span>
+              <span className="text-accent font-bold">$1 USD = {formatMMK(rate)} MMK</span>
+            </span>
+          )}
+          <span className="hidden md:inline text-border/40">|</span>
+          <span className="flex items-center gap-2">
+            <span className="opacity-70">Manual Verification Required</span>
+          </span>
+        </div>
       </div>
 
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-6">
@@ -56,25 +62,19 @@ export function Header() {
             { label: "Shop", to: "/shop" },
             { label: "Brands", to: "/brands" },
             { label: "Categories", to: "/categories" },
+            { label: "Promotions", to: "/promotions" },
             { label: "Wholesale", to: "/wholesale" },
-            { label: "Inventory", to: "/admin/inventory", adminOnly: true },
-            { label: "Orders", to: "/admin/orders", adminOnly: true },
-            { label: "Payments", to: "/admin/payments", adminOnly: true },
-          ].map((item) => {
-            // Very basic admin check - in a real app use roles from profile query
-            const isAdminPath = item.to.startsWith('/admin');
-            if (isAdminPath && !session) return null;
-            
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="text-sm font-medium transition-colors hover:text-primary"
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+            { label: "About", to: "/about" },
+            { label: "Contact", to: "/contact" },
+          ].map((item) => (
+            <Link
+              key={item.to}
+              to={item.to as any}
+              className="text-[11px] font-bold uppercase tracking-widest transition-colors hover:text-accent"
+            >
+              {item.label}
+            </Link>
+          ))}
         </div>
 
         {/* Right: Actions */}
@@ -121,23 +121,40 @@ export function Header() {
                     { label: "Categories", to: "/categories" },
                     { label: "Promotions", to: "/promotions" },
                     { label: "Wholesale", to: "/wholesale" },
+                    { label: "About", to: "/about" },
+                    { label: "Contact", to: "/contact" },
                     { label: "Favorites", to: "/account/favorites" },
                     { label: "Track Order", to: "/account" },
                     { label: "Account", to: "/account" },
-                    { label: "About", to: "/about" },
-                    { label: "Contact", to: "/contact" },
-                    { label: "FAQ", to: "/about" },
                   ].map((item) => (
                     <Link
                       key={item.label}
-                      to={item.to}
+                      to={item.to as any}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center justify-between px-6 py-4 text-lg font-medium border-b border-border/50 transition-colors active:bg-accent"
+                      className="flex items-center justify-between px-6 py-4 text-xs font-bold uppercase tracking-widest border-b border-border/50 transition-colors active:bg-accent/5"
                     >
                       {item.label}
-                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                      <ChevronRight className="h-3 w-3 text-muted-foreground" />
                     </Link>
                   ))}
+                  
+                  {/* Mobile Search */}
+                  <div className="p-6">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <input 
+                        type="text" 
+                        placeholder="Search collection..."
+                        className="w-full bg-accent/5 border border-border/40 rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:border-accent"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            window.location.href = `/shop?searchTerm=${encodeURIComponent(e.currentTarget.value)}`;
+                            setIsMobileMenuOpen(false);
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             </SheetContent>

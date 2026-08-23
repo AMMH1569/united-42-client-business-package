@@ -161,7 +161,7 @@ export const getCategoryBySlug = createServerFn({ method: "GET" })
 
 export const getBrands = createServerFn({ method: "GET" })
   .handler(async () => {
-    const { data, error } = await supabase.from('brands').select('*').order('name');
+    const { data, error } = await supabase.from('brands').select('*').order('featured', { ascending: false }).order('name');
     if (error) throw new Error(error.message);
     return data;
   });
@@ -169,6 +169,60 @@ export const getBrands = createServerFn({ method: "GET" })
 export const getCategories = createServerFn({ method: "GET" })
   .handler(async () => {
     const { data, error } = await supabase.from('categories').select('*').order('name');
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
+export const getFeaturedProducts = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { data, error } = await supabase
+      .from('products')
+      .select(`
+        *,
+        brand:brands(name, slug),
+        category:categories(name, slug),
+        product_images(*)
+      `)
+      .eq('featured', true)
+      .limit(8);
+    
+    if (error) throw new Error(error.message);
+    
+    return data.map(p => ({
+      ...p,
+      images: p.product_images
+    }));
+  });
+
+export const getNewArrivals = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { data, error } = await supabase
+      .from('products')
+      .select(`
+        *,
+        brand:brands(name, slug),
+        category:categories(name, slug),
+        product_images(*)
+      `)
+      .order('created_at', { ascending: false })
+      .limit(8);
+    
+    if (error) throw new Error(error.message);
+    
+    return data.map(p => ({
+      ...p,
+      images: p.product_images
+    }));
+  });
+
+export const getActivePromotions = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { data, error } = await supabase
+      .from('promotions')
+      .select('*')
+      .eq('active', true)
+      .order('created_at', { ascending: false });
+    
     if (error) throw new Error(error.message);
     return data;
   });
