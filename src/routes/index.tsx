@@ -7,10 +7,12 @@ import { getCurrentExchangeRate, formatMMK } from "@/lib/commerce.server";
 import { TrendingUp, ShieldCheck, Truck, Clock } from "lucide-react";
 
 const getStats = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
   const [products, brands, categories] = await Promise.all([
-    supabase.from("products").select("id", { count: "exact", head: true }),
-    supabase.from("brands").select("id", { count: "exact", head: true }),
-    supabase.from("categories").select("id", { count: "exact", head: true }),
+    supabaseAdmin.from("products").select("id", { count: "exact", head: true }),
+    supabaseAdmin.from("brands").select("id", { count: "exact", head: true }),
+    supabaseAdmin.from("categories").select("id", { count: "exact", head: true }),
   ]);
 
   return {
