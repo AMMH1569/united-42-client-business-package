@@ -67,7 +67,7 @@ export async function calculateAndValidateItem(
     unitPrice,
     subtotal: unitPrice * quantity,
     currency: "USD",
-    inStock,
+    inStock: isAvailable,
     inventoryCount,
     minWholesaleQty
   };
