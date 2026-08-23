@@ -34,10 +34,6 @@ function Index() {
   
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Announcement Bar */}
-      <div className="bg-primary text-primary-foreground py-2 text-center text-sm font-medium">
-        Free delivery on orders over $500 • Wholesale pricing available for bulk orders
-      </div>
 
       {/* Header */}
       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
