@@ -33,8 +33,8 @@ const shopSearchSchema = z.object({
   new: z.boolean().optional(),
   availability: z.enum(['in_stock', 'out_of_stock', 'all']).optional(),
   sort: z.enum(['featured', 'newest', 'price_low', 'price_high', 'name_asc', 'name_desc']).optional(),
-  page: z.number().catch(1).optional(),
-}).optional().catch({});
+  page: z.number().optional().default(1),
+});
 
 export const Route = createFileRoute("/shop")({
   validateSearch: (search) => shopSearchSchema.parse(search),
