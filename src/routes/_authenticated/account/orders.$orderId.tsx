@@ -112,7 +112,7 @@ function OrderDetailsPage() {
                 <div>
                   <div className="flex items-center gap-2 text-accent">
                     <TrendingUp className="h-3 w-3" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">Rate: $1 = {formatMMK(order.usd_mmk_rate)} MMK</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest">Rate: $1 = {formatMMK(Number(order.usd_mmk_rate))} MMK</span>
                   </div>
                   <span className="text-lg font-serif">Total Amount Paid</span>
                 </div>
@@ -164,8 +164,8 @@ function OrderDetailsPage() {
             <div className="space-y-4">
               <div className="space-y-1">
                 <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Recipient</p>
-                <p className="font-bold">{order.delivery_name}</p>
-                <p className="text-sm">{order.delivery_phone}</p>
+                <p className="font-bold">{order.customer_name}</p>
+                <p className="text-sm">{order.customer_phone}</p>
               </div>
               <div className="space-y-1">
                 <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Address</p>
