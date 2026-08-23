@@ -101,7 +101,9 @@ function CheckoutPage() {
       const result = await createOrder({ 
         data: { 
           addressId: selectedAddressId, 
-          paymentMethod 
+          paymentMethod,
+          latitude: 16.8661, // Mock coordinates from placeholder UI
+          longitude: 96.1951
         } 
       });
       toast.success("Order placed successfully!");
