@@ -14,6 +14,102 @@ export type Database = {
   }
   public: {
     Tables: {
+      addresses: {
+        Row: {
+          address_line1: string
+          address_line2: string | null
+          city: string
+          country: string | null
+          created_at: string | null
+          full_name: string
+          id: string
+          is_default: boolean | null
+          label: string | null
+          latitude: number | null
+          longitude: number | null
+          phone: string
+          postal_code: string | null
+          state: string | null
+          user_id: string
+        }
+        Insert: {
+          address_line1: string
+          address_line2?: string | null
+          city: string
+          country?: string | null
+          created_at?: string | null
+          full_name: string
+          id?: string
+          is_default?: boolean | null
+          label?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          phone: string
+          postal_code?: string | null
+          state?: string | null
+          user_id: string
+        }
+        Update: {
+          address_line1?: string
+          address_line2?: string | null
+          city?: string
+          country?: string | null
+          created_at?: string | null
+          full_name?: string
+          id?: string
+          is_default?: boolean | null
+          label?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          phone?: string
+          postal_code?: string | null
+          state?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      articles: {
+        Row: {
+          author_id: string | null
+          content: string | null
+          created_at: string | null
+          excerpt: string | null
+          featured_image: string | null
+          id: string
+          published: boolean | null
+          published_at: string | null
+          slug: string
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          author_id?: string | null
+          content?: string | null
+          created_at?: string | null
+          excerpt?: string | null
+          featured_image?: string | null
+          id?: string
+          published?: boolean | null
+          published_at?: string | null
+          slug: string
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          author_id?: string | null
+          content?: string | null
+          created_at?: string | null
+          excerpt?: string | null
+          featured_image?: string | null
+          id?: string
+          published?: boolean | null
+          published_at?: string | null
+          slug?: string
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       brands: {
         Row: {
           country: string | null
@@ -65,6 +161,33 @@ export type Database = {
           image_url?: string | null
           name?: string
           slug?: string
+        }
+        Relationships: []
+      }
+      exchange_rates: {
+        Row: {
+          from_currency: string | null
+          id: string
+          rate: number
+          to_currency: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          from_currency?: string | null
+          id?: string
+          rate: number
+          to_currency?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          from_currency?: string | null
+          id?: string
+          rate?: number
+          to_currency?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -211,6 +334,8 @@ export type Database = {
       products: {
         Row: {
           abv: number | null
+          available_retail: boolean | null
+          available_wholesale: boolean | null
           base_price_usd: number
           brand_id: string | null
           category_id: string | null
@@ -221,13 +346,20 @@ export type Database = {
           id: string
           images: string[] | null
           in_stock: boolean | null
+          inventory_count: number | null
+          min_wholesale_qty: number | null
           name: string
           origin: string | null
+          retail_price_usd: number | null
+          sku: string | null
           slug: string
           volume_ml: number | null
+          wholesale_price_usd: number | null
         }
         Insert: {
           abv?: number | null
+          available_retail?: boolean | null
+          available_wholesale?: boolean | null
           base_price_usd: number
           brand_id?: string | null
           category_id?: string | null
@@ -238,13 +370,20 @@ export type Database = {
           id?: string
           images?: string[] | null
           in_stock?: boolean | null
+          inventory_count?: number | null
+          min_wholesale_qty?: number | null
           name: string
           origin?: string | null
+          retail_price_usd?: number | null
+          sku?: string | null
           slug: string
           volume_ml?: number | null
+          wholesale_price_usd?: number | null
         }
         Update: {
           abv?: number | null
+          available_retail?: boolean | null
+          available_wholesale?: boolean | null
           base_price_usd?: number
           brand_id?: string | null
           category_id?: string | null
@@ -255,10 +394,15 @@ export type Database = {
           id?: string
           images?: string[] | null
           in_stock?: boolean | null
+          inventory_count?: number | null
+          min_wholesale_qty?: number | null
           name?: string
           origin?: string | null
+          retail_price_usd?: number | null
+          sku?: string | null
           slug?: string
           volume_ml?: number | null
+          wholesale_price_usd?: number | null
         }
         Relationships: [
           {
@@ -276,6 +420,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          email: string | null
+          full_name: string | null
+          id: string
+          phone: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          email?: string | null
+          full_name?: string | null
+          id: string
+          phone?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       promotions: {
         Row: {
@@ -331,14 +505,68 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wishlist: {
+        Row: {
+          created_at: string | null
+          id: string
+          product_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          product_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          product_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wishlist_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
+      app_role: "admin" | "moderator" | "user"
       order_status:
         | "placed"
         | "verified"
@@ -473,6 +701,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["admin", "moderator", "user"],
       order_status: [
         "placed",
         "verified",
