@@ -41,8 +41,6 @@ function CategoriesPage() {
                 <span className="text-[10px] text-white/70 uppercase font-bold tracking-[0.2em]">{productCount} Selections</span>
               </div>
             </Link>
-              <span className="text-xs text-muted-foreground uppercase tracking-widest">{productCount} Selections</span>
-            </Link>
           );
         })}
       </div>
