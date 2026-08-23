@@ -386,29 +386,38 @@ export type Database = {
       }
       kbz_pay_settings: {
         Row: {
+          account_name: string | null
+          account_number: string | null
           id: string
           instructions: string | null
           is_active: boolean | null
           merchant_id: string | null
           merchant_name: string | null
+          phone_number: string | null
           qr_code_url: string | null
           updated_at: string | null
         }
         Insert: {
+          account_name?: string | null
+          account_number?: string | null
           id?: string
           instructions?: string | null
           is_active?: boolean | null
           merchant_id?: string | null
           merchant_name?: string | null
+          phone_number?: string | null
           qr_code_url?: string | null
           updated_at?: string | null
         }
         Update: {
+          account_name?: string | null
+          account_number?: string | null
           id?: string
           instructions?: string | null
           is_active?: boolean | null
           merchant_id?: string | null
           merchant_name?: string | null
+          phone_number?: string | null
           qr_code_url?: string | null
           updated_at?: string | null
         }
@@ -577,21 +586,36 @@ export type Database = {
       }
       payment_proofs: {
         Row: {
+          bucket_id: string | null
           created_at: string | null
+          file_size: number | null
+          filename: string | null
           id: string
           image_url: string
+          mime_type: string | null
+          original_filename: string | null
           payment_id: string
         }
         Insert: {
+          bucket_id?: string | null
           created_at?: string | null
+          file_size?: number | null
+          filename?: string | null
           id?: string
           image_url: string
+          mime_type?: string | null
+          original_filename?: string | null
           payment_id: string
         }
         Update: {
+          bucket_id?: string | null
           created_at?: string | null
+          file_size?: number | null
+          filename?: string | null
           id?: string
           image_url?: string
+          mime_type?: string | null
+          original_filename?: string | null
           payment_id?: string
         }
         Relationships: [
