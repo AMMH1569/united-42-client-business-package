@@ -19,13 +19,13 @@ export const getProfile = createServerFn({ method: "GET" })
   });
 
 export const updateProfile = createServerFn({ method: "POST" })
-  .validator(z.object({
+  .inputValidator((data) => z.object({
     full_name: z.string().optional(),
     avatar_url: z.string().optional(),
     phone: z.string().optional(),
-  }))
+  }).parse(data))
   .middleware([requireSupabaseAuth])
-  .handler(async ({ input, context }) => {
+  .handler(async ({ data, context }) => {
     const { data, error } = await context.supabase
       .from('profiles')
       .update(input)
