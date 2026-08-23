@@ -14,6 +14,7 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as TrackRouteImport } from './routes/track'
 import { Route as OrderConfirmationOrderIdRouteImport } from './routes/order-confirmation.$orderId'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 
@@ -42,6 +43,11 @@ const ShopRoute = ShopRouteImport.update({
   path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrackRoute = TrackRouteImport.update({
+  id: '/track',
+  path: '/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrderConfirmationOrderIdRoute =
   OrderConfirmationOrderIdRouteImport.update({
     id: '/order-confirmation/$orderId',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/profile': typeof ProfileRoute
   '/shop': typeof ShopRoute
+  '/track': typeof TrackRoute
   '/order-confirmation/$orderId': typeof OrderConfirmationOrderIdRoute
   '/products/$slug': typeof ProductsSlugRoute
 }
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/profile': typeof ProfileRoute
   '/shop': typeof ShopRoute
+  '/track': typeof TrackRoute
   '/order-confirmation/$orderId': typeof OrderConfirmationOrderIdRoute
   '/products/$slug': typeof ProductsSlugRoute
 }
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/profile': typeof ProfileRoute
   '/shop': typeof ShopRoute
+  '/track': typeof TrackRoute
   '/order-confirmation/$orderId': typeof OrderConfirmationOrderIdRoute
   '/products/$slug': typeof ProductsSlugRoute
 }
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/profile'
     | '/shop'
+    | '/track'
     | '/order-confirmation/$orderId'
     | '/products/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/profile'
     | '/shop'
+    | '/track'
     | '/order-confirmation/$orderId'
     | '/products/$slug'
   id:
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/profile'
     | '/shop'
+    | '/track'
     | '/order-confirmation/$orderId'
     | '/products/$slug'
   fileRoutesById: FileRoutesById
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   ProfileRoute: typeof ProfileRoute
   ShopRoute: typeof ShopRoute
+  TrackRoute: typeof TrackRoute
   OrderConfirmationOrderIdRoute: typeof OrderConfirmationOrderIdRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
 }
@@ -159,6 +172,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/track': {
+      id: '/track'
+      path: '/track'
+      fullPath: '/track'
+      preLoaderRoute: typeof TrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/order-confirmation/$orderId': {
       id: '/order-confirmation/$orderId'
       path: '/order-confirmation/$orderId'
@@ -182,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   ProfileRoute: ProfileRoute,
   ShopRoute: ShopRoute,
+  TrackRoute: TrackRoute,
   OrderConfirmationOrderIdRoute: OrderConfirmationOrderIdRoute,
   ProductsSlugRoute: ProductsSlugRoute,
 }
