@@ -78,7 +78,7 @@ export function ProductCard({ product }: ProductCardProps) {
             <span className="text-xs text-muted-foreground">From</span>
             <span className="text-xl font-serif font-bold text-primary">{formatUSD(sPrice)}</span>
           </div>
-          <span className="text-[10px] text-muted-foreground">{formatMMK(sPrice)}</span>
+          <span className="text-[10px] text-muted-foreground uppercase tracking-wider">{formatMMK(sPrice)}</span>
         </div>
         <div className="mt-3 flex items-center justify-between">
           <span className="text-[10px] font-bold text-muted-foreground border border-border px-2 py-0.5 rounded uppercase">24+ Wholesale</span>
