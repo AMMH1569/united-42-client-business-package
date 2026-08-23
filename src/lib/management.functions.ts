@@ -55,6 +55,7 @@ export const adjustStock = createServerFn({ method: "POST" })
         product_id: data.productId,
         quantity: data.quantity,
         type: data.type,
+        previous_quantity: currentStock,
         notes: data.notes || null,
         created_by: context.userId
       } as any);
