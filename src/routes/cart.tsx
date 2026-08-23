@@ -8,6 +8,15 @@ import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/cart')({
   component: CartPage,
+  head: () => ({
+    title: 'Your Shopping Cart | UNITED 42',
+    meta: [
+      { name: 'description', content: 'Review your selected premium spirits and prepare for checkout.' },
+      { property: 'og:title', content: 'Your Shopping Cart | UNITED 42' },
+      { property: 'og:description', content: 'Finalize your premium beverage selection.' },
+      { property: 'og:type', content: 'website' },
+    ],
+  }),
 });
 
 function CartPage() {
