@@ -62,7 +62,7 @@ export const createOrder = createServerFn({ method: "POST" })
       .from("orders")
       .insert({
         order_number: orderNumber,
-        customer_name: user.user_metadata.full_name || "Guest",
+        customer_name: (user.user_metadata as any)?.full_name || "Guest",
         customer_phone: "000",
         customer_email: user.email,
         delivery_address: "Selected Address",
@@ -71,7 +71,7 @@ export const createOrder = createServerFn({ method: "POST" })
         total_amount_mmk: totalUsd * rate,
         usd_mmk_rate: rate,
         payment_method: data.paymentMethod,
-        status: "pending",
+        status: "placed",
       })
       .select()
       .single();
