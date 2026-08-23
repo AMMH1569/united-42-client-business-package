@@ -88,10 +88,16 @@ function SuccessPage() {
              <li>Go to <Link to="/account" className="text-accent underline decoration-accent/30 hover:decoration-accent transition-all">Order History</Link> to upload your proof of payment</li>
            </ol>
            {/* Add Payment Proof Component placeholder here or in a dedicated payment tab in account */}
-           <div className="mt-8">
-             <h4 className="text-sm font-bold uppercase tracking-widest mb-4">Submit Payment Proof</h4>
-             <PaymentProofUpload paymentId={order.id} orderId={order.id} />
-           </div>
+           {order.payments && order.payments.length > 0 ? (
+             <div className="mt-8">
+               <h4 className="text-sm font-bold uppercase tracking-widest mb-4">Submit Payment Proof</h4>
+               <PaymentProofUpload paymentId={order.payments[0].id} orderId={order.id} />
+             </div>
+           ) : (
+             <div className="mt-8 p-4 bg-destructive/5 border border-destructive/20 rounded-xl">
+               <p className="text-xs text-destructive">Payment record not found. Please contact support.</p>
+             </div>
+           )}
            <div className="mt-6 p-4 bg-background/50 rounded-lg border border-border/50">
             <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">KBZ Pay Merchant ID</p>
             <p className="font-mono font-bold text-lg">1234567890 (UNITED 42 CO.)</p>
