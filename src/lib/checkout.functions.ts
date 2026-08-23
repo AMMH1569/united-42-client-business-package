@@ -104,5 +104,5 @@ export const createOrder = createServerFn({ method: "POST" })
     // 5. Clear Cart
     await supabase.from("cart_items").delete().eq("cart_id", cart.id);
 
-    return { orderId: order.id, orderNumber };
+    return { orderId: order.id, orderNumber, id: order.id }; // Added 'id' for compatibility with success route param if needed
   });

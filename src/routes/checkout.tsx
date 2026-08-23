@@ -87,7 +87,10 @@ function CheckoutPage() {
       });
       toast.success("Order placed successfully!");
       queryClient.invalidateQueries({ queryKey: ["cart"] });
-      navigate({ to: "/account" }); // For now, redirect to account until success page is built
+      navigate({ 
+        to: "/checkout/success/$orderId", 
+        params: { orderId: result.orderNumber } 
+      });
     } catch (e: any) {
       toast.error(e.message || "Failed to create order");
     } finally {
