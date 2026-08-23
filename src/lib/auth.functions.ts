@@ -3,6 +3,17 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { restrictToRole } from "./auth.server";
 
+// Helper to handle exactOptionalPropertyTypes and null vs undefined
+const cleanForDb = <T extends object>(obj: T): T => {
+  const newObj = { ...obj };
+  Object.keys(newObj).forEach(key => {
+    if (newObj[key as keyof T] === undefined) {
+      delete newObj[key as keyof T];
+    }
+  });
+  return newObj;
+};
+
 // --- Profiles ---
 
 export const getProfile = createServerFn({ method: "GET" })
@@ -20,15 +31,16 @@ export const getProfile = createServerFn({ method: "GET" })
 
 export const updateProfile = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({
-    full_name: z.string().optional(),
-    avatar_url: z.string().optional(),
-    phone: z.string().optional(),
+    full_name: z.string().nullable().optional(),
+    avatar_url: z.string().nullable().optional(),
+    phone: z.string().nullable().optional(),
   }).parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: input, context }) => {
+    const cleanedInput = cleanForDb(input);
     const { data, error } = await context.supabase
       .from('profiles')
-      .update(input)
+      .update(cleanedInput as any)
       .eq('id', context.userId)
       .select()
       .single();
@@ -53,18 +65,18 @@ export const getAddresses = createServerFn({ method: "GET" })
   });
 
 const addressSchema = z.object({
-  label: z.string().optional(),
+  label: z.string().nullable().optional(),
   full_name: z.string().min(1),
   phone: z.string().min(1),
   address_line1: z.string().min(1),
-  address_line2: z.string().optional(),
+  address_line2: z.string().nullable().optional(),
   city: z.string().min(1),
-  state: z.string().optional(),
-  postal_code: z.string().optional(),
+  state: z.string().nullable().optional(),
+  postal_code: z.string().nullable().optional(),
   country: z.string().default('Myanmar'),
   is_default: z.boolean().default(false),
-  latitude: z.number().optional(),
-  longitude: z.number().optional(),
+  latitude: z.number().nullable().optional(),
+  longitude: z.number().nullable().optional(),
 });
 
 export const addAddress = createServerFn({ method: "POST" })
@@ -75,13 +87,14 @@ export const addAddress = createServerFn({ method: "POST" })
     if (input.is_default) {
       await context.supabase
         .from('addresses')
-        .update({ is_default: false })
+        .update({ is_default: false } as any)
         .eq('user_id', context.userId);
     }
 
+    const cleanedInput = cleanForDb(input);
     const { data, error } = await context.supabase
       .from('addresses')
-      .insert({ ...input, user_id: context.userId })
+      .insert({ ...cleanedInput, user_id: context.userId } as any)
       .select()
       .single();
       
@@ -165,7 +178,7 @@ export const toggleWishlist = createServerFn({ method: "POST" })
         .insert({
           user_id: context.userId,
           product_id: input.product_id
-        });
+        } as any);
       return { added: true };
     }
   });
