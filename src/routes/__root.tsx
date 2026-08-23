@@ -13,6 +13,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { AuthProvider } from "../hooks/use-auth";
+import { AIAssistant } from "@/components/AIAssistant";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -146,6 +147,7 @@ function RootComponent() {
         </main>
         <Footer />
         <MobileNav />
+        <AIAssistant />
       </div>
       <Toaster position="top-center" richColors />
     </QueryClientProvider>
