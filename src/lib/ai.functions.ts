@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminOnly } from "./auth.server";
-import { supabase as adminSupabase } from "@/integrations/supabase/client.server";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 // --- Providers ---
 
@@ -35,14 +35,14 @@ const currentProvider: AIProvider = new MockAIProvider();
 export const getAIKnowledge = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ publishedOnly: z.boolean().default(true) }).parse(data))
   .handler(async ({ data }) => {
-    let query = adminSupabase.from('ai_knowledge').select('*').order('created_at', { ascending: false });
+    let query = supabaseAdmin.from('ai_knowledge' as any).select('*').order('created_at', { ascending: false });
     if (data.publishedOnly) {
-      query = (query as any).eq('is_published', true);
+      query = (query as any).eq('is_published' as any, true);
     }
     
     const { data: knowledge, error } = await query;
     if (error) throw new Error(error.message);
-    return knowledge || [];
+    return (knowledge as any[]) || [];
   });
 
 export const upsertAIKnowledge = createServerFn({ method: "POST" })
@@ -56,8 +56,8 @@ export const upsertAIKnowledge = createServerFn({ method: "POST" })
     metadata: z.record(z.any()).optional(),
   }).parse(data))
   .handler(async ({ data, context }) => {
-    const { data: result, error } = await adminSupabase
-      .from('ai_knowledge')
+    const { data: result, error } = await supabaseAdmin
+      .from('ai_knowledge' as any)
       .upsert({ ...data, updated_at: new Date().toISOString(), created_by: context.userId })
       .select()
       .single();
@@ -70,7 +70,7 @@ export const deleteAIKnowledge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, adminOnly])
   .inputValidator((data) => z.string().uuid().parse(data))
   .handler(async ({ data: id }) => {
-    const { error } = await adminSupabase.from('ai_knowledge').delete().eq('id', id);
+    const { error } = await supabaseAdmin.from('ai_knowledge' as any).delete().eq('id', id);
     if (error) throw new Error(error.message);
     return { success: true };
   });
@@ -80,14 +80,14 @@ export const deleteAIKnowledge = createServerFn({ method: "POST" })
 export const getConversationHistory = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ conversationId: z.string().uuid() }).parse(data))
   .handler(async ({ data }) => {
-    const { data: messages, error } = await adminSupabase
-      .from('ai_messages')
+    const { data: messages, error } = await supabaseAdmin
+      .from('ai_messages' as any)
       .select('*')
       .eq('conversation_id', data.conversationId)
       .order('created_at', { ascending: true });
     
     if (error) throw new Error(error.message);
-    return messages || [];
+    return (messages as any[]) || [];
   });
 
 export const sendChatMessage = createServerFn({ method: "POST" })
@@ -100,28 +100,28 @@ export const sendChatMessage = createServerFn({ method: "POST" })
     let conversationId = data.conversationId;
 
     if (!conversationId) {
-      const { data: conv, error: convError } = await adminSupabase
-        .from('ai_conversations')
+      const { data: conv, error: convError } = await supabaseAdmin
+        .from('ai_conversations' as any)
         .insert({ session_id: data.sessionId })
         .select()
         .single();
       if (convError) throw new Error(convError.message);
-      conversationId = conv.id;
+      conversationId = (conv as any).id;
     }
 
-    await adminSupabase.from('ai_messages').insert({
+    await supabaseAdmin.from('ai_messages' as any).insert({
       conversation_id: conversationId,
       role: 'user',
       content: data.message
     });
 
-    const { data: knowledge } = await adminSupabase
-      .from('ai_knowledge')
+    const { data: knowledge } = await supabaseAdmin
+      .from('ai_knowledge' as any)
       .select('content')
       .eq('is_published', true)
       .limit(5);
     
-    const context = knowledge?.map(k => k.content).join('\n\n') || '';
+    const context = (knowledge as any[])?.map((k: any) => k.content).join('\n\n') || '';
 
     const systemPrompt = `
       You are the UNITED 42 AI Customer Support Assistant for a premium international liquor business in Myanmar.
@@ -137,8 +137,8 @@ export const sendChatMessage = createServerFn({ method: "POST" })
       ${context}
     `;
 
-    const { data: history } = await adminSupabase
-      .from('ai_messages')
+    const { data: history } = await supabaseAdmin
+      .from('ai_messages' as any)
       .select('role, content')
       .eq('conversation_id', conversationId)
       .order('created_at', { ascending: true })
@@ -146,13 +146,13 @@ export const sendChatMessage = createServerFn({ method: "POST" })
 
     const messages = [
       { role: 'system' as const, content: systemPrompt },
-      ...(history || []).map(m => ({ role: m.role as 'user' | 'assistant', content: m.content })),
+      ...((history as any[]) || []).map((m: any) => ({ role: m.role as 'user' | 'assistant', content: m.content })),
     ];
 
     try {
       const aiResponse = await currentProvider.chat(messages);
 
-      const { data: savedMsg, error: saveError } = await adminSupabase.from('ai_messages').insert({
+      const { data: savedMsg, error: saveError } = await supabaseAdmin.from('ai_messages' as any).insert({
         conversation_id: conversationId,
         role: 'assistant',
         content: aiResponse
@@ -161,7 +161,7 @@ export const sendChatMessage = createServerFn({ method: "POST" })
 
       if (saveError) throw new Error(saveError.message);
 
-      return { conversationId: conversationId!, message: savedMsg };
+      return { conversationId: conversationId!, message: savedMsg as any };
     } catch (err) {
       console.error('AI Error:', err);
       throw new Error('Failed to get AI response');
