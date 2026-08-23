@@ -126,7 +126,6 @@ export const getOrders = createServerFn({ method: "GET" })
     if (!context.claims.email) {
       throw new Error('Unauthorized: No email associated with account');
     }
-    // We filter by customer_email which is tied to the auth user
     const { data, error } = await context.supabase
       .from('orders')
       .select(`
@@ -140,18 +139,61 @@ export const getOrders = createServerFn({ method: "GET" })
     return data;
   });
 
+export const getOrderDetails = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.object({ orderNumber: z.string() }).parse(data))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data: input, context }) => {
+    if (!context.claims.email) {
+      throw new Error('Unauthorized');
+    }
+    const { data, error } = await context.supabase
+      .from('orders')
+      .select(`
+        *,
+        order_items (*),
+        order_status_history (
+          *,
+          changed_by_profile:profiles(full_name)
+        )
+      `)
+      .eq('order_number', input.orderNumber)
+      .eq('customer_email', context.claims.email)
+      .single();
+      
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
 // --- Wishlist ---
 
 export const getWishlist = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    // Ensure wishlist exists for user
+    let { data: wishlist } = await context.supabase
+      .from('wishlists')
+      .select('id')
+      .eq('user_id', context.userId)
+      .maybeSingle();
+
+    if (!wishlist) {
+      const { data: newWishlist } = await context.supabase
+        .from('wishlists')
+        .insert({ user_id: context.userId } as any)
+        .select('id')
+        .single();
+      wishlist = newWishlist;
+    }
+
+    if (!wishlist) return [];
+
     const { data, error } = await context.supabase
-      .from('wishlist')
+      .from('wishlist_items')
       .select(`
         *,
-        product:products (*)
+        product:products (*, brands(*))
       `)
-      .eq('user_id', context.userId);
+      .eq('wishlist_id', wishlist.id);
       
     if (error) throw new Error(error.message);
     return data;
@@ -161,28 +203,69 @@ export const toggleWishlist = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ product_id: z.string() }).parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: input, context }) => {
-    const { data: existing } = await context.supabase
-      .from('wishlist')
+    // Ensure wishlist exists
+    let { data: wishlist } = await context.supabase
+      .from('wishlists')
       .select('id')
       .eq('user_id', context.userId)
+      .maybeSingle();
+
+    if (!wishlist) {
+      const { data: newWishlist } = await context.supabase
+        .from('wishlists')
+        .insert({ user_id: context.userId } as any)
+        .select('id')
+        .single();
+      wishlist = newWishlist;
+    }
+
+    if (!wishlist) throw new Error("Could not find or create wishlist");
+
+    const { data: existing } = await context.supabase
+      .from('wishlist_items')
+      .select('id')
+      .eq('wishlist_id', wishlist.id)
       .eq('product_id', input.product_id)
       .maybeSingle();
 
     if (existing) {
       await context.supabase
-        .from('wishlist')
+        .from('wishlist_items')
         .delete()
         .eq('id', existing.id);
       return { added: false };
     } else {
       await context.supabase
-        .from('wishlist')
+        .from('wishlist_items')
         .insert({
-          user_id: context.userId,
+          wishlist_id: wishlist.id,
           product_id: input.product_id
         } as any);
       return { added: true };
     }
+  });
+
+// --- Additional Account Actions ---
+
+export const setDefaultAddress = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ id: z.string() }).parse(data))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data: input, context }) => {
+    // Unset current default
+    await context.supabase
+      .from('addresses')
+      .update({ is_default: false } as any)
+      .eq('user_id', context.userId);
+
+    // Set new default
+    const { error } = await context.supabase
+      .from('addresses')
+      .update({ is_default: true } as any)
+      .eq('id', input.id)
+      .eq('user_id', context.userId);
+      
+    if (error) throw new Error(error.message);
+    return { success: true };
   });
 
 // --- Admin ---
