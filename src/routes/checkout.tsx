@@ -13,6 +13,14 @@ type Step = 'details' | 'delivery' | 'review' | 'payment' | 'proof' | 'submit';
 
 export const Route = createFileRoute('/checkout')({
   component: CheckoutPage,
+  head: () => ({
+    title: 'Secure Checkout | UNITED 42',
+    meta: [
+      { name: 'description', content: 'Complete your order for premium beverages and authentic spirits.' },
+      { property: 'og:title', content: 'Secure Checkout | UNITED 42' },
+      { property: 'og:type', content: 'website' },
+    ],
+  }),
 });
 
 function CheckoutPage() {
