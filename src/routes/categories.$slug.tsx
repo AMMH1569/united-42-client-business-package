@@ -15,7 +15,7 @@ export const Route = createFileRoute("/categories/$slug")({
 
 function CategoryDetailPage() {
   const { category } = Route.useLoaderData();
-  const categoryProducts = products.filter(p => p.categorySlug === category.slug);
+  const categoryProducts = products.filter(p => p.category === category.slug);
 
   return (
     <div className="container mx-auto px-4 py-12 md:py-24 space-y-12">

@@ -24,8 +24,10 @@ function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState(settings.paymentMethods[0].id);
 
   const sub = subtotal();
-  const deliveryFee = settings.deliveryMethods.find((m) => m.id === deliveryMethod)?.price ?? 0;
+  const deliveryMethodObj = settings.deliveryMethods.find((m) => m.id === deliveryMethod);
+  const deliveryFee = deliveryMethodObj ? deliveryMethodObj.price : 0;
   const total = sub + deliveryFee;
+
 
 
   const handleSubmit = (e: React.FormEvent) => {
