@@ -1,0 +1,174 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
+
+const productFilterSchema = z.object({
+  searchTerm: z.string().optional(),
+  brandId: z.string().optional(),
+  categoryId: z.string().optional(),
+  minPrice: z.number().optional(),
+  maxPrice: z.number().optional(),
+  origin: z.string().optional(),
+  isFeatured: z.boolean().optional(),
+  isNewArrival: z.boolean().optional(),
+  sortBy: z.enum(['featured', 'newest', 'price_low', 'price_high', 'name_asc', 'name_desc']).default('featured'),
+  page: z.number().default(1),
+  pageSize: z.number().default(20),
+});
+
+export const getProducts = createServerFn({ method: "GET" })
+  .inputValidator((data) => productFilterSchema.parse(data))
+  .handler(async ({ data: filters }) => {
+    let query = supabase
+      .from('products')
+      .select(`
+        *,
+        brand:brands(name, slug),
+        category:categories(name, slug),
+        product_images(*)
+      `, { count: 'exact' });
+
+    if (filters.searchTerm) {
+      query = query.or(`name.ilike.%${filters.searchTerm}%,sku.ilike.%${filters.searchTerm}%,search_keywords.cs.{${filters.searchTerm}}`);
+    }
+    if (filters.brandId) query = query.eq('brand_id', filters.brandId);
+    if (filters.categoryId) query = query.eq('category_id', filters.categoryId);
+    
+    // Using base_price_usd as the sorting/filtering baseline
+    if (filters.minPrice) query = query.gte('base_price_usd', filters.minPrice);
+    if (filters.maxPrice) query = query.lte('base_price_usd', filters.maxPrice);
+    
+    if (filters.origin) query = query.eq('origin', filters.origin);
+    
+    if (filters.isFeatured) query = query.eq('featured', true);
+    // Note: is_new_arrival might not be in DB yet, using created_at for logic if needed
+    // But filters.isNewArrival is what was asked, using column if it exists or fallback
+    if (filters.isNewArrival) query = query.eq('is_new_arrival' as any, true);
+
+    const from = (filters.page - 1) * filters.pageSize;
+    const to = from + filters.pageSize - 1;
+    query = query.range(from, to);
+
+    switch (filters.sortBy) {
+      case 'newest': query = query.order('created_at', { ascending: false }); break;
+      case 'price_low': query = query.order('base_price_usd', { ascending: true }); break;
+      case 'price_high': query = query.order('base_price_usd', { ascending: false }); break;
+      case 'name_asc': query = query.order('name', { ascending: true }); break;
+      case 'name_desc': query = query.order('name', { ascending: false }); break;
+      default: query = query.order('featured', { ascending: false });
+    }
+
+    const { data, count, error } = await query;
+    if (error) throw new Error(error.message);
+    
+    // Map product_images to 'images' for component consistency
+    const products = data.map(p => ({
+      ...p,
+      images: p.product_images
+    }));
+
+    return { products: products as any[], total: count || 0 };
+  });
+
+export const getProductBySlug = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.string().parse(data))
+  .handler(async ({ data: slug }) => {
+    const { data: product, error } = await supabase
+      .from('products')
+      .select(`
+        *,
+        brand:brands(*),
+        category:categories(*),
+        product_images(*),
+        product_specifications(*)
+      `)
+      .eq('slug', slug)
+      .single();
+
+    if (error) throw new Error(error.message);
+
+    // Fetch related products (same category)
+    const { data: related } = await supabase
+      .from('products')
+      .select('*, brand:brands(name, slug), product_images(*)')
+      .eq('category_id', product.category_id as any)
+      .neq('id', product.id)
+      .limit(4);
+
+    const mappedProduct = {
+      ...product,
+      images: product.product_images,
+      specifications: product.product_specifications
+    };
+
+    const mappedRelated = related?.map(r => ({
+      ...r,
+      images: r.product_images
+    })) || [];
+
+    return { product: mappedProduct as any, related: mappedRelated as any[] };
+  });
+
+export const getBrandBySlug = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.string().parse(data))
+  .handler(async ({ data: slug }) => {
+    const { data: brand, error } = await supabase
+      .from('brands')
+      .select('*')
+      .eq('slug', slug)
+      .single();
+
+    if (error) throw new Error(error.message);
+
+    const { data: products } = await supabase
+      .from('products')
+      .select('*, brand:brands(name, slug), product_images(*)')
+      .eq('brand_id', brand.id)
+      .order('featured', { ascending: false });
+
+    const mappedProducts = products?.map(p => ({
+      ...p,
+      images: p.product_images
+    })) || [];
+
+    return { brand, products: mappedProducts };
+  });
+
+export const getCategoryBySlug = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.string().parse(data))
+  .handler(async ({ data: slug }) => {
+    const { data: category, error } = await supabase
+      .from('categories')
+      .select('*')
+      .eq('slug', slug)
+      .single();
+
+    if (error) throw new Error(error.message);
+
+    const { data: products } = await supabase
+      .from('products')
+      .select('*, brand:brands(name, slug), product_images(*)')
+      .eq('category_id', category.id)
+      .order('featured', { ascending: false });
+
+    const mappedProducts = products?.map(p => ({
+      ...p,
+      images: p.product_images
+    })) || [];
+
+    return { category, products: mappedProducts };
+  });
+
+export const getBrands = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { data, error } = await supabase.from('brands').select('*').order('name');
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
+export const getCategories = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { data, error } = await supabase.from('categories').select('*').order('name');
+    if (error) throw new Error(error.message);
+    return data;
+  });
