@@ -1,0 +1,113 @@
+import { createFileRoute, Outlet, Link, useLocation } from "@tanstack/react-router";
+import { 
+  LayoutDashboard, 
+  Package, 
+  Tag, 
+  Layers, 
+  Inbox, 
+  CreditCard, 
+  Users, 
+  RefreshCcw, 
+  Zap, 
+  Library, 
+  FileText, 
+
+  Database as DbIcon, 
+  Settings, 
+  Search,
+  ChevronRight
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
+const sidebarItems = [
+  { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
+  { label: "Products", icon: Package, href: "/admin/products" },
+  { label: "Brands", icon: Tag, href: "/admin/brands" },
+  { label: "Categories", icon: Layers, href: "/admin/categories" },
+  { label: "Inventory", icon: Inbox, href: "/admin/inventory" },
+  { label: "Orders", icon: CreditCard, href: "/admin/orders" },
+  { label: "Payments", icon: CreditCard, href: "/admin/payments" },
+  { label: "Customers", icon: Users, href: "/admin/customers" },
+  { label: "Exchange Rates", icon: RefreshCcw, href: "/admin/exchange-rates" },
+  { label: "Promotions", icon: Zap, href: "/admin/promotions" },
+  { label: "Collections", icon: Library, href: "/admin/collections" },
+  { label: "AI Knowledge", icon: DbIcon, href: "/admin/knowledge" },
+
+  { label: "Settings", icon: Settings, href: "/admin/settings" },
+];
+
+export const Route = createFileRoute("/_authenticated/admin")({
+  component: AdminLayout,
+});
+
+function AdminLayout() {
+  const location = useLocation();
+
+  return (
+    <div className="flex min-h-screen bg-muted/30">
+      {/* Admin Sidebar */}
+      <aside className="w-64 border-r bg-background hidden md:block">
+        <div className="h-full flex flex-col">
+          <div className="p-6 border-b">
+            <h2 className="text-sm font-bold tracking-widest uppercase text-primary">Admin Control</h2>
+            <p className="text-[10px] text-muted-foreground uppercase mt-1">United 42 Management</p>
+          </div>
+          
+          <ScrollArea className="flex-1 py-4">
+            <nav className="px-2 space-y-1">
+              {sidebarItems.map((item) => {
+                const isActive = location.pathname === item.href;
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.href}
+                    className={cn(
+                      "flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                      isActive 
+                        ? "bg-primary text-primary-foreground" 
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    <item.icon className="h-4 w-4" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </ScrollArea>
+
+          <div className="p-4 border-t">
+            <Link to="/" className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors">
+              <ChevronRight className="h-3 w-3 rotate-180" />
+              Back to Storefront
+            </Link>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col overflow-hidden">
+        <header className="h-16 border-b bg-background flex items-center justify-between px-6">
+          <h1 className="font-serif text-xl">
+            {sidebarItems.find(i => i.href === location.pathname)?.label || "Admin Panel"}
+          </h1>
+          <div className="flex items-center gap-4">
+            <div className="relative hidden sm:block">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <input 
+                type="search" 
+                placeholder="Search..." 
+                className="pl-9 h-10 w-64 rounded-md border bg-muted/50 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+          </div>
+        </header>
+
+        <div className="flex-1 overflow-auto p-6 md:p-8">
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  );
+}

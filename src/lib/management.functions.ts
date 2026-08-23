@@ -2,6 +2,104 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminOnly } from "./auth.server";
+import { Database } from "@/integrations/supabase/types";
+
+// --- Stats & Overview ---
+
+export const getDashboardStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ context }) => {
+    const { data: orders } = await context.supabase.from("orders").select("id, total_amount, status, payment_status, created_at");
+    const { count: productsCount } = await context.supabase.from("products").select("id", { count: "exact", head: true });
+    const { count: customersCount } = await context.supabase.from("profiles").select("id", { count: "exact", head: true });
+    const { data: lowStock } = await context.supabase.from("products").select("id, name, stock_quantity").lt("stock_quantity", 10);
+    const { data: outOfStock } = await context.supabase.from("products").select("id, name, stock_quantity").eq("stock_quantity", 0);
+    
+    const recentOrders = await context.supabase.from("orders")
+      .select("*, order_items(*)")
+      .order("created_at", { ascending: false })
+      .limit(5);
+
+    const pendingPayments = await context.supabase.from("orders")
+      .select("*")
+      .eq("payment_status", "pending")
+      .order("created_at", { ascending: false });
+
+    const totalRevenue = orders?.reduce((sum: number, order: any) => sum + (order.total_amount || 0), 0) || 0;
+
+    return {
+      totalOrders: orders?.length || 0,
+      totalRevenue,
+      productsCount: productsCount || 0,
+      customersCount: customersCount || 0,
+      lowStockCount: lowStock?.length || 0,
+      outOfStockCount: outOfStock?.length || 0,
+      recentOrders: recentOrders.data || [],
+      pendingPayments: pendingPayments.data || []
+    };
+  });
+
+// --- Product Management ---
+
+export const createProduct = createServerFn({ method: "POST" })
+  .inputValidator(z.object({
+    name: z.string().min(1),
+    sku: z.string().min(1),
+    description: z.string().optional(),
+    retail_price: z.number().min(0),
+    wholesale_price: z.number().min(0),
+    min_wholesale_qty: z.number().min(1),
+    stock_quantity: z.number().min(0),
+    brand_id: z.string().optional(),
+    category_id: z.string().optional(),
+    image_url: z.string().optional(),
+    featured: z.boolean().default(false),
+    is_new_arrival: z.boolean().default(true),
+    origin: z.string().optional(),
+    volume: z.string().optional(),
+    abv: z.string().optional(),
+  }).parse)
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: product, error } = await context.supabase
+      .from("products")
+      .insert({ ...data, slug: data.name.toLowerCase().replace(/ /g, "-") } as any)
+      .select()
+      .single();
+
+    if (error) throw new Error(error.message);
+
+    // Record initial inventory
+    await context.supabase.from("inventory_transactions").insert({
+      product_id: product.id,
+      quantity: data.stock_quantity,
+      type: "adjustment",
+      notes: "Initial stock upon creation",
+      created_by: context.userId
+    } as any);
+
+    return product;
+  });
+
+export const updateProduct = createServerFn({ method: "POST" })
+  .inputValidator(z.object({
+    id: z.string(),
+    data: z.record(z.any()),
+  }).parse)
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: product, error } = await context.supabase
+      .from("products")
+      .update(data.data as any)
+      .eq("id", data.id)
+      .select()
+      .single();
+
+    if (error) throw new Error(error.message);
+    return product;
+  });
+
+// --- Inventory ---
 
 export const getInventoryHistory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth, adminOnly])
@@ -24,8 +122,6 @@ export const adjustStock = createServerFn({ method: "POST" })
   }).parse)
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
-
-    // 1. Get current stock
     const { data: product, error: pError } = await context.supabase
       .from("products")
       .select("stock_quantity")
@@ -37,44 +133,54 @@ export const adjustStock = createServerFn({ method: "POST" })
     const currentStock = product.stock_quantity || 0;
     const newStock = data.type === "in" ? currentStock + data.quantity : 
                      data.type === "out" ? currentStock - data.quantity : 
-                     currentStock + data.quantity; // Adjustment can be negative
+                     currentStock + data.quantity;
 
     if (newStock < 0) throw new Error("Cannot reduce stock below zero");
 
-    // 2. Perform updates
-    const { error: updateError } = await context.supabase
+    await context.supabase
       .from("products")
       .update({ stock_quantity: newStock, inventory_count: newStock } as any)
       .eq("id", data.productId);
 
-    if (updateError) throw new Error("Failed to update stock");
-
-    const { error: transError } = await context.supabase
-      .from("inventory_transactions")
-      .insert({
-        product_id: data.productId,
-        quantity: data.quantity,
-        type: data.type,
-        previous_quantity: currentStock,
-        notes: data.notes || null,
-        created_by: context.userId
-      } as any);
-
-    if (transError) throw new Error("Failed to record transaction");
+    await context.supabase.from("inventory_transactions").insert({
+      product_id: data.productId,
+      quantity: data.quantity,
+      type: data.type,
+      previous_quantity: currentStock,
+      notes: data.notes || null,
+      created_by: context.userId
+    } as any);
 
     return { success: true, newStock };
+  });
+
+// --- Order Management ---
+
+export const getAdminOrders = createServerFn({ method: "GET" })
+  .inputValidator(z.object({
+    status: z.string().optional(),
+    search: z.string().optional(),
+  }).optional().parse)
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    let query = context.supabase.from("orders").select("*, order_items(*), profiles(full_name)");
+    
+    if (data?.status) query = query.eq("status", data.status);
+    if (data?.search) query = query.or(`order_number.ilike.%${data.search}%,customer_email.ilike.%${data.search}%`);
+    
+    const { data: orders, error } = await query.order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return orders || [];
   });
 
 export const updateOrderStatus = createServerFn({ method: "POST" })
   .inputValidator(z.object({
     orderId: z.string(),
-    status: z.string(), // Database["public"]["Enums"]["order_status"]
+    status: z.string(),
     notes: z.string().optional(),
   }).parse)
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
-
-    // 1. Get current status
     const { data: order, error: oError } = await context.supabase
       .from("orders")
       .select("status")
@@ -83,26 +189,19 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
 
     if (oError || !order) throw new Error("Order not found");
 
-    // 2. Update status
-    const { error: updateError } = await context.supabase
+    await context.supabase
       .from("orders")
       .update({ status: data.status as any } as any)
       .eq("id", data.orderId);
 
-    if (updateError) throw new Error("Failed to update status");
+    await context.supabase.from("order_status_history").insert({
+      order_id: data.orderId,
+      status: data.status as any,
+      previous_status: order.status as any,
+      notes: data.notes || null,
+      created_by: context.userId
+    } as any);
 
-    // 3. Record history
-    await context.supabase
-      .from("order_status_history")
-      .insert({
-        order_id: data.orderId,
-        status: data.status as any,
-        previous_status: order.status as any,
-        notes: data.notes || null,
-        created_by: context.userId
-      } as any);
-
-    // 4. Handle stock restoration if cancelled/rejected
     if (data.status === "cancelled" || data.status === "rejected") {
       const { data: items } = await context.supabase
         .from("order_items")
@@ -112,7 +211,6 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
       if (items) {
         for (const item of items) {
           if (item.product_id) {
-            // Restore stock
             const { data: p } = await context.supabase
               .from("products")
               .select("stock_quantity")
@@ -126,16 +224,14 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
                 .update({ stock_quantity: currentStock + item.quantity, inventory_count: currentStock + item.quantity } as any)
                 .eq("id", item.product_id);
               
-              await context.supabase
-                .from("inventory_transactions")
-                .insert({
-                  product_id: item.product_id,
-                  quantity: item.quantity,
-                  type: "in",
-                  previous_quantity: currentStock,
-                  notes: `Restored from order ${data.status}: ${data.orderId}`,
-                  created_by: context.userId
-                } as any);
+              await context.supabase.from("inventory_transactions").insert({
+                product_id: item.product_id,
+                quantity: item.quantity,
+                type: "in",
+                previous_quantity: currentStock,
+                notes: `Restored from order ${data.status}: ${data.orderId}`,
+                created_by: context.userId
+              } as any);
             }
           }
         }
@@ -144,3 +240,18 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
 
     return { success: true };
   });
+
+// --- Customer Management ---
+
+export const getAdminCustomers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("profiles")
+      .select("*, user_roles(role)")
+      .order("created_at", { ascending: false });
+      
+    if (error) throw new Error(error.message);
+    return data || [];
+  });
+
