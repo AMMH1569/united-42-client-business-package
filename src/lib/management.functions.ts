@@ -96,6 +96,7 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
       .insert({
         order_id: data.orderId,
         status: data.status as any,
+        previous_status: order.status as any,
         notes: data.notes || null,
         created_by: context.userId
       } as any);
