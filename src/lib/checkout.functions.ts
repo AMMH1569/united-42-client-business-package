@@ -64,7 +64,7 @@ export const createOrder = createServerFn({ method: "POST" })
         order_number: orderNumber,
         customer_name: (user.user_metadata as any)?.full_name || "Guest",
         customer_phone: "000",
-        customer_email: user.email,
+        customer_email: user.email || null,
         delivery_address: "Selected Address",
         delivery_city: "Selected City",
         total_amount_usd: totalUsd,
