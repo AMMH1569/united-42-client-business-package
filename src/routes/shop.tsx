@@ -1,22 +1,68 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { getProducts, getBrands, getCategories } from "@/lib/catalog.functions";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { CatalogFilters } from "@/components/catalog/CatalogFilters";
-import { useState } from "react";
-import { Search, SlidersHorizontal, ChevronDown } from "lucide-react";
+import { Search, SlidersHorizontal, ChevronDown, LayoutGrid, X } from "lucide-react";
+import { z } from "zod";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { Separator } from "@/components/ui/separator";
+
+const shopSearchSchema = z.object({
+  q: z.string().optional(),
+  brand: z.string().optional(),
+  category: z.string().optional(),
+  origin: z.string().optional(),
+  min: z.number().optional(),
+  max: z.number().optional(),
+  featured: z.boolean().optional(),
+  new: z.boolean().optional(),
+  availability: z.enum(['in_stock', 'out_of_stock', 'all']).optional(),
+  sort: z.enum(['featured', 'newest', 'price_low', 'price_high', 'name_asc', 'name_desc']).optional(),
+  page: z.number().optional().default(1),
+});
 
 export const Route = createFileRoute("/shop")({
-  loader: async ({ context }) => {
+  validateSearch: (search) => shopSearchSchema.parse(search),
+  loaderDeps: ({ search }) => ({ search }),
+  loader: async ({ context, deps: { search } }) => {
+    const filters = {
+      searchTerm: search.q,
+      brandId: search.brand,
+      categoryId: search.category,
+      origin: search.origin,
+      minPrice: search.min,
+      maxPrice: search.max,
+      isFeatured: search.featured,
+      isNewArrival: search.new,
+      availability: search.availability,
+      sortBy: search.sort || 'featured',
+      page: search.page,
+      pageSize: 12,
+    };
     await context.queryClient.ensureQueryData({
-      queryKey: ["products", {}],
-      queryFn: () => getProducts({ data: {} }),
+      queryKey: ["products", filters],
+      queryFn: () => getProducts({ data: filters }),
     });
   },
   head: () => ({
     meta: [
       { title: "Shop Premium Spirits & Wines | UNITED 42" },
-      { name: "description", content: "Explore the full collection of international spirits, whiskies, and wines at UNITED 42. Retail and wholesale options available for delivery in Yangon." },
+      { name: "description", content: "Explore the full collection of international spirits, whiskies, and wines at UNITED 42. Retail and wholesale options available." },
       { property: "og:title", content: "Shop Premium Spirits & Wines | UNITED 42" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -25,123 +71,237 @@ export const Route = createFileRoute("/shop")({
 });
 
 function Shop() {
-  const [filters, setFilters] = useState<any>({
-    searchTerm: "",
-    page: 1,
+  const search = useSearch({ from: "/shop" });
+  const navigate = useNavigate({ from: "/shop" });
+
+  const filters = {
+    searchTerm: search.q,
+    brandId: search.brand,
+    categoryId: search.category,
+    origin: search.origin,
+    minPrice: search.min,
+    maxPrice: search.max,
+    isFeatured: search.featured,
+    isNewArrival: search.new,
+    availability: search.availability,
+    sortBy: search.sort || 'featured',
+    page: search.page || 1,
     pageSize: 12,
-    sortBy: "featured" as const,
-  });
+  };
 
   const { data } = useSuspenseQuery({
     queryKey: ["products", filters],
     queryFn: () => getProducts({ data: filters }),
   });
 
-  const handleFilterChange = (newFilters: any) => {
-    setFilters((prev: any) => ({ ...prev, ...newFilters, page: 1 }));
+  const updateFilters = (newFilters: any) => {
+    const nextParams: any = { ...search, ...newFilters, page: 1 };
+    
+    // Map internal filter names back to search params
+    if ('searchTerm' in newFilters) nextParams.q = newFilters.searchTerm;
+    if ('brandId' in newFilters) nextParams.brand = newFilters.brandId;
+    if ('categoryId' in newFilters) nextParams.category = newFilters.categoryId;
+    if ('minPrice' in newFilters) nextParams.min = newFilters.minPrice;
+    if ('maxPrice' in newFilters) nextParams.max = newFilters.maxPrice;
+    if ('isFeatured' in newFilters) nextParams.featured = newFilters.isFeatured;
+    if ('isNewArrival' in newFilters) nextParams.new = newFilters.isNewArrival;
+    if ('sortBy' in newFilters) nextParams.sort = newFilters.sortBy;
+    if ('page' in newFilters) nextParams.page = newFilters.page;
+
+    // Remove undefined/null/empty values for cleaner URLs
+    Object.keys(nextParams).forEach(key => {
+      if (nextParams[key] === undefined || nextParams[key] === null || nextParams[key] === "" || nextParams[key] === false) {
+        delete nextParams[key];
+      }
+    });
+
+    navigate({ search: nextParams });
   };
 
-  return (
-    <div className="container mx-auto px-4 py-12 md:py-20">
-      <header className="mb-12 space-y-8">
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <h1 className="font-serif text-5xl md:text-6xl text-primary">The Collection</h1>
-          <p className="text-muted-foreground font-sans leading-relaxed">
-            Discover our curated selection of premium international spirits, fine wines, and artisanal beverages. 
-            From rare single malts to essential mixers, find everything for your home or business.
-          </p>
-        </div>
+  const clearFilters = () => {
+    navigate({ search: { page: 1 } });
+  };
 
-        {/* Search and Quick Filters */}
-        <div className="flex flex-col md:flex-row gap-4 items-center justify-between border-y border-border/30 py-8">
-          <div className="relative w-full md:max-w-md">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input 
-              type="text" 
-              placeholder="Search spirits, brands, categories..."
-              className="w-full pl-12 pr-4 py-3 bg-card/20 border border-border/50 rounded-lg focus:outline-none focus:border-accent transition-colors font-sans"
-              onChange={(e) => handleFilterChange({ searchTerm: e.target.value })}
-            />
-          </div>
-          
-          <div className="flex items-center gap-4 w-full md:w-auto">
-            <div className="relative flex-1 md:flex-none min-w-[160px]">
-              <select 
-                className="w-full appearance-none bg-card/20 border border-border/50 rounded-lg px-4 py-3 text-sm font-bold uppercase tracking-widest focus:outline-none focus:border-accent cursor-pointer"
-                onChange={(e) => handleFilterChange({ sortBy: e.target.value })}
-              >
-                <option value="featured">Featured</option>
-                <option value="newest">Newest Arrivals</option>
-                <option value="price_low">Price: Low to High</option>
-                <option value="price_high">Price: High to Low</option>
-                <option value="name_asc">Name: A to Z</option>
-              </select>
-              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+  const totalPages = Math.ceil(data.total / filters.pageSize);
+
+  return (
+    <div className="bg-background min-h-screen">
+      <div className="container mx-auto px-4 py-8 md:py-12">
+        {/* Breadcrumb */}
+        <Breadcrumb className="mb-8">
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link to="/">Home</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage className="text-primary font-bold uppercase tracking-widest text-[10px]">Shop</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+
+        <header className="mb-12 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2">
+              <h1 className="font-serif text-5xl md:text-7xl text-primary tracking-tighter">The Catalog</h1>
+              <p className="text-muted-foreground font-sans text-sm md:text-base max-w-xl italic">
+                Browsing {data.total} premium products curated for the discerning palate.
+              </p>
             </div>
             
-            <button className="md:hidden flex items-center justify-center gap-2 px-6 py-3 bg-accent text-accent-foreground rounded-lg font-bold uppercase tracking-widest text-sm">
-              <SlidersHorizontal className="h-4 w-4" />
-              Filters
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
-        {/* Sidebar Filters - Desktop */}
-        <aside className="hidden lg:block space-y-8">
-          <CatalogFilters onFilterChange={handleFilterChange} />
-        </aside>
-
-        {/* Product Grid */}
-        <main className="lg:col-span-3">
-          {data.products.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-              <div className="h-20 w-20 rounded-full bg-accent/5 flex items-center justify-center">
-                <Search className="h-10 w-10 text-accent/40" />
+            <div className="flex items-center gap-3 self-end">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">View</span>
+              <div className="flex bg-card/20 rounded-lg p-1 border border-border/40">
+                <button className="p-2 text-accent bg-accent/10 rounded-md">
+                  <LayoutGrid className="h-4 w-4" />
+                </button>
               </div>
-              <h3 className="font-serif text-2xl text-primary">No spirits found</h3>
-              <p className="text-muted-foreground max-w-xs">Try adjusting your filters or search terms to find what you're looking for.</p>
-              <button 
-                onClick={() => setFilters({ searchTerm: "", page: 1, pageSize: 12, sortBy: "featured" })}
-                className="text-accent font-bold uppercase tracking-widest text-xs hover:underline"
-              >
-                Clear all filters
-              </button>
             </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {data.products.map((product: any) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-              
-              {/* Pagination */}
-              {data.total > filters.pageSize && (
-                <div className="mt-16 flex items-center justify-center gap-4">
-                  <button 
-                    disabled={filters.page === 1}
-                    onClick={() => handleFilterChange({ page: filters.page - 1 })}
-                    className="px-6 py-3 border border-border/50 rounded-lg font-bold uppercase tracking-widest text-xs hover:border-accent disabled:opacity-30 transition-all"
-                  >
-                    Previous
-                  </button>
-                  <span className="text-sm font-sans text-muted-foreground">
-                    Page <span className="text-primary font-bold">{filters.page}</span> of {Math.ceil(data.total / filters.pageSize)}
-                  </span>
-                  <button 
-                    disabled={filters.page >= Math.ceil(data.total / filters.pageSize)}
-                    onClick={() => handleFilterChange({ page: filters.page + 1 })}
-                    className="px-6 py-3 border border-border/50 rounded-lg font-bold uppercase tracking-widest text-xs hover:border-accent disabled:opacity-30 transition-all"
-                  >
-                    Next
-                  </button>
-                </div>
+          </div>
+
+          <Separator className="bg-border/20" />
+
+          {/* Search and Quick Actions */}
+          <div className="flex flex-col md:flex-row gap-4 items-center justify-between py-2">
+            <div className="relative w-full md:max-w-xl group">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-accent transition-colors" />
+              <input 
+                type="text" 
+                defaultValue={search.q || ""}
+                placeholder="Search name, SKU, origin, keywords..."
+                className="w-full pl-12 pr-4 py-4 bg-card/20 border border-border/40 rounded-xl focus:outline-none focus:border-accent transition-all font-sans text-sm"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    updateFilters({ searchTerm: e.currentTarget.value });
+                  }
+                }}
+              />
+              {search.q && (
+                <button 
+                  onClick={() => updateFilters({ searchTerm: "" })}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               )}
-            </>
-          )}
-        </main>
+            </div>
+            
+            <div className="flex items-center gap-4 w-full md:w-auto">
+              {/* Mobile Filter Trigger */}
+              <Sheet>
+                <SheetTrigger asChild>
+                  <button className="lg:hidden flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-accent text-accent-foreground rounded-xl font-bold uppercase tracking-widest text-xs shadow-lg shadow-accent/20">
+                    <SlidersHorizontal className="h-4 w-4" />
+                    Filters
+                  </button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-[300px] bg-background border-r-border/40">
+                  <SheetHeader className="mb-6">
+                    <SheetTitle className="font-serif text-2xl text-left">Refine Search</SheetTitle>
+                  </SheetHeader>
+                  <CatalogFilters filters={filters} onFilterChange={updateFilters} />
+                </SheetContent>
+              </Sheet>
+
+              <div className="relative flex-1 md:flex-none min-w-[180px]">
+                <select 
+                  className="w-full appearance-none bg-card/20 border border-border/40 rounded-xl px-5 py-4 text-xs font-bold uppercase tracking-widest focus:outline-none focus:border-accent cursor-pointer pr-10"
+                  value={search.sort || "featured"}
+                  onChange={(e) => updateFilters({ sortBy: e.target.value })}
+                >
+                  <option value="featured">Featured First</option>
+                  <option value="newest">Newest Arrivals</option>
+                  <option value="price_low">Price: Low to High</option>
+                  <option value="price_high">Price: High to Low</option>
+                  <option value="name_asc">Name: A to Z</option>
+                  <option value="name_desc">Name: Z to A</option>
+                </select>
+                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
+          {/* Sidebar Filters - Desktop */}
+          <aside className="hidden lg:block">
+            <CatalogFilters filters={filters} onFilterChange={updateFilters} />
+          </aside>
+
+          {/* Product Grid */}
+          <main className="lg:col-span-3">
+            {data.products.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-32 text-center space-y-6 bg-card/10 rounded-3xl border border-dashed border-border/40">
+                <div className="h-24 w-24 rounded-full bg-accent/5 flex items-center justify-center">
+                  <Search className="h-12 w-12 text-accent/20" />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="font-serif text-3xl text-primary">No results matched</h3>
+                  <p className="text-muted-foreground max-w-sm mx-auto italic">We couldn't find any spirits matching your current filter selection. Try broadening your criteria.</p>
+                </div>
+                <button 
+                  onClick={clearFilters}
+                  className="px-8 py-3 bg-accent text-accent-foreground rounded-full font-bold uppercase tracking-widest text-xs hover:scale-105 transition-transform"
+                >
+                  Clear All Filters
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                  {data.products.map((product: any) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+                
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="mt-20 flex flex-col items-center gap-6">
+                    <Separator className="bg-border/20 w-full" />
+                    <div className="flex items-center justify-center gap-3">
+                      <button 
+                        disabled={filters.page === 1}
+                        onClick={() => updateFilters({ page: filters.page - 1 })}
+                        className="h-12 w-12 flex items-center justify-center border border-border/40 rounded-full font-bold uppercase text-xs hover:border-accent disabled:opacity-20 transition-all hover:text-accent"
+                      >
+                        ←
+                      </button>
+                      
+                      <div className="flex items-center gap-2">
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
+                          <button
+                            key={p}
+                            onClick={() => updateFilters({ page: p })}
+                            className={`h-12 w-12 rounded-full text-xs font-bold transition-all ${
+                              filters.page === p 
+                                ? "bg-accent text-accent-foreground scale-110 shadow-lg shadow-accent/20" 
+                                : "hover:bg-card/40 text-muted-foreground"
+                            }`}
+                          >
+                            {p}
+                          </button>
+                        ))}
+                      </div>
+
+                      <button 
+                        disabled={filters.page >= totalPages}
+                        onClick={() => updateFilters({ page: filters.page + 1 })}
+                        className="h-12 w-12 flex items-center justify-center border border-border/40 rounded-full font-bold uppercase text-xs hover:border-accent disabled:opacity-20 transition-all hover:text-accent"
+                      >
+                        →
+                      </button>
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/40">
+                      Showing {(filters.page - 1) * filters.pageSize + 1} - {Math.min(filters.page * filters.pageSize, data.total)} of {data.total}
+                    </span>
+                  </div>
+                )}
+              </>
+            )}
+          </main>
+        </div>
       </div>
     </div>
   );
