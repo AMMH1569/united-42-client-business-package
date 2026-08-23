@@ -3,6 +3,8 @@ import { Hero } from "@/components/home/Hero";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { getCurrentExchangeRate, formatMMK } from "@/lib/commerce.server";
+import { TrendingUp, ShieldCheck, Truck, Clock } from "lucide-react";
 
 const getStats = createServerFn({ method: "GET" }).handler(async () => {
   const [products, brands, categories] = await Promise.all([
@@ -29,10 +31,16 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData({
-      queryKey: ["stats"],
-      queryFn: () => getStats(),
-    });
+    await Promise.all([
+      context.queryClient.ensureQueryData({
+        queryKey: ["stats"],
+        queryFn: () => getStats(),
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["exchangeRate"],
+        queryFn: () => getCurrentExchangeRate(),
+      }),
+    ]);
   },
 });
 
@@ -42,9 +50,52 @@ function Index() {
     queryFn: () => getStats(),
   });
 
+  const { data: rate } = useSuspenseQuery({
+    queryKey: ["exchangeRate"],
+    queryFn: () => getCurrentExchangeRate(),
+  });
+
   return (
     <div className="flex flex-col gap-20 pb-20">
       <Hero />
+
+      {/* Live Exchange Rate Feature Bar */}
+      <section className="mx-auto max-w-7xl px-4 md:px-6 -mt-10 relative z-10">
+        <div className="bg-card/40 backdrop-blur-xl border border-accent/20 rounded-2xl p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.3)] flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 rounded-full bg-accent/20 flex items-center justify-center text-accent">
+              <TrendingUp className="h-6 w-6" />
+            </div>
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Real-time Conversion</span>
+              <h2 className="text-xl font-serif">Today's Exchange Rate</h2>
+            </div>
+          </div>
+          
+          <div className="flex items-baseline gap-3">
+            <span className="text-2xl font-serif text-muted-foreground">$1 USD =</span>
+            <span className="text-5xl font-serif font-bold text-accent">{formatMMK(rate)}</span>
+            <span className="text-2xl font-serif text-muted-foreground">MMK</span>
+          </div>
+
+          <div className="hidden md:block h-12 w-[1px] bg-border/40" />
+
+          <div className="flex gap-8">
+            <div className="text-center">
+              <ShieldCheck className="h-5 w-5 text-accent mx-auto mb-1 opacity-60" />
+              <p className="text-[9px] uppercase tracking-widest text-muted-foreground font-bold">Guaranteed</p>
+            </div>
+            <div className="text-center">
+              <Truck className="h-5 w-5 text-accent mx-auto mb-1 opacity-60" />
+              <p className="text-[9px] uppercase tracking-widest text-muted-foreground font-bold">Delivery</p>
+            </div>
+            <div className="text-center">
+              <Clock className="h-5 w-5 text-accent mx-auto mb-1 opacity-60" />
+              <p className="text-[9px] uppercase tracking-widest text-muted-foreground font-bold">Support</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Stats Section */}
       <section className="mx-auto max-w-7xl px-4 md:px-6">
@@ -104,4 +155,3 @@ function Index() {
     </div>
   );
 }
-
