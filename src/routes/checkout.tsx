@@ -19,9 +19,10 @@ function CheckoutPage() {
   const { name, phone, address, updateProfile } = useProfile();
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({ name, phone, address });
-  const [deliveryMethod, setDeliveryMethod] = useState(settings.deliveryMethods[0].id);
-  const [paymentMethod, setPaymentMethod] = useState(settings.paymentMethods[0].id);
+  const [formData, setFormData] = useState({ name: name || "", phone: phone || "", address: address || "" });
+  const [deliveryMethod, setDeliveryMethod] = useState(settings.deliveryMethods[0]?.id || "express");
+  const [paymentMethod, setPaymentMethod] = useState(settings.paymentMethods[0]?.id || "kpay");
+
 
   const sub = subtotal();
   const deliveryMethodObj = settings.deliveryMethods.find((m) => m.id === deliveryMethod);
