@@ -232,13 +232,21 @@ function InventoryAdminPage() {
                           {log.type === 'in' ? '+' : log.type === 'out' ? '-' : ''}{log.quantity}
                         </span>
                       </div>
+                      {log.previous_quantity !== null && (
+                        <div className="text-right">
+                          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 block">Final Stock</span>
+                          <span className="text-sm font-bold text-accent">
+                            {log.previous_quantity + (log.type === 'in' ? log.quantity : log.type === 'out' ? -log.quantity : log.quantity)}
+                          </span>
+                        </div>
+                      )}
                       <div className="text-right max-w-[200px]">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 block">Reason</span>
                         <span className="text-xs text-muted-foreground line-clamp-1 italic">{log.notes || 'No notes'}</span>
                       </div>
                       <div className="text-right">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 block">Date</span>
-                        <span className="text-sm">{new Date(log.created_at).toLocaleDateString()}</span>
+                        <span className="text-sm whitespace-nowrap">{new Date(log.created_at).toLocaleDateString()}</span>
                       </div>
                     </div>
                   </div>
