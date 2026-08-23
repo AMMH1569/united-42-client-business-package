@@ -50,6 +50,8 @@ export function ProductCard({ product }: ProductCardProps) {
               Featured
             </span>
           )}
+        </div>
+
         {/* Stock Status */}
         <div className="absolute right-3 top-3">
           {product.stock_quantity > 0 ? (
