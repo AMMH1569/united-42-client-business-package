@@ -2,6 +2,14 @@ import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/terms')({
   component: TermsPage,
+  head: () => ({
+    title: 'Terms of Service | UNITED 42',
+    meta: [
+      { name: 'description', content: 'The terms and conditions for using UNITED 42 storefront and services.' },
+      { property: 'og:title', content: 'Terms of Service | UNITED 42' },
+      { property: 'og:type', content: 'website' },
+    ],
+  }),
 });
 
 function TermsPage() {
