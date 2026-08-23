@@ -1,47 +1,55 @@
 # Plan: USD → MMK Exchange Rate System
 
-Implement a centralized exchange rate system to handle conversions across the platform, with administrative control and historical tracking.
+Implement a centralized, production-ready exchange rate system for UNITED 42 to handle USD base pricing with MMK conversion.
 
-## User Interface
+## User Review Required
 
-### Customer
-- **Header**: Display current rate (e.g., "1 USD = 3,500 MMK") in the announcement bar or navigation.
-- **Product Listing/Detail**: Show both USD and MMK prices for retail and wholesale.
-- **Cart & Checkout**: Display MMK totals next to USD, clearly showing the rate being used.
-- **Order Confirmation**: Show the fixed rate captured at the time of purchase.
+- **Rate Bounds**: Current validation restricts rates between 1 and 10,000 MMK per USD. Is this range sufficient for the Myanmar market?
+- **Update Frequency**: The system uses a 5-minute cache for public exchange rate lookups. Is this acceptable?
 
-### Admin
-- **Exchange Rate Management**: New dashboard route to view rate history and set new rates.
-- **Security**: Strict RBAC (Admin/Super Admin) for changing rates.
-- **Validation**: Ensure rates are positive and within configured bounds.
+## Proposed Changes
+
+### Database & Schema
+- No changes required to `types.ts`; the `exchange_rates` table and `orders`/`order_items` snapshot columns already exist.
+- **Verification**: Ensure `exchange_rates` table has RLS enabled with `admin` write access.
+
+### Centralized Logic (`src/lib/commerce.server.ts`)
+- **getCurrentExchangeRate**: Fetches the latest active rate from the `exchange_rates` table with a stable fallback (3,500 MMK).
+- **formatMMK**: Standardized MMK currency formatting (e.g., "3,500 MMK").
+- **convertUsdToMmk**: Pure conversion utility.
+
+### Admin Management (`src/routes/admin/exchange-rates.tsx`)
+- **Interface**: Create a dedicated management view for administrators.
+- **Functions**: Implement `getExchangeRateHistory` and `createExchangeRate` server functions with `adminOnly` protection.
+- **Audit Log**: Display a history of all rate changes, including who made the update and when.
+
+### Data Immutability (`src/lib/checkout.functions.ts`)
+- **Transactional Snapshots**: Ensure `createOrder` fetches the *current* rate at the moment of checkout and stores it in `orders.usd_mmk_rate` and `order_items.exchange_rate`.
+- **Validation**: Re-verify all price calculations server-side using the captured rate before committing the order.
+
+### Customer UI Enhancements
+- **Global Header**: Display the active exchange rate in the announcement bar.
+- **Product Catalog**: Show MMK equivalents next to USD prices in `ProductCard` and `ProductDetail`.
+- **Checkout Flow**: Display the total MMK amount to be paid (KBZ Pay requirement) based on the locked rate.
+- **Account History**: Ensure historical orders always render using their saved snapshot rate, not the current market rate.
 
 ## Technical Details
 
-### Database & Backend
-- **Exchange Rates Table**: Use `exchange_rates` as an immutable log. The latest record (by `updated_at`) is the active rate.
-- **Centralized Utility**: Update `src/lib/commerce.server.ts` to provide `getCurrentExchangeRate()` and conversion helpers.
-- **Order Snapshots**: Ensure `orders` and `order_items` capture the `usd_mmk_rate` at the moment of creation.
-- **Server Functions**: New functions in `src/lib/exchange-rates.functions.ts` for admin CRUD operations.
+- **Security**: Exchange rate updates are gated by `requireSupabaseAuth` and a `has_role(auth.uid(), 'admin')` check.
+- **Validation**: Zod schema `z.number().positive().min(1).max(10000)` for new rate entries.
+- **Performance**: TanStack Query `staleTime` of 5 minutes for public rate lookups to minimize database load while keeping pricing fresh.
+- **Snapshots**: Database column `order_items.mmk_equivalent` stores the calculated line total at the time of purchase to prevent rounding discrepancies in future audits.
 
-### Data Flow
-- **Price Calculation**: Always calculate MMK = USD * Rate.
-- **Immutability**: Historical orders must reference their own `usd_mmk_rate` column, never the current global rate.
-- **Caching**: The current rate can be fetched in loaders to ensure consistency across the page lifecycle.
+## Data Model Reference
 
-## Implementation Steps
+```typescript
+// Snapshots in orders table
+total_amount_usd: number;
+total_amount_mmk: number;
+usd_mmk_rate: number;
 
-1. **Backend & Logic**:
-   - Update `src/lib/commerce.server.ts` with robust conversion utilities.
-   - Create `src/lib/exchange-rates.functions.ts` for Admin CRUD.
-   
-2. **Admin Interface**:
-   - Create `src/routes/admin/exchange-rates.tsx` (and parent layout if needed).
-   
-3. **Product & Catalog**:
-   - Update `ProductCard.tsx` and `products.$slug.tsx`.
-   
-4. **Checkout & Cart**:
-   - Refine `cart.tsx` and `checkout.tsx` to display and capture rates correctly.
-   
-5. **Post-Purchase**:
-   - Update `checkout.success.$orderId.tsx` and order history view in `account.tsx`.
+// Snapshots in order_items table
+unit_price_usd: number;
+exchange_rate: number;
+mmk_equivalent: number;
+```

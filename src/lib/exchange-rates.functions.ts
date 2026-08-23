@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminOnly } from "./auth.server";
-import { supabase } from "@/integrations/supabase/client";
 
 const rateSchema = z.object({
   rate: z.number().positive().min(1).max(10000), // reasonable bounds
@@ -21,7 +20,7 @@ export const getExchangeRateHistory = createServerFn({ method: "GET" })
   });
 
 export const createExchangeRate = createServerFn({ method: "POST" })
-  .inputValidator(rateSchema.parse)
+  .inputValidator((data) => rateSchema.parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { data: profile } = await context.supabase

@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { getCart } from "@/lib/cart.functions";
-import { getExchangeRate } from "@/lib/auth.functions";
+// getExchangeRate removed, using getCurrentExchangeRate from commerce.server
 import { formatMMK, getCurrentExchangeRate } from "@/lib/commerce.server";
 
 
