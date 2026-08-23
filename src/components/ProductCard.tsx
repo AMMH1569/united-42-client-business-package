@@ -18,7 +18,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const isFavorite = has(product.id)
 
   return (
-    <div className="group flex flex-col gap-4 p-4 rounded-2xl bg-surface-2 border border-border hover:border-primary/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl">
+    <div className="group flex flex-col gap-4 p-4 rounded-2xl bg-surface border border-border hover:border-primary transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl">
       <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-background">
         <Link 
           to="/products/$slug" 
