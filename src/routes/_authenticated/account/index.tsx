@@ -129,7 +129,7 @@ function AccountDashboard() {
                   </div>
                   <div>
                     <p className="font-bold font-mono uppercase tracking-tighter">#{order.order_number}</p>
-                    <p className="text-xs text-muted-foreground">{new Date(order.created_at).toLocaleDateString()}</p>
+                    <p className="text-xs text-muted-foreground">{new Date(order.created_at || "").toLocaleDateString()}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-8">
