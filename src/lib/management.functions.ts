@@ -22,17 +22,8 @@ export const adjustStock = createServerFn({ method: "POST" })
     type: z.enum(["in", "out", "adjustment"]),
     notes: z.string().optional(),
   }).parse)
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
-    // Check admin role
-    const { data: roleData } = await context.supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", context.userId)
-      .eq("role", "admin")
-      .maybeSingle();
-
-    if (!roleData) throw new Error("Unauthorized: Admin access required");
 
     // 1. Get current stock
     const { data: product, error: pError } = await context.supabase
