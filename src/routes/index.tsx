@@ -101,6 +101,12 @@ function Index() {
     queryFn: () => getCategories(),
   });
 
+  const { data: brands } = useSuspenseQuery({
+    queryKey: ["brands"],
+    queryFn: () => getBrands(),
+  });
+
+
   return (
     <div className="flex flex-col gap-20 pb-20">
       <Hero />
