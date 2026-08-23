@@ -33,11 +33,11 @@ function BrandDetail() {
           />
         )}
         <div className="space-y-2">
-          <span className="text-xs font-bold uppercase tracking-[0.3em] text-accent">{brand.origin || "International"}</span>
+          <span className="text-xs font-bold uppercase tracking-[0.3em] text-accent">{(brand as any).origin || brand.country || "International"}</span>
           <h1 className="font-serif text-5xl md:text-7xl text-primary">{brand.name}</h1>
         </div>
         <p className="text-muted-foreground font-sans leading-relaxed text-lg italic">
-          {brand.description || `Discover the exceptional range of spirits from ${brand.name}.`}
+          {(brand as any).description || `Discover the exceptional range of spirits from ${brand.name}.`}
         </p>
       </header>
 
