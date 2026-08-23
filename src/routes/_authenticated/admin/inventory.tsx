@@ -37,15 +37,17 @@ function AdminInventory() {
 
   const { data: productData } = useSuspenseQuery({
     queryKey: ["admin", "inventory", "products"],
-    queryFn: () => getProducts({ limit: 50 }),
+    queryFn: () => getProducts({ data: { pageSize: 50 } }),
   });
 
   const adjustMutation = useMutation({
     mutationFn: (vars: { productId: string; quantity: number; type: "in" | "out" }) => 
       adjustStock({
-        productId: vars.productId,
-        quantity: vars.quantity,
-        type: vars.type
+        data: {
+          productId: vars.productId,
+          quantity: vars.quantity,
+          type: vars.type
+        }
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "inventory"] });

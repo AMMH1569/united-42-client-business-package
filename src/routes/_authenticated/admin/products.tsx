@@ -32,8 +32,10 @@ function AdminProducts() {
   const { data } = useSuspenseQuery({
     queryKey: ["admin", "products", searchTerm],
     queryFn: () => getProducts({ 
-      search: searchTerm || undefined,
-      limit: 100
+      data: {
+        searchTerm: searchTerm || undefined,
+        pageSize: 100
+      }
     }),
   });
 
