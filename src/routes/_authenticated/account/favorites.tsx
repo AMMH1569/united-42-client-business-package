@@ -26,7 +26,9 @@ function FavoritesPage() {
 
   const handleRemove = async (productId: string) => {
     try {
-      await toggleWishlistFn({ product_id: productId });
+      await toggleWishlistFn({
+        data: { product_id: productId }
+      });
       toast.success("Removed from favorites");
     } catch (e) {
       toast.error("Failed to remove item");
