@@ -24,13 +24,6 @@ export function Hero() {
           Discover More. <br />
           <span className="italic text-primary/90">Shop Smarter.</span>
         </h1>
-        <div className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl italic whitespace-pre-wrap">
-          '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
-                                        
-                                            
-                                            Run a sitewide audit to confirm no instruction or prompt text appears anywhere on my site.
-        </div>
-
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
             <Link to="/shop" search={{}}>
