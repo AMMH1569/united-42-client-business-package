@@ -64,6 +64,16 @@ function AdminArticlesPage() {
     }
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteArticle({ data: { id } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-articles"] });
+      toast.success("Article deleted");
+    },
+    onError: (error: any) => toast.error(error.message)
+  });
+
+
   const toggleStatus = (article: any) => {
     updateMutation.mutate({
       data: {
