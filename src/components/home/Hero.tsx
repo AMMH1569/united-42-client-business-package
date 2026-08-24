@@ -26,257 +26,142 @@ export function Hero() {
         </h1>
         <div className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl whitespace-pre-wrap text-left bg-black/50 p-6 rounded-lg border border-white/10 font-mono text-sm overflow-auto max-h-[400px]">
 {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
-                                        
-                                            
-                                            [Project Overview]
 
-Fix ONLY the missing product price data in the existing United 42 Shopping Cart.
+[Project Overview]
 
-The cart item itself is loading correctly, including:
+Fix ONLY the Customer Information form on the existing checkout flow of the United 42 e-commerce application.
 
-- Product: Ei Si Kway
+The Shopping Cart is now working correctly and real product pricing is displayed correctly.
 
-- SKU/product link: LP-001
+Current cart data is working:
 
-- Purchasing mode: retail
+- Subtotal: $300.00
 
-- Quantity: 1
+- Exchange Rate: $1 = 4,500 MMK
 
-However, the cart displays:
+- MMK Equivalent: 1,350,000 MMK
 
-Subtotal: $0.00
+- Total: $300.00
 
-MMK Equivalent: 0 MMK
+However, on the checkout/customer-information step, the following input fields cannot be typed into or do not accept user input:
 
-Order Summary Subtotal: $0.00
+- Full Name
 
-Total: $0.00
+- Phone Number
 
-The exchange-rate system is working and currently displays:
-
-$1 = 4,500 MMK
-
-Therefore, the problem is specifically that the actual product price is not being correctly passed from the database to the cart pricing calculation/UI.
+The customer must be able to enter and edit their information normally.
 
 [User Roles & Permissions]
 
 Customer:
 
-- Can view their own cart.
+- Can enter their own Full Name.
 
-- Can see the actual price of every cart product.
+- Can enter their own Phone Number.
 
-- Can see the correct subtotal.
+- Can edit both fields before continuing to Delivery.
 
-- Can see the correct MMK equivalent.
+- Can continue to the Delivery step only after the required information is valid.
 
-- Can see the correct total.
-
-Keep the existing authentication and cart ownership/RLS system unchanged.
+Do not change customer authentication or cart ownership/RLS.
 
 [Page Structure & Core Features]
 
-Work ONLY on the existing Shopping Cart page and its backend data flow.
+Work ONLY on the existing Customer Information section.
 
-Trace this exact flow:
+Required fields:
 
-Database:
+1. Full Name
 
-public.products
+2. Phone Number
 
-→ cart_items.product_id
+Both fields must:
 
-→ getCart() in src/lib/cart.functions.ts
+- Render as normal editable inputs.
 
-→ returned product pricing data
+- Accept keyboard typing.
 
-→ cart page/component
+- Update React/component state correctly on every change.
 
-→ unit price
+- Preserve the entered value while navigating between checkout steps when appropriate.
 
-→ item subtotal
+- Display validation errors only when the value is actually invalid.
 
-→ cart subtotal
+- Allow the customer to correct an invalid value.
 
-→ MMK equivalent
+- Allow the \"Continue to Delivery\" button to proceed when valid.
 
-→ total
+Inspect the existing form implementation rather than replacing the entire checkout page.
 
-Do not assume the problem is fixed merely because the product relationship exists.
+Determine why the inputs are currently non-editable.
 
-Inspect the actual runtime data returned by getCart().
+Possible causes to inspect include:
 
-For the affected product LP-001, determine which of these fields actually contains the price:
+- readOnly being incorrectly applied
 
-- retail_price_usd
+- disabled being incorrectly applied
 
-- wholesale_price_usd
+- incorrect controlled-input state
 
-- base_price_usd
+- missing onChange handlers
 
-The cart is currently using:
+- incorrect form state initialization
 
-purchasing_mode = "retail"
+- state being overwritten on every render
 
-Therefore the effective price must be:
+- incorrect field names
 
-retail_price_usd ?? base_price_usd
+- validation logic preventing state updates
 
-If retail_price_usd is null, use base_price_usd.
+- parent component re-render resetting the form values
 
-Do NOT use 0 as a fallback.
+- an overlay or pointer-event issue preventing interaction
 
-[Backend Data Requirements]
+- incorrect form library registration
 
-Inspect the current implementation of:
+- incorrect defaultValue/value usage
 
-- src/lib/cart.functions.ts
-
-- the Shopping Cart page/component
-
-- the cart item type/interface
-
-- product type/interface
-
-- any existing commerce/pricing utility
-
-- the Supabase products query
-
-Verify the exact property name returned by Supabase.
-
-Do not assume the frontend property name is correct.
-
-If Supabase returns:
-
-product.retail_price_usd
-
-but the cart component expects another property such as:
-
-product.price
-
-product.retailPrice
-
-product.retail_price
-
-then correctly map the existing database value to the cart pricing model.
-
-If getCart() already calculates:
-
-unitPrice
-
-subtotal
-
-then make the cart UI use those returned values directly.
-
-Do not calculate the price from an undefined frontend property.
-
-[Pricing Rules]
-
-Retail:
-
-effectiveUnitPrice =
-
-retail_price_usd ?? base_price_usd
-
-Wholesale:
-
-effectiveUnitPrice =
-
-wholesale_price_usd ?? base_price_usd
-
-For quantity 1:
-
-subtotal = effectiveUnitPrice
-
-For any quantity:
-
-subtotal = effectiveUnitPrice × quantity
-
-The final cart subtotal must be the sum of all item subtotals.
-
-MMK equivalent must be:
-
-USD subtotal × current exchange rate
-
-Do not hardcode 0.
-
-Do not hardcode the product price.
-
-Do not hardcode the exchange rate.
-
-Use the existing exchange-rate system already displayed on the cart.
+Fix the actual root cause.
 
 [Technical Constraints & Edge Cases]
 
 Do NOT:
 
-- disable RLS
+- disable the inputs
 
-- bypass authentication
+- make the inputs readOnly
 
-- use service_role for customer cart reads
+- hardcode customer information
 
-- create another cart table
+- automatically replace typed values
 
-- create another pricing system
+- modify the cart pricing system
 
-- hardcode product prices
+- modify the exchange-rate system
 
-- hardcode "$0.00"
+- modify cart RLS
 
-- hardcode "0 MMK"
+- modify authentication
 
-- modify the database schema unless absolutely necessary
+- create a new checkout system
 
-- change cart ownership
+The Full Name field must accept normal text input.
 
-- change authentication
+The Phone Number field must accept normal phone-number input appropriate for the existing application's Myanmar customer flow.
 
-- change the exchange-rate system
+Do not over-restrict the phone number input in a way that prevents legitimate Myanmar phone numbers.
 
-If the product price is missing from the database, report that clearly instead of silently converting it to 0.
+Existing validation should be preserved unless it is the reason the fields cannot be edited.
 
-If the database contains a valid price but the frontend displays 0, fix the data mapping.
-
-If the database query does not return the price column, fix the SELECT/query.
-
-If the query returns the price but the cart component ignores it, fix the cart component.
-
-If an existing pricing utility already calculates the correct price, reuse it.
-
-[Design & Layout Direction]
-
-Do NOT redesign anything.
-
-Keep the existing Shopping Cart layout exactly as it is.
-
-Do not modify:
-
-- colors
-
-- typography
-
-- spacing
-
-- buttons
-
-- icons
-
-- product cards
-
-- homepage
-
-- Hero section
-
-- checkout design
-
-Only fix the underlying price/data connection.
+The Continue to Delivery action must use the values currently entered by the customer.
 
 [Backend Connectors]
 
-Use the existing Supabase connection.
+Preserve the existing Supabase integration and checkout architecture.
 
-Use the existing tables:
+Do not create new database tables.
+
+Do not modify:
 
 - public.carts
 
@@ -284,51 +169,75 @@ Use the existing tables:
 
 - public.products
 
-- public.product_images
+- cart RLS policies
 
-- public.brands
+- authentication
 
-Use the existing authenticated customer session.
+Only connect the existing Customer Information form correctly to its existing checkout state/logic.
 
-Do not create duplicate data sources.
+[Design & Layout Direction]
+
+Do NOT redesign the checkout page.
+
+Keep the existing:
+
+- layout
+
+- styling
+
+- colors
+
+- typography
+
+- spacing
+
+- icons
+
+- buttons
+
+- responsive behavior
+
+Only make the Customer Information inputs functional.
 
 [Verification]
 
-Before claiming the fix is complete, verify the actual data flow for product LP-001.
+Before claiming the fix is complete, test the actual UI behavior:
 
-Confirm:
+1. Open the checkout page.
 
-1. LP-001 exists in public.products.
+2. Click inside Full Name.
 
-2. Its actual retail_price_usd is retrieved.
+3. Type a full name.
 
-3. Its base_price_usd is retrieved.
+4. Confirm every character appears in the input.
 
-4. getCart() returns the required price data.
+5. Click Phone Number.
 
-5. The cart component receives the price.
+6. Type a Myanmar phone number.
 
-6. The effective retail unit price is not 0.
+7. Confirm every character appears in the input.
 
-7. Quantity 1 produces the correct subtotal.
+8. Delete characters.
 
-8. The Order Summary uses the same real subtotal.
+9. Re-enter characters.
 
-9. MMK Equivalent uses the existing exchange rate.
+10. Confirm the values are not reset while typing.
 
-10. Increasing quantity recalculates the subtotal correctly.
+11. Confirm validation does not prevent normal typing.
 
-11. Refreshing the cart preserves the correct price.
+12. Click Continue to Delivery.
 
-12. The cart still works for another authenticated customer.
+13. Confirm the entered Full Name and Phone Number are passed to the next checkout step.
 
-Do not simply report "fixed" without tracing the actual value.
+14. Return to the previous step if the existing checkout supports this.
 
-If the price is missing from the database, stop and report the exact database field/value that is missing instead of creating fake data.
+15. Confirm the entered information is preserved appropriately.
+
+Do not claim the fix is complete unless the fields can actually be clicked and typed into.
 
 [Scope Protection]
 
-This is ONLY a product-price data-flow fix.
+This is ONLY a Customer Information form interaction fix.
 
 DO NOT modify:
 
@@ -338,13 +247,15 @@ DO NOT modify:
 
 - Hero content
 
-- homepage design
+- Shopping Cart pricing
 
-- authentication
+- cart totals
 
-- RLS policies
+- exchange rates
 
-- cart ownership
+- cart RLS
+
+- cart authentication
 
 - admin dashboard
 
@@ -354,33 +265,29 @@ DO NOT modify:
 
 - admin categories
 
-- exchange-rate functionality
+- unrelated checkout features
 
-- checkout functionality
+- unrelated database tables
 
-- unrelated files
-
-Do not add debugging instructions or prompt text anywhere on the visible website.
+Do not add debugging instructions, prompts, or technical text anywhere on the visible website.
 
 At the end, report:
 
-1. The exact root cause of the $0.00 price.
+1. The exact root cause of the non-editable inputs.
 
-2. The actual database price field used.
+2. The exact file(s) changed.
 
-3. The actual value retrieved for LP-001.
+3. How Full Name input state is now handled.
 
-4. The exact files changed.
+4. How Phone Number input state is now handled.
 
-5. How the price now flows into the cart.
+5. Confirmation that both fields accept typing.
 
-6. How subtotal is calculated.
+6. Confirmation that Continue to Delivery receives the entered values.
 
-7. How MMK equivalent is calculated.
+7. Confirmation that the cart pricing system was not modified.
 
-8. Confirmation that Hero.tsx was NOT modified.
-
-9. Confirmation that RLS/authentication was NOT changed.'''`}
+8. Confirmation that Hero.tsx was not modified.'''`}}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
