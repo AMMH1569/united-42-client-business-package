@@ -1,0 +1,182 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { getDashboardStats } from "@/lib/management.functions";
+import { 
+  TrendingUp, 
+  Users, 
+  Package, 
+  ShoppingCart, 
+  AlertCircle,
+  Clock,
+  ArrowRight,
+  ChevronRight
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { formatCurrency } from "@/lib/utils";
+import { format } from "date-fns";
+import { Link } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/_authenticated/admin/dashboard")({
+  component: AdminDashboard,
+});
+
+function AdminDashboard() {
+  const { data: stats } = useSuspenseQuery({
+    queryKey: ["admin", "stats"],
+    queryFn: () => getDashboardStats(),
+  });
+
+  const cards = [
+    { 
+      label: "Total Revenue", 
+      value: formatCurrency(stats.totalRevenue), 
+      icon: TrendingUp, 
+      color: "text-emerald-500",
+      description: "Lifetime revenue (USD)"
+    },
+    { 
+      label: "Active Orders", 
+      value: stats.totalOrders, 
+      icon: ShoppingCart, 
+      color: "text-blue-500",
+      description: `${stats.pendingPayments.length} awaiting payment`
+    },
+    { 
+      label: "Total Customers", 
+      value: stats.customersCount, 
+      icon: Users, 
+      color: "text-purple-500",
+      description: "Registered profiles"
+    },
+    { 
+      label: "Products", 
+      value: stats.productsCount, 
+      icon: Package, 
+      color: "text-amber-500",
+      description: `${stats.lowStockCount} low stock alerts`
+    },
+  ];
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h2 className="text-3xl font-serif">Executive Overview</h2>
+        <p className="text-muted-foreground">Monitor platform performance and key metrics</p>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {cards.map((card) => (
+          <Card key={card.label} className="bg-background/50 backdrop-blur-sm border-primary/10">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                {card.label}
+              </CardTitle>
+              <card.icon className={cn("h-4 w-4", card.color)} />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{card.value}</div>
+              <p className="text-[10px] text-muted-foreground mt-1 uppercase tracking-tighter italic">
+                {card.description}
+              </p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Recent Orders */}
+        <Card className="bg-background/50 border-primary/10 overflow-hidden">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="font-serif">Recent Orders</CardTitle>
+              <CardDescription>Latest transactions across the platform</CardDescription>
+            </div>
+            <Button variant="ghost" size="sm" asChild className="text-xs uppercase tracking-widest font-bold">
+              <Link to="/admin/orders">View All <ArrowRight className="ml-2 h-3 w-3" /></Link>
+            </Button>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b bg-muted/30">
+                  <tr>
+                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Order</th>
+                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Status</th>
+                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Total</th>
+                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Date</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {stats.recentOrders.map((order: any) => (
+                    <tr key={order.id} className="hover:bg-muted/20 transition-colors">
+                      <td className="px-6 py-4 font-bold">{order.order_number}</td>
+                      <td className="px-6 py-4 capitalize">
+                        <Badge variant="outline" className="text-[9px] font-bold px-1.5 py-0 h-4">
+                          {order.status}
+                        </Badge>
+                      </td>
+                      <td className="px-6 py-4">{formatCurrency(order.total_amount_usd || order.total_amount)}</td>
+                      <td className="px-6 py-4 text-muted-foreground">
+                        {format(new Date(order.created_at), "MMM d")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Low Stock Alerts */}
+        <Card className="bg-background/50 border-primary/10 overflow-hidden">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="font-serif">Inventory Alerts</CardTitle>
+              <CardDescription>Products requiring immediate attention</CardDescription>
+            </div>
+            <Button variant="ghost" size="sm" asChild className="text-xs uppercase tracking-widest font-bold text-amber-500">
+              <Link to="/admin/inventory">Restock <ArrowRight className="ml-2 h-3 w-3" /></Link>
+            </Button>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="space-y-0 divide-y divide-border/10">
+              {stats.outOfStockCount > 0 && (
+                <div className="flex items-center gap-3 p-4 bg-red-500/5">
+                  <AlertCircle className="h-5 w-5 text-red-500 shrink-0" />
+                  <div className="flex-1">
+                    <p className="text-sm font-bold">{stats.outOfStockCount} Products Out of Stock</p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Critical Action Required</p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                </div>
+              )}
+              {stats.lowStockCount > 0 && (
+                <div className="flex items-center gap-3 p-4 bg-amber-500/5">
+                  <Clock className="h-5 w-5 text-amber-500 shrink-0" />
+                  <div className="flex-1">
+                    <p className="text-sm font-bold">{stats.lowStockCount} Low Stock Items</p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Running below threshold (10 units)</p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                </div>
+              )}
+              {stats.lowStockCount === 0 && stats.outOfStockCount === 0 && (
+                <div className="p-8 text-center text-muted-foreground italic text-sm">
+                  Inventory levels are optimal across all categories.
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+// Helper function for class merging
+function cn(...classes: any[]) {
+  return classes.filter(Boolean).join(" ");
+}

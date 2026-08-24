@@ -28,7 +28,7 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            set the admin login password as united42
+                                            when enter into the admin dashboard it need to enter into dashboard section not product section and there is no inventory page so when i click inventory it didnt show up and there is no order page so when i click order section it didnt show up and there is no customers page so when i click customers it didnt show up so make it work
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">

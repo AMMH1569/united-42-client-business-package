@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 const sidebarItems = [
-  { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
+  { label: "Dashboard", icon: LayoutDashboard, href: "/admin/dashboard" },
   { label: "Products", icon: Package, href: "/admin/products" },
   { label: "Brands", icon: Tag, href: "/admin/brands" },
   { label: "Categories", icon: Layers, href: "/admin/categories" },
