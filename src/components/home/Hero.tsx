@@ -27,23 +27,53 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Verify that all requirements for UNITED 42 have been implemented correctly.
+                                            Implement proper admin session behavior using the existing authentication system.
 
-Perform an end-to-end security and functionality audit.
+After successful admin login:
 
-Ensure that the Admin Login is fully integrated with the database and Supabase Auth.
+/admin/login → /admin
 
-Confirm that /admin/* routes are strictly protected against unauthorized access.
+The admin must remain authenticated while navigating:
 
-Validate that Retail and Wholesale flows correctly track inventory and use dual currency rates.
+Dashboard
 
-Ensure that KBZ Pay and manual payment verification are operational for administrators.
+Products
 
-Check that SEO metadata and Myanmar accessibility features are active.
+Orders
 
-Confirm that the AI Assistant is grounded in the provided business knowledge.
+Customers
 
-Once verified, the system is ready for production.
+Inventory
+
+Payments
+
+Brands
+
+Categories
+
+Promotions
+
+Collections
+
+Articles
+
+AI Management
+
+Settings
+
+Add an Admin Logout action to the existing admin interface.
+
+When Admin Logout is clicked:
+
+invalidate the admin session
+
+clear the authenticated admin state
+
+redirect to /admin/login
+
+After logout, opening /admin directly must require admin login again.
+
+Do not require login again when simply navigating between admin pages.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
