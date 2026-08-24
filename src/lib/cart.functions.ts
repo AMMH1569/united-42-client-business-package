@@ -95,7 +95,10 @@ export const addToCart = createServerFn({ method: "POST" })
           quantity: data.quantity
         });
       
-      if (error) throw new Error("Failed to add to cart");
+      if (error) {
+        console.error("Failed to add to cart:", error);
+        throw new Error(`Failed to add to cart: ${error.message} (Code: ${error.code})`);
+      }
     }
 
     return { success: true };
