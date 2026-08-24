@@ -56,6 +56,8 @@ export const addToCart = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const cart = await getOrCreateCart({ data: undefined });
+    if (!cart) throw new Error("Could not retrieve or create a cart.");
+    
     
     // 1. Server-side validation of price/stock/thresholds
     await calculateAndValidateItem(data.productId, data.mode, data.quantity);
