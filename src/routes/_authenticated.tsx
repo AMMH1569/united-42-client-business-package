@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated")({
       }
 
       // Role-based protection for /admin routes
-      if (location.pathname.startsWith("/admin")) {
+      if (location.pathname.startsWith("/admin") && location.pathname !== "/admin/login") {
         const { data: roles } = await supabase
           .from("user_roles")
           .select("role")
