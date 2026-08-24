@@ -58,9 +58,13 @@ function AddressesPage() {
           <h2 className="text-3xl font-serif">Saved Addresses</h2>
           <p className="text-muted-foreground italic">Manage your delivery locations.</p>
         </div>
-        <Button className="rounded-full gap-2 px-6">
-          <Plus className="h-4 w-4" /> Add New
-        </Button>
+        <AddAddressDialog
+          trigger={
+            <Button className="rounded-full gap-2 px-6">
+              <Plus className="h-4 w-4" /> Add New
+            </Button>
+          }
+        />
       </div>
 
       {addresses.length === 0 ? (
