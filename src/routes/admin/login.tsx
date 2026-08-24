@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Eye, EyeOff } from "lucide-react";
 
 export const Route = createFileRoute("/admin/login")({
   component: AdminLoginPage,
@@ -15,6 +15,7 @@ export const Route = createFileRoute("/admin/login")({
 function AdminLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -59,20 +60,20 @@ function AdminLoginPage() {
     <div className="container flex items-center justify-center min-h-screen py-12">
       <Card className="w-full max-w-md bg-card/30 backdrop-blur-sm border-border/40">
         <CardHeader className="space-y-1 text-center">
-          <div className="mb-4">
-            <Link to="/" className="text-xs text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1 uppercase tracking-widest font-bold">
-              <ChevronLeft className="h-3 w-3" /> Back to store
+          <div className="mb-6 flex justify-center">
+            <Link to="/" className="font-serif text-2xl tracking-tighter hover:opacity-80 transition-opacity">
+              UNITED 42
             </Link>
           </div>
-          <CardTitle className="text-3xl font-serif">Admin Portal</CardTitle>
+          <CardTitle className="text-3xl font-serif">Admin Login</CardTitle>
           <CardDescription className="font-sans uppercase tracking-[0.2em] text-[10px] text-primary font-bold">
-            United 42 Management Access
+            Administrative Control Panel
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 font-sans">
           <form onSubmit={handleAdminAuth} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Administrative Email</Label>
+              <Label htmlFor="email">Admin Email</Label>
               <Input 
                 id="email" 
                 type="email" 
@@ -84,24 +85,39 @@ function AdminLoginPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Secure Password</Label>
-              <Input 
-                id="password" 
-                type="password" 
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required 
-                className="bg-background/50 border-border/40"
-              />
+              <Label htmlFor="password">Admin Password</Label>
+              <div className="relative">
+                <Input 
+                  id="password" 
+                  type={showPassword ? "text" : "password"} 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required 
+                  className="bg-background/50 border-border/40 pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
             <Button type="submit" className="w-full bg-primary text-primary-foreground font-bold hover:bg-primary/90 py-6 uppercase tracking-widest text-xs" disabled={isLoading}>
-              {isLoading ? "Verifying..." : "Authorize Access"}
+              {isLoading ? "Signing In..." : "Sign In"}
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="flex justify-center border-t border-border/10 pt-6">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-widest text-center max-w-[200px] leading-relaxed">
-            Authorized Personnel Only. All activities are monitored.
+        <CardFooter className="flex flex-col space-y-4 border-t border-border/10 pt-6">
+          <Link 
+            to="/auth" 
+            className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors font-bold flex items-center gap-1 justify-center"
+          >
+            <ChevronLeft className="h-3 w-3" /> Back to Customer Login
+          </Link>
+          <p className="text-[10px] text-muted-foreground uppercase tracking-widest text-center max-w-[200px] leading-relaxed mx-auto opacity-50">
+            Authorized Personnel Only
           </p>
         </CardFooter>
       </Card>

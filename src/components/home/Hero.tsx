@@ -27,31 +27,41 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Modify the EXISTING UNITED 42 customer login page only.
-
-Under the existing text:
-
-“Don't have an account? Sign Up”
-
-add a separate secondary button/link:
-
-“Admin Login”
-
-Do not remove or modify the existing customer login or signup functionality.
-
-Do not add the button to the main website header.
-
-Keep the existing UNITED 42 design, typography, colors, spacing, responsive behavior, and components.
-
-When clicked, navigate to:
+                                            Create the new route:
 
 /admin/login
 
-Do not automatically authenticate the user.
+Create a professional UNITED 42 Admin Login page using the EXISTING UNITED 42 design system.
 
-Do not create a fake admin login.
+Include:
 
-Do not change any other part of the website.
+UNITED 42 branding
+
+“Admin Login” heading
+
+Short description
+
+Admin email field
+
+Admin password field
+
+Show/hide password button
+
+“Sign In” button
+
+“Back to Customer Login” link
+
+The Back to Customer Login link must return to the existing customer login page.
+
+Do not add customer signup fields.
+
+Do not create a fake authentication system.
+
+Do not hardcode an admin password.
+
+Do not store admin credentials in localStorage.
+
+Use the project's existing authentication architecture.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
