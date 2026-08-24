@@ -48,8 +48,10 @@ function AdminProducts() {
           <h2 className="text-3xl font-serif">Product Management</h2>
           <p className="text-muted-foreground">Manage your luxury beverage catalog</p>
         </div>
-        <Button className="gap-2">
-          <Plus className="h-4 w-4" /> Add Product
+        <Button className="gap-2" asChild>
+          <Link to="/admin/products/new">
+            <Plus className="h-4 w-4" /> Add Product
+          </Link>
         </Button>
       </div>
 
