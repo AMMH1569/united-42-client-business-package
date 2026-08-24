@@ -250,9 +250,14 @@ function CheckoutPage() {
                       <div className="py-12 text-center space-y-4">
                         <MapPin className="h-12 w-12 text-muted-foreground/30 mx-auto" />
                         <p className="text-muted-foreground">No saved addresses found.</p>
-                        <button className="px-6 py-2 border border-accent text-accent rounded-full text-sm font-bold uppercase tracking-widest">
-                          Add Address
-                        </button>
+                        <AddAddressDialog
+                          onCreated={(id) => setSelectedAddressId(id)}
+                          trigger={
+                            <button className="px-6 py-2 border border-accent text-accent rounded-full text-sm font-bold uppercase tracking-widest">
+                              Add Address
+                            </button>
+                          }
+                        />
                       </div>
                     )}
                   </div>
