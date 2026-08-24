@@ -28,19 +28,64 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Debug the addToCart function in src/lib/cart.functions.ts.
+                                            Inspect the existing Supabase RLS policies for the carts table based on the current implementation in src/lib/cart.functions.ts.
 
-The current database error is:
+The current server function already obtains the authenticated user's ID from:
+
+context.userId
+
+and creates the cart with:
+
+{ user_id: userId }
+
+The current error is:
 
 new row violates row-level security policy for table "carts"
 
-Inspect the cart INSERT and authenticated-user ownership logic.
+Fix the existing carts RLS policies so they correctly match this ownership model.
 
-Fix the existing implementation so an authenticated customer can create their own cart using their real authenticated user UUID and the existing Supabase RLS policies.
+Required behavior:
 
-Do not change unrelated files or functionality.
+An authenticated user can SELECT their own cart.
 
-Test the cart creation after the fix.`}
+An authenticated user can INSERT a cart where carts.user_id = auth.uid().
+
+An authenticated user can UPDATE their own cart.
+
+An authenticated user can never access another user's cart.
+
+RLS must remain enabled.
+
+Do not make the table publicly accessible.
+
+Do not hardcode any UUID.
+
+Do not change the user_id column from UUID.
+
+Do not disable RLS.
+
+First inspect the actual carts table schema and existing policies.
+
+Make sure the policies use the actual user_id column and compare it with the authenticated Supabase UUID using auth.uid().
+
+Also check whether the authenticated session used by src/lib/cart.functions.ts is the same Supabase session recognized by the RLS policies.
+
+Do not modify the Hero, homepage, or visual components.
+
+After fixing the policies, test the existing getOrCreateCart flow:
+
+Authenticated user
+→ context.userId
+→ SELECT own cart
+→ if no cart exists, INSERT { user_id: userId }
+→ INSERT succeeds
+→ cart row is returned
+
+Then test Add to Cart and confirm that the cart is created without the RLS error.
+
+If the RLS policy is already correct, do not create a duplicate policy. Instead inspect the authenticated Supabase client/session and determine why auth.uid() does not match context.userId.
+
+Only make the necessary cart authentication/RLS changes.`}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
