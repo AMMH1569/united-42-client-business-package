@@ -150,7 +150,7 @@ export const createBrand = createServerFn({ method: "POST" })
 
 export const updateBrand = createServerFn({ method: "POST" })
   .inputValidator((data: any) => z.object({
-    id: z.string(),
+    id: z.string().uuid(),
     data: z.record(z.any()),
   }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
@@ -160,9 +160,10 @@ export const updateBrand = createServerFn({ method: "POST" })
       .update(data.data as any)
       .eq("id", data.id)
       .select()
-      .single();
+      .maybeSingle();
 
     if (error) throw new Error(error.message);
+    if (!brand) throw new Error(`Brand with ID ${data.id} not found.`);
     return brand;
   });
 
@@ -187,7 +188,7 @@ export const createCategory = createServerFn({ method: "POST" })
 
 export const updateCategory = createServerFn({ method: "POST" })
   .inputValidator((data: any) => z.object({
-    id: z.string(),
+    id: z.string().uuid(),
     data: z.record(z.any()),
   }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
@@ -197,9 +198,10 @@ export const updateCategory = createServerFn({ method: "POST" })
       .update(data.data as any)
       .eq("id", data.id)
       .select()
-      .single();
+      .maybeSingle();
 
     if (error) throw new Error(error.message);
+    if (!category) throw new Error(`Category with ID ${data.id} not found.`);
     return category;
   });
 
@@ -247,7 +249,7 @@ export const createProduct = createServerFn({ method: "POST" })
 
 export const updateProduct = createServerFn({ method: "POST" })
   .inputValidator((data: any) => z.object({
-    id: z.string(),
+    id: z.string().uuid(),
     data: z.record(z.any()),
   }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
@@ -257,9 +259,10 @@ export const updateProduct = createServerFn({ method: "POST" })
       .update(data.data as any)
       .eq("id", data.id)
       .select()
-      .single();
+      .maybeSingle();
 
     if (error) throw new Error(error.message);
+    if (!product) throw new Error(`Product with ID ${data.id} not found.`);
     return product;
   });
 
