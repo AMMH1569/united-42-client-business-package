@@ -128,6 +128,30 @@ function AdminSettingsPage() {
               </div>
             </div>
           </CardContent>
+        <Card className="bg-background/50 border-primary/10">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <AlertCircle className="h-5 w-5 text-primary" /> Inventory
+            </CardTitle>
+            <CardDescription>Stock monitoring and alerts</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Low Stock Threshold (Units)</Label>
+                <div className="flex gap-2">
+                  <Input 
+                    type="number"
+                    value={formValues["low_stock_threshold"]} 
+                    onChange={(e) => setFormValues(prev => ({ ...prev, low_stock_threshold: e.target.value }))}
+                  />
+                  <Button size="sm" onClick={() => handleSave("low_stock_threshold")} disabled={updateMutation.isPending}>
+                    {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
         </Card>
       </div>
     </div>
