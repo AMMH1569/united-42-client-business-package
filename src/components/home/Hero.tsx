@@ -27,29 +27,23 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Protect the entire existing UNITED 42 admin area.
+                                            Verify that all requirements for UNITED 42 have been implemented correctly.
 
-Every route beginning with:
+Perform an end-to-end security and functionality audit.
 
-/admin/*
+Ensure that the Admin Login is fully integrated with the database and Supabase Auth.
 
-must require an authenticated user with the admin role.
+Confirm that /admin/* routes are strictly protected against unauthorized access.
 
-If a user is not authenticated:
+Validate that Retail and Wholesale flows correctly track inventory and use dual currency rates.
 
-redirect to:
+Ensure that KBZ Pay and manual payment verification are operational for administrators.
 
-/admin/login
+Check that SEO metadata and Myanmar accessibility features are active.
 
-If a normal customer is authenticated but does not have the admin role:
+Confirm that the AI Assistant is grounded in the provided business knowledge.
 
-deny access and do not expose admin data.
-
-Protect the authorization on the server side, not only in the frontend.
-
-Do not rely only on hiding admin links.
-
-Do not change customer routes or customer permissions.
+Once verified, the system is ready for production.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
