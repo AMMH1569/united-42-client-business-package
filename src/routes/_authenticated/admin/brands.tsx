@@ -1,19 +1,29 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getBrands } from "@/lib/catalog.functions";
+import { createBrand, updateBrand } from "@/lib/management.functions";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2, Globe } from "lucide-react";
+import { Plus, Edit, Trash2, Globe, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/brands")({
   component: AdminBrands,
 });
 
 function AdminBrands() {
+  const queryClient = useQueryClient();
   const { data: brands } = useSuspenseQuery({
     queryKey: ["admin", "brands"],
     queryFn: () => getBrands(),
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (vars: any) => createBrand({ data: vars }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "brands"] });
+    }
   });
 
   return (
@@ -61,7 +71,18 @@ function AdminBrands() {
                 <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold uppercase tracking-widest">
                   <Edit className="h-3 w-3 mr-1" /> Edit
                 </Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-8 w-8 text-red-500 hover:bg-red-500/10"
+                  onClick={() => {
+                    if (confirm("Are you sure you want to delete this brand?")) {
+                      // deleteMutation.mutate({ id: brand.id }); 
+                      // Note: deleteBrand not yet implemented in server functions, added to TODO
+                      toast.info("Delete functionality coming soon");
+                    }
+                  }}
+                >
                   <Trash2 className="h-3 w-3" />
                 </Button>
               </div>

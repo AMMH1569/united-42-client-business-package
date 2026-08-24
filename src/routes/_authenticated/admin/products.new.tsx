@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createProduct } from "@/lib/management.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,8 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, Save, Loader2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getBrands, getCategories } from "@/lib/catalog.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/products/new")({
   component: NewProductPage,
@@ -18,6 +19,17 @@ export const Route = createFileRoute("/_authenticated/admin/products/new")({
 function NewProductPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  const { data: brands } = useSuspenseQuery({
+    queryKey: ["admin", "brands"],
+    queryFn: () => getBrands(),
+  });
+
+  const { data: categories } = useSuspenseQuery({
+    queryKey: ["admin", "categories"],
+    queryFn: () => getCategories(),
+  });
+
   const [formData, setFormData] = useState({
     name: "",
     sku: "",
@@ -27,6 +39,8 @@ function NewProductPage() {
     wholesale_price_usd: 0,
     min_wholesale_qty: 24,
     stock_quantity: 0,
+    brand_id: "",
+    category_id: "",
     origin: "",
     volume_ml: 750,
     abv: 40,
@@ -102,6 +116,38 @@ function NewProductPage() {
                   <div className="space-y-2">
                     <Label htmlFor="abv">ABV (%)</Label>
                     <Input id="abv" name="abv" type="number" step="0.1" value={formData.abv} onChange={handleChange} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="brand_id">Brand</Label>
+                    <select
+                      id="brand_id"
+                      name="brand_id"
+                      className="w-full h-10 px-3 rounded-md border bg-background text-sm"
+                      value={formData.brand_id}
+                      onChange={(e) => setFormData(prev => ({ ...prev, brand_id: e.target.value }))}
+                    >
+                      <option value="">Select Brand</option>
+                      {brands?.map((b: any) => (
+                        <option key={b.id} value={b.id}>{b.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="category_id">Category</Label>
+                    <select
+                      id="category_id"
+                      name="category_id"
+                      className="w-full h-10 px-3 rounded-md border bg-background text-sm"
+                      value={formData.category_id}
+                      onChange={(e) => setFormData(prev => ({ ...prev, category_id: e.target.value }))}
+                    >
+                      <option value="">Select Category</option>
+                      {categories?.map((c: any) => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
               </CardContent>

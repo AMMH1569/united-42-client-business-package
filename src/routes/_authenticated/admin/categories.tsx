@@ -1,18 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getCategories } from "@/lib/catalog.functions";
+import { createCategory, updateCategory } from "@/lib/management.functions";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2, Layers } from "lucide-react";
+import { Plus, Edit, Trash2, Layers, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/categories")({
   component: AdminCategories,
 });
 
 function AdminCategories() {
+  const queryClient = useQueryClient();
   const { data: categories } = useSuspenseQuery({
     queryKey: ["admin", "categories"],
     queryFn: () => getCategories(),
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (vars: any) => createCategory({ data: vars }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
+    }
   });
 
   return (
@@ -44,7 +54,16 @@ function AdminCategories() {
                     <Button variant="secondary" size="icon" className="h-8 w-8">
                       <Edit className="h-4 w-4" />
                     </Button>
-                    <Button variant="destructive" size="icon" className="h-8 w-8">
+                    <Button 
+                      variant="destructive" 
+                      size="icon" 
+                      className="h-8 w-8"
+                      onClick={() => {
+                        if (confirm("Are you sure?")) {
+                          toast.info("Delete functionality coming soon");
+                        }
+                      }}
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
