@@ -53,6 +53,7 @@ import { Route as AuthenticatedAdminPromotionsRouteImport } from './routes/_auth
 import { Route as ApiPublicExchangeRateRouteImport } from './routes/api/public/exchange-rate'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as AuthenticatedAccountOrdersOrderIdRouteImport } from './routes/_authenticated/account/orders.$orderId'
+import { Route as AuthenticatedAdminProductsProductIdRouteImport } from './routes/_authenticated/admin/products.$productId'
 import { Route as AuthenticatedAdminProductsNewRouteImport } from './routes/_authenticated/admin/products.new'
 import { Route as AuthenticatedAdminSettingsIndexRouteImport } from './routes/_authenticated/admin/settings/index'
 import { Route as AuthenticatedAdminSettingsKbzPayRouteImport } from './routes/_authenticated/admin/settings/kbz-pay'
@@ -296,6 +297,12 @@ const AuthenticatedAccountOrdersOrderIdRoute =
     path: '/$orderId',
     getParentRoute: () => AuthenticatedAccountOrdersRoute,
   } as any)
+const AuthenticatedAdminProductsProductIdRoute =
+  AuthenticatedAdminProductsProductIdRouteImport.update({
+    id: '/$productId',
+    path: '/$productId',
+    getParentRoute: () => AuthenticatedAdminProductsRoute,
+  } as any)
 const AuthenticatedAdminProductsNewRoute =
   AuthenticatedAdminProductsNewRouteImport.update({
     id: '/new',
@@ -364,6 +371,7 @@ export interface FileRoutesByFullPath {
   '/account/': typeof AuthenticatedAccountIndexRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/account/orders/$orderId': typeof AuthenticatedAccountOrdersOrderIdRoute
+  '/admin/products/$productId': typeof AuthenticatedAdminProductsProductIdRoute
   '/admin/products/new': typeof AuthenticatedAdminProductsNewRoute
   '/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
@@ -410,6 +418,7 @@ export interface FileRoutesByTo {
   '/api/public/health': typeof ApiPublicHealthRoute
   '/account': typeof AuthenticatedAccountIndexRoute
   '/account/orders/$orderId': typeof AuthenticatedAccountOrdersOrderIdRoute
+  '/admin/products/$productId': typeof AuthenticatedAdminProductsProductIdRoute
   '/admin/products/new': typeof AuthenticatedAdminProductsNewRoute
   '/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
@@ -461,6 +470,7 @@ export interface FileRoutesById {
   '/_authenticated/account/': typeof AuthenticatedAccountIndexRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/account/orders/$orderId': typeof AuthenticatedAccountOrdersOrderIdRoute
+  '/_authenticated/admin/products/$productId': typeof AuthenticatedAdminProductsProductIdRoute
   '/_authenticated/admin/products/new': typeof AuthenticatedAdminProductsNewRoute
   '/_authenticated/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/_authenticated/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
@@ -511,6 +521,7 @@ export interface FileRouteTypes {
     | '/account/'
     | '/admin/'
     | '/account/orders/$orderId'
+    | '/admin/products/$productId'
     | '/admin/products/new'
     | '/admin/settings/kbz-pay'
     | '/checkout/success/$orderId'
@@ -557,6 +568,7 @@ export interface FileRouteTypes {
     | '/api/public/health'
     | '/account'
     | '/account/orders/$orderId'
+    | '/admin/products/$productId'
     | '/admin/products/new'
     | '/admin/settings/kbz-pay'
     | '/checkout/success/$orderId'
@@ -607,6 +619,7 @@ export interface FileRouteTypes {
     | '/_authenticated/account/'
     | '/_authenticated/admin/'
     | '/_authenticated/account/orders/$orderId'
+    | '/_authenticated/admin/products/$productId'
     | '/_authenticated/admin/products/new'
     | '/_authenticated/admin/settings/kbz-pay'
     | '/_authenticated/checkout/success/$orderId'
@@ -943,6 +956,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountOrdersOrderIdRouteImport
       parentRoute: typeof AuthenticatedAccountOrdersRoute
     }
+    '/_authenticated/admin/products/$productId': {
+      id: '/_authenticated/admin/products/$productId'
+      path: '/$productId'
+      fullPath: '/admin/products/$productId'
+      preLoaderRoute: typeof AuthenticatedAdminProductsProductIdRouteImport
+      parentRoute: typeof AuthenticatedAdminProductsRoute
+    }
     '/_authenticated/admin/products/new': {
       id: '/_authenticated/admin/products/new'
       path: '/new'
@@ -1011,11 +1031,14 @@ const AuthenticatedAccountRouteWithChildren =
   AuthenticatedAccountRoute._addFileChildren(AuthenticatedAccountRouteChildren)
 
 interface AuthenticatedAdminProductsRouteChildren {
+  AuthenticatedAdminProductsProductIdRoute: typeof AuthenticatedAdminProductsProductIdRoute
   AuthenticatedAdminProductsNewRoute: typeof AuthenticatedAdminProductsNewRoute
 }
 
 const AuthenticatedAdminProductsRouteChildren: AuthenticatedAdminProductsRouteChildren =
   {
+    AuthenticatedAdminProductsProductIdRoute:
+      AuthenticatedAdminProductsProductIdRoute,
     AuthenticatedAdminProductsNewRoute: AuthenticatedAdminProductsNewRoute,
   }
 

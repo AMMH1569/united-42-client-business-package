@@ -121,8 +121,10 @@ function AdminProducts() {
               </div>
 
               <div className="flex gap-2 mt-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button variant="outline" size="sm" className="flex-1 h-8 text-[10px] uppercase font-bold tracking-widest">
-                  <Edit className="h-3 w-3 mr-1" /> Edit
+                <Button variant="outline" size="sm" className="flex-1 h-8 text-[10px] uppercase font-bold tracking-widest" asChild>
+                  <Link to="/admin/products/$productId" params={{ productId: product.slug }}>
+                    <Edit className="h-3 w-3 mr-1" /> Edit
+                  </Link>
                 </Button>
                 <Button variant="outline" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10 border-red-500/20">
                   <Trash2 className="h-3 w-3" />
