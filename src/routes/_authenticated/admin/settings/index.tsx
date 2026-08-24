@@ -128,6 +128,8 @@ function AdminSettingsPage() {
               </div>
             </div>
           </CardContent>
+        </Card>
+
         <Card className="bg-background/50 border-primary/10">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
