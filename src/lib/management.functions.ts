@@ -9,33 +9,45 @@ import { Database } from "@/integrations/supabase/types";
 export const getDashboardStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ context }) => {
-    // Get confirmed/delivered orders for revenue calculation
-    // We only count revenue from confirmed payments or delivered orders
-    const { data: revenueData } = await context.supabase
+    // 1. Total Revenue: Sum of total_amount from confirmed/delivered orders
+    // Use coalesce to handle potential nulls in total_amount
+    const { data: revenueResult, error: revError } = await context.supabase
       .from("orders")
-      .select("total_amount_usd")
+      .select("total_amount")
       .in("status", ["payment_confirmed", "processing", "shipped", "delivered"]);
-      
-    // Active orders are those that are not completed, cancelled, or rejected
-    const { count: activeOrdersCount } = await context.supabase
+    
+    if (revError) console.error("Revenue fetch error:", revError);
+    const totalRevenue = revenueResult?.reduce((sum: number, order: any) => sum + (Number(order.total_amount) || 0), 0) || 0;
+
+    // 2. Active Orders: Not delivered, cancelled, or rejected
+    const { count: activeOrdersCount, error: activeError } = await context.supabase
       .from("orders")
       .select("id", { count: "exact", head: true })
       .not("status", "in", '("delivered", "cancelled", "rejected")');
+    
+    if (activeError) console.error("Active orders fetch error:", activeError);
 
-    const { count: productsCount } = await context.supabase
+    // 3. Total Products: Head count of all products
+    const { count: productsCount, error: prodError } = await context.supabase
       .from("products")
       .select("id", { count: "exact", head: true });
       
-    const { count: customersCount } = await context.supabase
+    if (prodError) console.error("Products count fetch error:", prodError);
+
+    // 4. Total Customers: Head count of all profiles
+    const { count: customersCount, error: custError } = await context.supabase
       .from("profiles")
       .select("id", { count: "exact", head: true });
     
-    // Fetch low stock threshold from settings or use default 10
+    if (custError) console.error("Customers count fetch error:", custError);
+    
+    // 5. Inventory Alerts: Low stock and Out of stock
+    // Fetch low stock threshold from settings or default to 10
     const { data: settingsData } = await context.supabase
       .from("admin_settings" as any)
       .select("value")
       .eq("key", "low_stock_threshold")
-      .single();
+      .maybeSingle();
     
     const threshold = settingsData?.value ? parseInt(settingsData.value) : 10;
     
@@ -50,16 +62,25 @@ export const getDashboardStats = createServerFn({ method: "GET" })
       .select("id", { count: "exact", head: true })
       .eq("stock_quantity", 0);
     
-    const { data: recentOrders } = await context.supabase.from("orders")
-      .select("*, profiles(full_name)")
+    // 6. Recent Orders: Detailed information for the table
+    const { data: recentOrders, error: recentError } = await context.supabase
+      .from("orders")
+      .select(`
+        id, 
+        order_number, 
+        status, 
+        total_amount, 
+        created_at, 
+        profiles(full_name)
+      `)
       .order("created_at", { ascending: false })
       .limit(5);
+
+    if (recentError) console.error("Recent orders fetch error:", recentError);
 
     const { data: pendingPayments } = await context.supabase.from("orders")
       .select("id")
       .eq("payment_status", "pending");
-
-    const totalRevenue = revenueData?.reduce((sum: number, order: any) => sum + (order.total_amount_usd || 0), 0) || 0;
 
     return {
       totalOrders: activeOrdersCount || 0,

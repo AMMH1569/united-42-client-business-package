@@ -53,7 +53,7 @@ function AdminDashboard() {
       description: "Registered profiles"
     },
     { 
-      label: "Products", 
+      label: "Total Products", 
       value: stats.productsCount, 
       icon: Package, 
       color: "text-amber-500",
@@ -106,6 +106,7 @@ function AdminDashboard() {
                 <thead className="border-b bg-muted/30">
                   <tr>
                     <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Order</th>
+                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Customer</th>
                     <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Status</th>
                     <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Total</th>
                     <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Date</th>
@@ -115,12 +116,13 @@ function AdminDashboard() {
                   {stats.recentOrders.map((order: any) => (
                     <tr key={order.id} className="hover:bg-muted/20 transition-colors">
                       <td className="px-6 py-4 font-bold">{order.order_number || order.id.slice(0, 8)}</td>
+                      <td className="px-6 py-4">{order.profiles?.full_name || "Guest"}</td>
                       <td className="px-6 py-4 capitalize">
                         <Badge variant="outline" className="text-[9px] font-bold px-1.5 py-0 h-4">
                           {order.status}
                         </Badge>
                       </td>
-                      <td className="px-6 py-4">{formatCurrency(order.total_amount_usd || order.total_amount)}</td>
+                      <td className="px-6 py-4 font-bold">{formatCurrency(order.total_amount)}</td>
                       <td className="px-6 py-4 text-muted-foreground">
                         {format(new Date(order.created_at), "MMM d")}
                       </td>
