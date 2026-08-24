@@ -1,11 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getProducts } from "@/lib/catalog.functions";
-import { createProduct, updateProduct } from "@/lib/management.functions";
+import { useSuspenseQuery, useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { getProducts, getBrands, getCategories } from "@/lib/catalog.functions";
+import { createProduct, updateProduct, deleteProduct } from "@/lib/management.functions";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { formatCurrency, cn } from "@/lib/utils";
 import { 
   Plus, 
@@ -16,11 +19,12 @@ import {
   Trash2, 
   Image as ImageIcon,
   CheckCircle2,
-  XCircle
+  XCircle,
+  Save,
+  Loader2
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { deleteProduct } from "@/lib/management.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/products")({
   component: AdminProducts,
@@ -28,6 +32,64 @@ export const Route = createFileRoute("/_authenticated/admin/products")({
 
 function AdminProducts() {
   const queryClient = useQueryClient();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [formData, setFormData] = useState({
+    name: "",
+    sku: "",
+    description: "",
+    base_price_usd: 0,
+    retail_price_usd: 0,
+    wholesale_price_usd: 0,
+    min_wholesale_qty: 24,
+    stock_quantity: 0,
+    brand_id: "",
+    category_id: "",
+    origin: "",
+    volume_ml: 750,
+    abv: 40,
+    image_url: "",
+  });
+
+  const { data: brands } = useQuery({
+    queryKey: ["catalog", "brands"],
+    queryFn: () => getBrands(),
+  });
+
+  const { data: categories } = useQuery({
+    queryKey: ["catalog", "categories"],
+    queryFn: () => getCategories(),
+  });
+
+  const createMutation = useMutation({
+    mutationFn: createProduct,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
+      queryClient.invalidateQueries({ queryKey: ["catalog"] });
+      toast.success("Product created successfully");
+      setIsDialogOpen(false);
+      setFormData({
+        name: "",
+        sku: "",
+        description: "",
+        base_price_usd: 0,
+        retail_price_usd: 0,
+        wholesale_price_usd: 0,
+        min_wholesale_qty: 24,
+        stock_quantity: 0,
+        brand_id: "",
+        category_id: "",
+        origin: "",
+        volume_ml: 750,
+        abv: 40,
+        image_url: "",
+      });
+    },
+    onError: (err: any) => {
+      toast.error(err.message || "Failed to create product");
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: (vars: { id: string }) => deleteProduct({ data: vars }),
     onSuccess: () => {
@@ -38,7 +100,19 @@ function AdminProducts() {
       toast.error(error.message || "Failed to delete product");
     }
   });
-  const [searchTerm, setSearchTerm] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    createMutation.mutate({ data: formData as any });
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value, type } = e.target as HTMLInputElement;
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === "number" ? parseFloat(value) : value
+    }));
+  };
 
   const { data } = useSuspenseQuery({
     queryKey: ["admin", "products", searchTerm],
@@ -59,11 +133,91 @@ function AdminProducts() {
           <h2 className="text-3xl font-serif">Product Management</h2>
           <p className="text-muted-foreground">Manage your luxury beverage catalog</p>
         </div>
-        <Button className="gap-2" asChild>
-          <Link to="/admin/products/new">
-            <Plus className="h-4 w-4" /> Add Product
-          </Link>
-        </Button>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="gap-2">
+              <Plus className="h-4 w-4" /> Add Product
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[600px] bg-background border-primary/10 max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Add New Product</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Product Name</Label>
+                  <Input id="name" name="name" required value={formData.name} onChange={handleChange} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="sku">SKU</Label>
+                  <Input id="sku" name="sku" required value={formData.sku} onChange={handleChange} />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea id="description" name="description" value={formData.description} onChange={handleChange} />
+              </div>
+              <div className="grid grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="base_price_usd">Base Price (USD)</Label>
+                  <Input id="base_price_usd" name="base_price_usd" type="number" step="0.01" required value={formData.base_price_usd} onChange={handleChange} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="stock_quantity">Stock</Label>
+                  <Input id="stock_quantity" name="stock_quantity" type="number" required value={formData.stock_quantity} onChange={handleChange} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="volume_ml">Volume (ml)</Label>
+                  <Input id="volume_ml" name="volume_ml" type="number" value={formData.volume_ml} onChange={handleChange} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="brand_id">Brand</Label>
+                  <select
+                    id="brand_id"
+                    name="brand_id"
+                    className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                    value={formData.brand_id}
+                    onChange={(e) => setFormData(prev => ({ ...prev, brand_id: e.target.value }))}
+                  >
+                    <option value="">Select Brand</option>
+                    {brands?.map((b: any) => (
+                      <option key={b.id} value={b.id}>{b.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="category_id">Category</Label>
+                  <select
+                    id="category_id"
+                    name="category_id"
+                    className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                    value={formData.category_id}
+                    onChange={(e) => setFormData(prev => ({ ...prev, category_id: e.target.value }))}
+                  >
+                    <option value="">Select Category</option>
+                    {categories?.map((c: any) => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="image_url">Image URL</Label>
+                <Input id="image_url" name="image_url" value={formData.image_url} onChange={handleChange} />
+              </div>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+                <Button type="submit" disabled={createMutation.isPending}>
+                  {createMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+                  Create Product
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="flex items-center gap-2">
