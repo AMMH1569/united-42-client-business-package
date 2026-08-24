@@ -208,6 +208,7 @@ export const removeFromCart = createServerFn({ method: "POST" })
   .inputValidator((data) => z.string().parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: cartItemId, context }) => {
+    const supabase = context.supabase;
     const { error } = await supabase
       .from("cart_items")
       .delete()
