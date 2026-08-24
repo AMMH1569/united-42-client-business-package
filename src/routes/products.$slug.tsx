@@ -12,8 +12,54 @@ import { formatMMK, convertUsdToMmk, getCurrentExchangeRate } from "@/lib/commer
 
 
 export const Route = createFileRoute("/products/$slug")({
+  head: ({ loaderData }) => {
+    const { product } = loaderData as any;
+    const title = `${product.name} | ${product.brand?.name || 'United 42'}`;
+    const description = product.description?.substring(0, 160);
+    const price = product.retail_price_usd || product.base_price_usd;
+    const imageUrl = product.images?.[0]?.image_url;
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "product" },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(imageUrl ? [
+          { property: "og:image", content: imageUrl },
+          { name: "twitter:image", content: imageUrl }
+        ] : []),
+      ],
+      script: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org/",
+            "@type": "Product",
+            "name": product.name,
+            "image": imageUrl ? [imageUrl] : [],
+            "description": product.description,
+            "sku": product.sku,
+            "brand": {
+              "@type": "Brand",
+              "name": product.brand?.name
+            },
+            "offers": {
+              "@type": "Offer",
+              "url": `https://united42.lovable.app/products/${product.slug}`,
+              "priceCurrency": "USD",
+              "price": price,
+              "availability": product.stock_quantity > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
+            }
+          })
+        }
+      ]
+    };
+  },
   loader: async ({ params, context }) => {
-    await context.queryClient.ensureQueryData({
+    return await context.queryClient.ensureQueryData({
       queryKey: ["product", params.slug],
       queryFn: () => getProductBySlug({ data: params.slug }),
     });

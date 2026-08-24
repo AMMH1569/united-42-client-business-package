@@ -4,8 +4,24 @@ import { getCategoryBySlug } from "@/lib/catalog.functions";
 import { ProductCard } from "@/components/catalog/ProductCard";
 
 export const Route = createFileRoute("/categories/$slug")({
+  head: ({ loaderData }) => {
+    const { category } = loaderData as any;
+    const title = `${category.name} | Premium Spirits Category | UNITED 42`;
+    const description = category.description || `Browse our premium collection of ${category.name} at UNITED 42.`;
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(category.image_url ? [{ property: "og:image", content: category.image_url }] : []),
+      ],
+    };
+  },
   loader: async ({ params, context }) => {
-    await context.queryClient.ensureQueryData({
+    return await context.queryClient.ensureQueryData({
       queryKey: ["category", params.slug],
       queryFn: () => getCategoryBySlug({ data: params.slug }),
     });
