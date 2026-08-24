@@ -47,8 +47,6 @@ export const getOrCreateCart = createServerFn({ method: "GET" })
     }
 
     return cart;
-
-    return cart;
   });
 
 export const addToCart = createServerFn({ method: "POST" })
