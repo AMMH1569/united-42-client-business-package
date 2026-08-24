@@ -50,9 +50,10 @@ function AdminLoginPage() {
         await supabase.auth.signOut();
         throw new Error("Invalid admin credentials. Please check your email and password.");
       }
-
+      
+      console.log("Admin auth successful, navigating to /admin/dashboard");
       toast.success("Admin access granted");
-      navigate({ to: "/admin" });
+      navigate({ to: "/admin/dashboard" });
     } catch (error: any) {
       toast.error(error.message);
     } finally {
