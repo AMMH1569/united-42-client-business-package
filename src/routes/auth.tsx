@@ -30,7 +30,7 @@ function AuthPage() {
           password,
         });
         if (error) throw error;
-        toast.success("Logged in successfully");
+        toast.success("Sign in successful");
       } else {
         const { error } = await supabase.auth.signUp({
           email,
