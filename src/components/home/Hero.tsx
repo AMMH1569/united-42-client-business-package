@@ -35,7 +35,7 @@ Please think step-by-step in order to resolve it.
 Error: Failed to fetch cart: permission denied for table carts (Code: 42501)
 
 {
-  "timestamp": 1787583390104,
+  "timestamp": 1787583470766,
   "error_type": "RUNTIME_ERROR",
   "filename": "http://localhost:8080/_serverFn/eyJmaWxlIjoiL3NyYy9saWIvY2FydC5mdW5jdGlvbnMudHM_dHNzLXNlcnZlcmZuLXNwbGl0IiwiZXhwb3J0IjoiZ2V0Q2FydF9jcmVhdGVTZXJ2ZXJGbl9oYW5kbGVyIn0",
   "lineno": 0,
