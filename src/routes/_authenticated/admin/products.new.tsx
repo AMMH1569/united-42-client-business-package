@@ -39,7 +39,7 @@ function NewProductPage() {
       toast.success("Product created successfully");
       navigate({ to: "/admin/products" });
     },
-    error: (err: any) => {
+    onError: (err: any) => {
       toast.error(err.message || "Failed to create product");
     },
   });
