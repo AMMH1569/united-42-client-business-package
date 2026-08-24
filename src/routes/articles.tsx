@@ -8,14 +8,15 @@ import { Badge } from "@/components/ui/badge";
 export const Route = createFileRoute("/articles")({
   head: () => ({
     meta: [
-      { title: "Journal & Guides | UNITED 42" },
-      { name: "description", content: "Educational guides, brand stories, and beverage industry announcements from UNITED 42 Myanmar." },
-      { property: "og:title", content: "Journal | UNITED 42" },
+      { title: "Journal | Premium Spirits & Beverage Insights | UNITED 42" },
+      { name: "description", content: "Educational guides, brand stories, and the latest announcements from the world of premium spirits at UNITED 42." },
+      { property: "og:title", content: "UNITED 42 Journal" },
+      { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData({
+    return await context.queryClient.ensureQueryData({
       queryKey: ["articles"],
       queryFn: () => getArticles({ data: { limit: 12 } }),
     });

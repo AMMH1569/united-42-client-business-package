@@ -37,6 +37,15 @@ const shopSearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/shop")({
+  head: () => ({
+    meta: [
+      { title: "Premium Spirits & Beverages Shop | UNITED 42" },
+      { name: "description", content: "Discover an exclusive collection of international premium spirits, fine wines, and luxury beverages in Myanmar. Retail and wholesale available." },
+      { property: "og:title", content: "UNITED 42 | Premium Beverage Catalog" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ]
+  }),
   validateSearch: (search) => shopSearchSchema.parse(search),
   loaderDeps: ({ search }) => ({ search }),
   loader: async ({ context, deps: { search } }) => {
@@ -54,19 +63,11 @@ export const Route = createFileRoute("/shop")({
       page: search.page,
       pageSize: 12,
     };
-    await context.queryClient.ensureQueryData({
+    return await context.queryClient.ensureQueryData({
       queryKey: ["products", filters],
       queryFn: () => getProducts({ data: filters }),
     });
   },
-  head: () => ({
-    meta: [
-      { title: "Shop Premium Spirits & Wines | UNITED 42" },
-      { name: "description", content: "Explore the full collection of international spirits, whiskies, and wines at UNITED 42. Retail and wholesale options available." },
-      { property: "og:title", content: "Shop Premium Spirits & Wines | UNITED 42" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
   component: Shop,
 });
 

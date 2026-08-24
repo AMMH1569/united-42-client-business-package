@@ -186,43 +186,58 @@ export type Database = {
       }
       articles: {
         Row: {
+          article_type: string | null
           author_id: string | null
+          author_name: string | null
           category_id: string | null
           content: string | null
           created_at: string | null
           excerpt: string | null
           featured_image: string | null
           id: string
+          keywords: string[] | null
           published: boolean | null
           published_at: string | null
+          seo_description: string | null
+          seo_title: string | null
           slug: string
           title: string
           updated_at: string | null
         }
         Insert: {
+          article_type?: string | null
           author_id?: string | null
+          author_name?: string | null
           category_id?: string | null
           content?: string | null
           created_at?: string | null
           excerpt?: string | null
           featured_image?: string | null
           id?: string
+          keywords?: string[] | null
           published?: boolean | null
           published_at?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
           slug: string
           title: string
           updated_at?: string | null
         }
         Update: {
+          article_type?: string | null
           author_id?: string | null
+          author_name?: string | null
           category_id?: string | null
           content?: string | null
           created_at?: string | null
           excerpt?: string | null
           featured_image?: string | null
           id?: string
+          keywords?: string[] | null
           published?: boolean | null
           published_at?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
           slug?: string
           title?: string
           updated_at?: string | null
@@ -375,6 +390,81 @@ export type Database = {
           seo_description?: string | null
           seo_title?: string | null
           slug?: string
+        }
+        Relationships: []
+      }
+      collection_products: {
+        Row: {
+          collection_id: string
+          created_at: string | null
+          id: string
+          product_id: string
+          sort_order: number | null
+        }
+        Insert: {
+          collection_id: string
+          created_at?: string | null
+          id?: string
+          product_id: string
+          sort_order?: number | null
+        }
+        Update: {
+          collection_id?: string
+          created_at?: string | null
+          id?: string
+          product_id?: string
+          sort_order?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "collection_products_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collection_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      collections: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          image_url: string | null
+          is_published: boolean | null
+          name: string
+          slug: string
+          type: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_published?: boolean | null
+          name: string
+          slug: string
+          type?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_published?: boolean | null
+          name?: string
+          slug?: string
+          type?: string | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -1052,39 +1142,117 @@ export type Database = {
         }
         Relationships: []
       }
+      promotion_categories: {
+        Row: {
+          category_id: string
+          created_at: string | null
+          id: string
+          promotion_id: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string | null
+          id?: string
+          promotion_id: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string | null
+          id?: string
+          promotion_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotion_categories_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotion_categories_promotion_id_fkey"
+            columns: ["promotion_id"]
+            isOneToOne: false
+            referencedRelation: "promotions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      promotion_products: {
+        Row: {
+          created_at: string | null
+          id: string
+          product_id: string
+          promotion_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          product_id: string
+          promotion_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          product_id?: string
+          promotion_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotion_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotion_products_promotion_id_fkey"
+            columns: ["promotion_id"]
+            isOneToOne: false
+            referencedRelation: "promotions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       promotions: {
         Row: {
           active: boolean | null
           created_at: string | null
           description: string | null
+          discount_config: Json | null
           expires_at: string | null
           id: string
           image_url: string | null
           link_url: string | null
           starts_at: string | null
           title: string
+          updated_at: string | null
         }
         Insert: {
           active?: boolean | null
           created_at?: string | null
           description?: string | null
+          discount_config?: Json | null
           expires_at?: string | null
           id?: string
           image_url?: string | null
           link_url?: string | null
           starts_at?: string | null
           title: string
+          updated_at?: string | null
         }
         Update: {
           active?: boolean | null
           created_at?: string | null
           description?: string | null
+          discount_config?: Json | null
           expires_at?: string | null
           id?: string
           image_url?: string | null
           link_url?: string | null
           starts_at?: string | null
           title?: string
+          updated_at?: string | null
         }
         Relationships: []
       }

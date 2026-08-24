@@ -10,14 +10,31 @@ export const Route = createFileRoute("/articles/$slug")({
     const data = loaderData as any;
     return {
       meta: [
-        { title: `${data?.seo_title || data?.title || 'Article'} | UNITED 42` },
+        { title: `${data?.seo_title || data?.title || 'Article'} | Journal | UNITED 42` },
         { name: "description", content: data?.seo_description || data?.excerpt },
         { name: "keywords", content: data?.keywords?.join(", ") },
         { property: "og:title", content: data?.title },
         { property: "og:description", content: data?.excerpt },
         { property: "og:image", content: data?.featured_image },
+        { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
       ],
+      script: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": data?.title,
+            "image": data?.featured_image ? [data?.featured_image] : [],
+            "datePublished": data?.published_at,
+            "author": [{
+              "@type": "Person",
+              "name": data?.author || "United 42 Editorial"
+            }]
+          })
+        }
+      ]
     };
   },
   loader: async ({ params, context }) => {

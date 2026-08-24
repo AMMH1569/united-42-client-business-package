@@ -4,8 +4,24 @@ import { getBrandBySlug } from "@/lib/catalog.functions";
 import { ProductCard } from "@/components/catalog/ProductCard";
 
 export const Route = createFileRoute("/brands/$slug")({
+  head: ({ loaderData }) => {
+    const { brand } = loaderData as any;
+    const title = `${brand.name} - Premium Spirits | UNITED 42`;
+    const description = brand.description || `Explore the finest selection of spirits from ${brand.name} at UNITED 42.`;
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(brand.logo_url ? [{ property: "og:image", content: brand.logo_url }] : []),
+      ],
+    };
+  },
   loader: async ({ params, context }) => {
-    await context.queryClient.ensureQueryData({
+    return await context.queryClient.ensureQueryData({
       queryKey: ["brand", params.slug],
       queryFn: () => getBrandBySlug({ data: params.slug }),
     });

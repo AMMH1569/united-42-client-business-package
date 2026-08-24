@@ -10,10 +10,13 @@ export const Route = createFileRoute("/collections/$slug")({
     const data = loaderData as any;
     return {
       meta: [
-        { title: `${data?.name || 'Collection'} | UNITED 42` },
-        { name: "description", content: data?.description || "Curated premium beverage collections." },
+        { title: `${data?.name || 'Collection'} | Curated Selection | UNITED 42` },
+        { name: "description", content: data?.description || "Curated premium beverage collections from the master merchants at UNITED 42 Myanmar." },
         { property: "og:title", content: data?.name },
+        { property: "og:description", content: data?.description },
+        { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
+        ...(data?.image_url ? [{ property: "og:image", content: data.image_url }] : []),
       ],
     };
   },
