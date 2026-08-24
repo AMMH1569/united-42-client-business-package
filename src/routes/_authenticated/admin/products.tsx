@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/admin/products")({
 function AdminProducts() {
   const queryClient = useQueryClient();
   const deleteMutation = useMutation({
-    mutationFn: deleteProduct,
+    mutationFn: (vars: { id: string }) => deleteProduct({ data: vars }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
       toast.success("Product deleted successfully");
