@@ -27,33 +27,29 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Connect /admin/login to the EXISTING authentication and database architecture.
+                                            Protect the entire existing UNITED 42 admin area.
 
-When the administrator submits the Admin Login form:
+Every route beginning with:
 
-Validate the credentials securely.
+/admin/*
 
-Authenticate the user using the existing authentication system.
+must require an authenticated user with the admin role.
 
-Verify that the authenticated user has the admin role.
+If a user is not authenticated:
 
-Only then allow access to the admin dashboard.
+redirect to:
 
-Do not trust client-side variables such as isAdmin=true.
+/admin/login
 
-Do not hardcode credentials.
+If a normal customer is authenticated but does not have the admin role:
 
-Do not expose passwords in frontend code.
+deny access and do not expose admin data.
 
-Do not store passwords in localStorage.
+Protect the authorization on the server side, not only in the frontend.
 
-If credentials are invalid, remain on /admin/login and show:
+Do not rely only on hiding admin links.
 
-“Invalid admin credentials. Please check your email and password.”
-
-Do not expose database errors or internal server errors.
-
-A normal customer account must NOT receive admin permissions.
+Do not change customer routes or customer permissions.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
