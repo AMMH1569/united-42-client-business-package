@@ -113,6 +113,7 @@ export const getCart = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const userId = context.userId;
+    const supabase = context.supabase;
 
     const { data: cart, error: fetchError } = await supabase
       .from("carts")
