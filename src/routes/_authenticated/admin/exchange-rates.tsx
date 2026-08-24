@@ -109,7 +109,7 @@ function ExchangeRateAdmin() {
                   </div>
                   <div className="flex items-center gap-2">
                     <User className="h-4 w-4 text-accent/60" />
-                    <span>By: {currentRate.updated_by}</span>
+                    <span>By: {currentRate.profiles?.full_name || "Admin"}</span>
                   </div>
                 </div>
               )}
@@ -214,9 +214,9 @@ function ExchangeRateAdmin() {
                       <td className="px-8 py-6 text-sm">
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 rounded-full bg-accent/20 flex items-center justify-center text-[10px] font-bold text-accent">
-                            {rate.updated_by?.charAt(0) || "A"}
+                            {(rate.profiles?.full_name || "Admin").charAt(0)}
                           </div>
-                          {rate.updated_by}
+                          {rate.profiles?.full_name || "Admin"}
                         </div>
                       </td>
                       <td className="px-8 py-6 text-sm text-muted-foreground">

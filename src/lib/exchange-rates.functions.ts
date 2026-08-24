@@ -12,7 +12,7 @@ export const getExchangeRateHistory = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("exchange_rates")
-      .select("*")
+      .select("*, profiles(full_name)")
       .order("updated_at", { ascending: false });
 
     if (error) throw new Error(error.message);
