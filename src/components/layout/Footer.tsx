@@ -40,9 +40,9 @@ export function Footer() {
             <ul className="space-y-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
               <li><Link to="/about" className="hover:text-accent transition-colors">About UNITED 42</Link></li>
               <li><Link to="/contact" className="hover:text-accent transition-colors">Contact Us</Link></li>
-              <li><Link to="/about" className="hover:text-accent transition-colors">FAQ</Link></li>
-              <li><Link to="/about" className="hover:text-accent transition-colors">Privacy Policy</Link></li>
-              <li><Link to="/about" className="hover:text-accent transition-colors">Terms of Service</Link></li>
+              <li><Link to="/faq" className="hover:text-accent transition-colors">FAQ</Link></li>
+              <li><Link to="/privacy-policy" className="hover:text-accent transition-colors">Privacy Policy</Link></li>
+              <li><Link to="/terms-of-service" className="hover:text-accent transition-colors">Terms of Service</Link></li>
             </ul>
           </div>
 
