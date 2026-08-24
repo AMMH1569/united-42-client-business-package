@@ -274,9 +274,17 @@ export const createProduct = createServerFn({ method: "POST" })
       .replace(/[\s_-]+/g, '-')
       .replace(/^-+|-+$/g, '');
 
+    // Convert empty strings for UUID fields to null to avoid "invalid input syntax for type uuid"
+    const productData = {
+      ...data,
+      slug,
+      brand_id: data.brand_id && data.brand_id.trim() !== "" ? data.brand_id : null,
+      category_id: data.category_id && data.category_id.trim() !== "" ? data.category_id : null,
+    };
+
     const { data: product, error } = await context.supabase
       .from("products")
-      .insert({ ...data, slug } as any)
+      .insert(productData as any)
       .select()
       .maybeSingle();
 
