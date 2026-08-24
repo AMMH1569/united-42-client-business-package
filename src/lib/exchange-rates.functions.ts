@@ -12,7 +12,7 @@ export const getExchangeRateHistory = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("exchange_rates")
-      .select("*")
+      .select("*, profiles(full_name)")
       .order("updated_at", { ascending: false });
 
     if (error) throw new Error(error.message);
@@ -23,12 +23,6 @@ export const createExchangeRate = createServerFn({ method: "POST" })
   .inputValidator((data) => rateSchema.parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
-    const { data: profile } = await context.supabase
-      .from("profiles")
-      .select("full_name")
-      .eq("id", context.userId)
-      .single();
-
     const { data: newRate, error } = await context.supabase
       .from("exchange_rates")
       .insert({

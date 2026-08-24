@@ -28,22 +28,71 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            For the code present, I get the error below.
+                                            Fix the runtime error causing the blank screen.
 
-Please think step-by-step in order to resolve it.
-\`\`\`
-Error: invalid input syntax for type uuid: "Admin"
+CURRENT ERROR:
 
-{
-  "timestamp": 1787552740228,
-  "error_type": "RUNTIME_ERROR",
-  "filename": "http://localhost:8080/_serverFn/eyJmaWxlIjoiL3NyYy9saWIvZXhjaGFuZ2UtcmF0ZXMuZnVuY3Rpb25zLmpzP3Rzcy1zZXJ2ZXJmbi1zcGxpdCIsImV4cG9ydCI6ImNyZWF0ZUV4Y2hhbmdlUmF0ZV9jcmVhdGVTZXJ2ZXJGbl9oYW5kbGVyIn0",
-  "lineno": 0,
-  "colno": 0,
-  "stack": "Error: invalid input syntax for type uuid: \\"Admin\\"\\n    at Object.eval (/dev-server/src/lib/exchange-rates.functions.js:39:15)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\\n    at async server (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:944:24)\\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)\\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)\\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\\n    at async AsyncFunction.__executeServer (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:212:20)\\n    at async eval (/dev-server/node_modules/@tanstack/start-server-core/src/server-functions-handler.ts:159:16)",
-  "has_blank_screen": true
-}
-\`\`\``}
+invalid input syntax for type uuid: "Admin"
+
+The stack trace points to:
+
+src/lib/exchange-rates.functions.js
+
+around line 39, inside the createExchangeRate server function.
+
+IMPORTANT:
+
+Do not modify the homepage.
+
+Do not modify the Hero section.
+
+Do not redesign the admin panel.
+
+Do not create mock data.
+
+Do not disable database security.
+
+Do not write this instruction into the website.
+
+Only fix the underlying runtime error.
+
+Inspect src/lib/exchange-rates.functions.js and the database schema used by the Exchange Rates feature.
+
+Find the field that expects a UUID but is currently receiving the string "Admin".
+
+Fix the data flow so that:
+
+UUID database fields receive the authenticated user's real UUID.
+
+Display values such as "Admin" are never sent into UUID columns.
+
+The authenticated admin session is used to obtain the correct user ID.
+
+The existing Exchange Rate functionality continues to work.
+
+The existing database schema is respected.
+
+Also inspect the caller of createExchangeRate to determine why "Admin" is being passed.
+
+Do not simply cast "Admin" to a UUID.
+Do not hardcode a UUID.
+Do not change the database column from UUID to text just to hide the error.
+
+After fixing the problem, verify:
+
+The Exchange Rate page loads without a runtime error.
+
+Creating an exchange rate works.
+
+The authenticated admin's actual UUID is stored in the appropriate UUID field.
+
+The UI may continue displaying "Admin" as a human-readable name, but that display value must remain separate from the database UUID.
+
+The blank-screen error is gone.
+
+Existing Exchange Rate records continue to load correctly.
+
+Only fix the UUID/data-type mismatch and related blank-screen runtime error.`}
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
