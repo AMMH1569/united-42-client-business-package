@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getPromotions } from "@/lib/content.functions";
-import { createPromotion, updatePromotion } from "@/lib/management.functions";
+import { createPromotion, updatePromotion, deletePromotion } from "@/lib/management.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
@@ -66,6 +66,15 @@ function AdminPromotionsPage() {
     }
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deletePromotion({ data: { id } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-promotions"] });
+      toast.success("Promotion deleted");
+    },
+    onError: (error: any) => toast.error(error.message)
+  });
+
   const toggleStatus = (promotion: any) => {
     updateMutation.mutate({
       data: {
@@ -74,6 +83,7 @@ function AdminPromotionsPage() {
       }
     });
   };
+
 
   const handleCreate = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -200,9 +210,18 @@ function AdminPromotionsPage() {
                       <Button variant="ghost" size="icon" onClick={() => setEditingPromotion(promo)}>
                         <Edit className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="text-destructive">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="text-destructive"
+                        onClick={() => {
+                          if(confirm("Delete this promotion?")) deleteMutation.mutate(promo.id);
+                        }}
+                        disabled={deleteMutation.isPending}
+                      >
                         <Trash2 className="w-4 h-4" />
                       </Button>
+
                     </div>
                   </TableCell>
                 </TableRow>
