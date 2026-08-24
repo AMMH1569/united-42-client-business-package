@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { deleteProduct } from "@/lib/management.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/products")({
   component: AdminProducts,
@@ -27,6 +28,16 @@ export const Route = createFileRoute("/_authenticated/admin/products")({
 
 function AdminProducts() {
   const queryClient = useQueryClient();
+  const deleteMutation = useMutation({
+    mutationFn: deleteProduct,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
+      toast.success("Product deleted successfully");
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to delete product");
+    }
+  });
   const [searchTerm, setSearchTerm] = useState("");
 
   const { data } = useSuspenseQuery({
@@ -126,7 +137,7 @@ function AdminProducts() {
                     <Edit className="h-3 w-3 mr-1" /> Edit
                   </Link>
                 </Button>
-                <Button variant="outline" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10 border-red-500/20">
+                <Button variant="outline" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10 border-red-500/20" onClick={() => deleteMutation.mutate({ id: product.id })}>
                   <Trash2 className="h-3 w-3" />
                 </Button>
               </div>
