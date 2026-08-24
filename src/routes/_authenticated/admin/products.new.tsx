@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Save, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, Loader2, ChevronDown } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useState } from "react";
@@ -143,7 +143,7 @@ function NewProductPage() {
                         ))}
                       </select>
                       <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-muted-foreground">
-                        <ArrowLeft className="h-4 w-4 rotate-270" />
+                        <ChevronDown className="h-4 w-4" />
                       </div>
                     </div>
                     {brandsError && <p className="text-[10px] text-red-500 italic">Failed to load brands</p>}
@@ -164,7 +164,7 @@ function NewProductPage() {
                         ))}
                       </select>
                       <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-muted-foreground">
-                        <ArrowLeft className="h-4 w-4 rotate-270" />
+                        <ChevronDown className="h-4 w-4" />
                       </div>
                     </div>
                     {categoriesError && <p className="text-[10px] text-red-500 italic">Failed to load categories</p>}
