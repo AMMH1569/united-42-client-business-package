@@ -27,33 +27,23 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Connect /admin/login to the EXISTING authentication and database architecture.
+                                            Verify that all requirements for UNITED 42 have been implemented correctly.
 
-When the administrator submits the Admin Login form:
+Perform an end-to-end security and functionality audit.
 
-Validate the credentials securely.
+Ensure that the Admin Login is fully integrated with the database and Supabase Auth.
 
-Authenticate the user using the existing authentication system.
+Confirm that /admin/* routes are strictly protected against unauthorized access.
 
-Verify that the authenticated user has the admin role.
+Validate that Retail and Wholesale flows correctly track inventory and use dual currency rates.
 
-Only then allow access to the admin dashboard.
+Ensure that KBZ Pay and manual payment verification are operational for administrators.
 
-Do not trust client-side variables such as isAdmin=true.
+Check that SEO metadata and Myanmar accessibility features are active.
 
-Do not hardcode credentials.
+Confirm that the AI Assistant is grounded in the provided business knowledge.
 
-Do not expose passwords in frontend code.
-
-Do not store passwords in localStorage.
-
-If credentials are invalid, remain on /admin/login and show:
-
-“Invalid admin credentials. Please check your email and password.”
-
-Do not expose database errors or internal server errors.
-
-A normal customer account must NOT receive admin permissions.
+Once verified, the system is ready for production.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
