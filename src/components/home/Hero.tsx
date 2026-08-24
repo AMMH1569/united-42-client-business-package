@@ -27,7 +27,7 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            fix background image loading
+                                            Fix the homepage background image path and asset loading so it works on every route.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
