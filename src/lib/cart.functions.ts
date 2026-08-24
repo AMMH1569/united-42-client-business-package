@@ -84,7 +84,10 @@ export const addToCart = createServerFn({ method: "POST" })
         .update({ quantity: newQty })
         .eq("id", existingItem.id);
       
-      if (error) throw new Error("Failed to update cart item");
+      if (error) {
+        console.error("Failed to update cart item:", error);
+        throw new Error(`Failed to update cart item: ${error.message} (Code: ${error.code})`);
+      }
     } else {
       const { error } = await supabase
         .from("cart_items")
