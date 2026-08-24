@@ -37,6 +37,7 @@ function AdminSettingsPage() {
     contact_email: typedSettings["contact_email"] || "support@united42.com",
     delivery_fee_mmk: typedSettings["delivery_fee_mmk"] || "5000",
     free_delivery_threshold_usd: typedSettings["free_delivery_threshold_usd"] || "100",
+    low_stock_threshold: typedSettings["low_stock_threshold"] || "10",
   });
 
 
