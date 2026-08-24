@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { getProducts, getBrands, getCategories } from "@/lib/catalog.functions";
 import { createProduct, updateProduct, deleteProduct } from "@/lib/management.functions";
@@ -32,6 +33,9 @@ export const Route = createFileRoute("/_authenticated/admin/products")({
 
 function AdminProducts() {
   const queryClient = useQueryClient();
+  const createProductFn = useServerFn(createProduct);
+  const updateProductFn = useServerFn(updateProduct);
+  const deleteProductFn = useServerFn(deleteProduct);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -63,7 +67,7 @@ function AdminProducts() {
   });
 
   const createMutation = useMutation({
-    mutationFn: createProduct,
+    mutationFn: (productData: typeof formData) => createProductFn({ data: productData }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
       queryClient.invalidateQueries({ queryKey: ["catalog"] });
@@ -92,7 +96,8 @@ function AdminProducts() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (vars: { id: string, data: any }) => updateProduct(vars),
+    mutationFn: (variables: { id: string; data: typeof formData }) =>
+      updateProductFn({ data: variables }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
       queryClient.invalidateQueries({ queryKey: ["catalog"] });
@@ -106,7 +111,7 @@ function AdminProducts() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (vars: { id: string }) => deleteProduct({ data: vars }),
+    mutationFn: (variables: { id: string }) => deleteProductFn({ data: variables }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
       toast.success("Product deleted successfully");
@@ -118,17 +123,33 @@ function AdminProducts() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const dataToSend = {
-      ...formData,
-      brand_id: formData.brand_id || null,
-      category_id: formData.category_id || null,
+      name: formData.name.trim(),
+      sku: formData.sku.trim(),
+      description: formData.description.trim(),
+      base_price_usd: formData.base_price_usd,
+      retail_price_usd: formData.retail_price_usd,
+      wholesale_price_usd: formData.wholesale_price_usd,
+      min_wholesale_qty: formData.min_wholesale_qty,
+      stock_quantity: formData.stock_quantity,
+      brand_id: formData.brand_id,
+      category_id: formData.category_id,
+      origin: formData.origin.trim(),
+      volume_ml: formData.volume_ml,
+      abv: formData.abv,
+      image_url: formData.image_url.trim(),
     };
 
     if (editingProduct) {
-      updateMutation.mutate({ id: editingProduct.id, data: dataToSend });
+      const productId = typeof editingProduct.id === "string" ? editingProduct.id.trim() : "";
+      if (!productId) {
+        toast.error("Unable to update this product because its ID is missing.");
+        return;
+      }
+      updateMutation.mutate({ id: productId, data: dataToSend });
     } else {
-      createMutation.mutate(dataToSend as any);
+      createMutation.mutate(dataToSend);
     }
   };
 
@@ -180,7 +201,7 @@ function AdminProducts() {
     const { name, value, type } = e.target as HTMLInputElement;
     setFormData(prev => ({
       ...prev,
-      [name]: type === "number" ? parseFloat(value) : value
+      [name]: type === "number" ? (value === "" ? 0 : Number(value)) : value
     }));
   };
 
