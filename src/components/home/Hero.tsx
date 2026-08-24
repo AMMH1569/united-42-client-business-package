@@ -28,22 +28,32 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            For the code present, I get the error below.
+                                            fix this error: Lovable
+# Error 1
 
-Please think step-by-step in order to resolve it.
-{"```"}
-Error: JSON object requested, multiple (or no) rows returned
-
+Error: Could not find a relationship between 'orders' and 'profiles' in the schema cache
 {"{"}
-  "timestamp": 1787542651984,
+  "timestamp": 1787543131103,
   "error_type": "RUNTIME_ERROR",
-  "filename": "http://localhost:8080/_serverFn/eyJmaWxlIjoiL3NyYy9saWIvYXV0aC5mdW5jdGlvbnMudHM_dHNzLXNlcnZlcmZuLXNwbGl0IiwiZXhwb3J0IjoiZ2V0VXNlclJvbGVfY3JlYXRlU2VydmVyRm5faGFuZGxlciJ9",
+  "filename": "http://localhost:8080/_serverFn/eyJmaWxlIjoiL3NyYy9saWIvbWFuYWdlbWVudC5mdW5jdGlvbnMudHM_dHNzLXNlcnZlcmZuLXNwbGl0IiwiZXhwb3J0IjoiZ2V0QWRtaW5PcmRlcnNfY3JlYXRlU2VydmVyRm5faGFuZGxlciJ9",
   "lineno": 0,
   "colno": 0,
-  "stack": "Error: JSON object requested, multiple (or no) rows returned\n    at Object.eval (/dev-server/src/lib/auth.functions.ts:289:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async server (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:944:24)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async AsyncFunction.__executeServer (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:212:20)\n    at async eval (/dev-server/node_modules/@tanstack/start-server-core/src/server-functions-handler.ts:148:18)\n    at async eval (/dev-server/node_modules/@tanstack/start-server-core/src/server-functions-handler.ts:81:17)\n    at async handleServerAction (/dev-server/node_modules/@tanstack/start-server-core/src/server-functions-handler.ts:418:10)",
+  "stack": "Error: Could not find a relationship between 'orders' and 'profiles' in the schema cache\n    at Object.eval (/dev-server/src/lib/management.functions.ts:172:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async server (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:944:24)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async AsyncFunction.__executeServer (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:212:20)\n    at async eval (/dev-server/node_modules/@tanstack/start-server-core/src/server-functions-handler.ts:148:18)",
   "has_blank_screen": true
 {"}"}
-{"```"}
+
+# Error 2
+
+Could not find a relationship between 'orders' and 'profiles' in the schema cache
+{"{"}
+  "timestamp": 1787543131461,
+  "error_type": "RUNTIME_ERROR",
+  "filename": "/admin/dashboard",
+  "lineno": 0,
+  "colno": 0,
+  "stack": "Error: Could not find a relationship between 'orders' and 'profiles' in the schema cache\n    at Object.deserialize (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval-plugins-DV_6bM-S.js?v=c7e1bdcd:433:10)\n    at deserializePlugin (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=c7e1bdcd:1293:74)\n    at deserialize (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=c7e1bdcd:1405:19)\n    at assignProperty (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=c7e1bdcd:1191:84)\n    at deserializeProperties (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=c7e1bdcd:1213:89)\n    at deserializeObject (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=c7e1bdcd:1218:2)\n    at deserialize (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=c7e1bdcd:1391:19)\n    at deserializeTop (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=c7e1bdcd:1423:10)\n    at fromCrossJSON (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=c7e1bdcd:2563:9)\n    at getResponse (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/@tanstack/start-client-core/dist/esm/client-rpc/serverFnFetcher.js?v=c7e1bdcd:168:14)",
+  "has_blank_screen": true
+{"}"}
         </div>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">

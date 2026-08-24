@@ -106,7 +106,7 @@ export const getInventoryHistory = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("inventory_transactions")
-      .select("*, product:products(name, sku), profiles(full_name)")
+      .select("*, product:products(name, sku)")
       .order("created_at", { ascending: false });
 
     if (error) throw new Error(error.message);
@@ -163,7 +163,7 @@ export const getAdminOrders = createServerFn({ method: "GET" })
   }).optional().parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
-    let query = context.supabase.from("orders").select("*, order_items(*), profiles(full_name)");
+    let query = context.supabase.from("orders").select("*, order_items(*)");
     
     if (data?.status) query = query.eq("status", data.status);
     if (data?.search) query = query.or(`order_number.ilike.%${data.search}%,customer_email.ilike.%${data.search}%`);
