@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as R404RouteImport } from './routes/404'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -20,6 +21,7 @@ import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PromotionsRouteImport } from './routes/promotions'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
 import { Route as WholesaleRouteImport } from './routes/wholesale'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -63,6 +65,11 @@ import { Route as AuthenticatedCheckoutSuccessOrderIdRouteImport } from './route
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R404Route = R404RouteImport.update({
+  id: '/404',
+  path: '/404',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -112,6 +119,11 @@ const PromotionsRoute = PromotionsRouteImport.update({
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnauthorizedRoute = UnauthorizedRouteImport.update({
+  id: '/unauthorized',
+  path: '/unauthorized',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WholesaleRoute = WholesaleRouteImport.update({
@@ -337,6 +349,7 @@ const AuthenticatedCheckoutSuccessOrderIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/404': typeof R404Route
   '/about': typeof AboutRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/articles': typeof ArticlesRouteWithChildren
@@ -346,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
+  '/unauthorized': typeof UnauthorizedRoute
   '/wholesale': typeof WholesaleRoute
   '/account': typeof AuthenticatedAccountRouteWithChildren
   '/cart': typeof AuthenticatedCartRoute
@@ -387,6 +401,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/404': typeof R404Route
   '/about': typeof AboutRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/articles': typeof ArticlesRouteWithChildren
@@ -396,6 +411,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
+  '/unauthorized': typeof UnauthorizedRoute
   '/wholesale': typeof WholesaleRoute
   '/cart': typeof AuthenticatedCartRoute
   '/checkout': typeof AuthenticatedCheckoutRouteWithChildren
@@ -436,6 +452,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/404': typeof R404Route
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
@@ -446,6 +463,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
+  '/unauthorized': typeof UnauthorizedRoute
   '/wholesale': typeof WholesaleRoute
   '/_authenticated/account': typeof AuthenticatedAccountRouteWithChildren
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -490,6 +508,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/404'
     | '/about'
     | '/admin'
     | '/articles'
@@ -499,6 +518,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/promotions'
     | '/shop'
+    | '/unauthorized'
     | '/wholesale'
     | '/account'
     | '/cart'
@@ -540,6 +560,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/404'
     | '/about'
     | '/admin'
     | '/articles'
@@ -549,6 +570,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/promotions'
     | '/shop'
+    | '/unauthorized'
     | '/wholesale'
     | '/cart'
     | '/checkout'
@@ -588,6 +610,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/404'
     | '/_authenticated'
     | '/about'
     | '/admin'
@@ -598,6 +621,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/promotions'
     | '/shop'
+    | '/unauthorized'
     | '/wholesale'
     | '/_authenticated/account'
     | '/_authenticated/admin'
@@ -641,6 +665,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  R404Route: typeof R404Route
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
@@ -651,6 +676,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   PromotionsRoute: typeof PromotionsRoute
   ShopRoute: typeof ShopRoute
+  UnauthorizedRoute: typeof UnauthorizedRoute
   WholesaleRoute: typeof WholesaleRoute
   CollectionsSlugRoute: typeof CollectionsSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
@@ -666,6 +692,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/404': {
+      id: '/404'
+      path: '/404'
+      fullPath: '/404'
+      preLoaderRoute: typeof R404RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -736,6 +769,13 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unauthorized': {
+      id: '/unauthorized'
+      path: '/unauthorized'
+      fullPath: '/unauthorized'
+      preLoaderRoute: typeof UnauthorizedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/wholesale': {
@@ -1189,6 +1229,7 @@ const CategoriesRouteWithChildren = CategoriesRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  R404Route: R404Route,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
@@ -1199,6 +1240,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   PromotionsRoute: PromotionsRoute,
   ShopRoute: ShopRoute,
+  UnauthorizedRoute: UnauthorizedRoute,
   WholesaleRoute: WholesaleRoute,
   CollectionsSlugRoute: CollectionsSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
