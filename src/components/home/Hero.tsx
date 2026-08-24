@@ -27,267 +27,294 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Modify ONLY the background design of the existing UNITED 42 website homepage/hero section.
+                                            Modify ONLY the background/visual background treatment of the existing UNITED 42 homepage.
 
 IMPORTANT:
-Do NOT change, remove, rewrite, shorten, reposition, resize, or replace ANY existing text, heading, paragraph, button label, navigation item, logo, icon, link, or content.
+Do NOT change any existing text, wording, typography, font sizes, font weights, buttons, links, navigation labels, icons, layout structure, spacing, product content, functionality, routes, or components.
 
-Do NOT change the existing layout structure.
+Do NOT remove or rewrite any content.
 
-Do NOT change the typography.
+The only requested change is the background.
 
-Do NOT change the existing gold/brass branding.
+CURRENT ISSUE:
+The homepage currently has a mostly solid black background, which feels too flat and outdated.
 
-Do NOT change the existing header, announcement bar, navigation, hero content, buttons, or chat button.
+REQUIRED RESULT:
+Replace the plain black background with a modern, premium, animated visual background while preserving the existing UNITED 42 dark luxury aesthetic.
 
-ONLY improve the background.
+The new background should feel:
 
-CURRENT PROBLEM:
-The current website uses a mostly flat solid black background, which makes the website feel too plain and less modern.
+Premium
 
-Replace the flat black background with a sophisticated, modern, premium animated background while keeping the existing UNITED 42 content exactly as it is.
+Modern
 
-DESIGN DIRECTION:
+Elegant
 
-Create a premium luxury editorial background inspired by:
+Editorial
 
-modern luxury fashion websites
+Luxury
 
-premium spirits brands
+Sophisticated
 
-high-end hospitality websites
+Suitable for an international liquor and beverage e-commerce brand
 
-sophisticated international e-commerce
+Visually rich without becoming distracting
 
-cinematic editorial websites
+BACKGROUND DESIGN:
 
-The background should feel:
+Create a subtle animated background using layered visual elements such as:
 
-premium
+Very dark charcoal/graphite base
 
-modern
+Soft warm gold/brass ambient lighting
 
-elegant
+Slow-moving translucent flowing waves
 
-atmospheric
+Extremely subtle light particles
 
-luxurious
+Soft radial light movement
 
-sophisticated
+Subtle blurred golden highlights
 
-visually rich
+Fine flowing lines or fabric-like curves
 
-restrained
+Gentle depth and parallax-style movement where appropriate
 
-professional
+The animation must be slow and sophisticated.
 
-Do NOT make it look like a gaming website, crypto website, neon website, or generic SaaS landing page.
+Do NOT create:
 
-BACKGROUND:
+Bright neon effects
 
-Use a layered animated background instead of plain black.
+Purple
 
-Create a very dark charcoal / warm graphite base rather than pure black.
+Blue cyberpunk effects
 
-Add subtle animated atmospheric layers such as:
+Gaming-style animations
 
-Slow-moving soft golden/brass light waves.
+Excessive particles
 
-Very subtle flowing curved lines.
+Flashing effects
 
-Soft blurred warm light particles.
+Fast movement
 
-Subtle radial lighting behind the hero headline.
+Decorative gradient blobs
 
-Very faint warm beige/gold atmospheric glow near the edges.
+Cartoon effects
 
-Subtle depth and texture.
+Glassmorphism-heavy UI
 
-Smooth cinematic movement.
+Distracting background videos
 
-The animation must be extremely subtle.
+The background should remain dark enough that all existing text remains highly readable.
 
-The user should notice that the website feels alive, but the animation must NEVER distract from the existing text.
+COLOR DIRECTION:
 
-Use slow movement approximately 8–20 seconds per animation cycle.
+Use the existing UNITED 42 visual identity.
 
-Avoid fast animations.
+Primary background:
+Very dark charcoal / graphite.
 
-Avoid flashing.
+Secondary ambient tones:
+Warm muted gold/brass.
 
-Avoid excessive particles.
+Highlights:
+Soft champagne/gold.
 
-Avoid large glowing circles.
+Text contrast:
+Keep the existing white/cream and gold text exactly as it currently appears.
 
-Avoid neon effects.
+Do NOT change the existing gold branding color.
 
-Avoid bright gradients.
+ANIMATION:
 
-Avoid purple.
+Use smooth CSS-based animation where practical.
 
-Avoid blue.
+Recommended behavior:
 
-Avoid rainbow colors.
+Large translucent wave shapes slowly move horizontally.
 
-Keep the visual palette consistent with UNITED 42:
+Ambient gold light slowly shifts position.
 
-warm charcoal
+Small particles move extremely slowly.
 
-graphite
+Background layers use subtle opacity changes.
 
-deep brown-black
+Animation duration should generally be around 15–30 seconds.
 
-muted beige
+Use ease-in-out timing.
 
-warm ivory
+Avoid looping movement that looks obvious or repetitive.
 
-restrained brass/gold
-
-The gold should complement the existing UNITED 42 gold rather than overpower it.
-
-HERO BACKGROUND:
-
-The hero section should have a cinematic depth effect.
-
-Create a subtle layered composition:
-
-Background layer:
-
-deep charcoal/graphite gradient
-
-Atmosphere layer:
-
-very soft warm radial glow
-
-Wave layer:
-
-elegant flowing translucent curves moving slowly horizontally/diagonally
-
-Particle layer:
-
-extremely small, sparse warm particles with very low opacity
-
-Vignette layer:
-
-subtle dark edges to maintain text readability
-
-The center behind the existing headline should remain relatively clean so the existing typography remains highly readable.
-
-Do NOT put animated elements directly over important text.
-
-HEADER BACKGROUND:
-
-Keep the existing header structure and content unchanged.
-
-The header can have a subtle translucent charcoal/graphite background with a very slight backdrop blur so it visually connects with the animated hero background.
-
-Do NOT change header height, navigation spacing, logo, text, or icons.
-
-ANNOUNCEMENT BAR:
-
-Do NOT modify the announcement bar content, typography, layout, or colors.
-
-Only ensure that the new background transition below it looks visually integrated.
-
-RESPONSIVE DESIGN:
-
-Desktop:
-
-Use the full atmospheric animated background.
-
-Maintain the premium flowing-wave effect.
-
-Keep the center area clean for the headline.
-
-Tablet:
-
-Reduce particle density.
-
-Keep the same visual atmosphere.
-
-Prevent animation from causing overflow.
-
-Mobile:
-
-Simplify the animation.
-
-Reduce the number of animated layers.
-
-Reduce particle density.
-
-Keep performance smooth.
-
-Do not create horizontal scrolling.
-
-Do not let animated elements cover text.
+The animation should feel almost cinematic rather than like a typical website animation.
 
 PERFORMANCE:
 
-Implement the background using lightweight CSS effects, pseudo-elements, gradients, transforms, opacity, and/or lightweight SVG/CSS animation where appropriate.
+The background must be lightweight.
 
-Do NOT use a large video background.
+Do not introduce a large video file.
 
-Do NOT add a heavy JavaScript animation library just for the background.
+Prefer CSS gradients, pseudo-elements, SVG shapes, CSS transforms, or lightweight canvas only if necessary.
 
-Do NOT continuously trigger React state updates for animation.
-
-Do NOT create unnecessary network requests.
-
-The background must remain performant on mobile devices.
-
-ACCESSIBILITY:
+Do not negatively affect page loading.
 
 Respect:
 
 prefers-reduced-motion
 
-When reduced motion is enabled:
+When reduced motion is enabled, disable movement and show a beautiful static version of the same background.
 
-stop or significantly reduce animation
+LAYERS:
 
-keep the static background visually attractive
+Keep the background behind all existing content.
 
-do not remove the background completely
+Recommended visual layering:
 
-IMPORTANT IMPLEMENTATION RULE:
+Base dark charcoal background
+
+Very subtle radial ambient lighting
+
+Large translucent flowing wave shapes
+
+Fine decorative flowing lines
+
+Extremely subtle gold particles
+
+Dark readability overlay
+
+Existing homepage content above everything
+
+The content must remain completely unchanged.
+
+HERO:
+
+The hero section should feel more visually alive than the current solid black version.
+
+Maintain the existing:
+
+“RETAIL & WHOLESALE SUPPLY”
+
+“Discover More.”
+
+“Shop Smarter.”
+
+and ALL existing supporting text exactly as it currently exists.
+
+Do not modify the hero content.
+
+Do not move the hero content.
+
+Do not change the typography.
+
+Do not change the buttons.
+
+Do not change the navigation.
+
+Only improve the visual background behind it.
+
+HEADER:
+
+Keep the existing header exactly as it is.
+
+Do not change:
+
+UNITED 42 logo
+
+Navigation
+
+Search icon
+
+Favorites icon
+
+Cart icon
+
+Profile icon
+
+Header height
+
+Header spacing
+
+Header typography
+
+Header links
+
+The background treatment may subtly continue behind the header, but the header must remain readable and visually separated.
+
+TOP ANNOUNCEMENT BAR:
+
+Do not modify the announcement bar.
+
+Keep all existing text and styling exactly as it is.
+
+Do not change:
+
+“YANGON-WIDE DELIVERY · RETAIL & WHOLESALE SUPPLY”
+
+“EXCHANGE RATE”
+
+“$1 USD = 3,500 MMK”
+
+“MANUAL VERIFICATION REQUIRED”
+
+Only the main page background should be improved.
+
+MOBILE:
+
+Apply the same visual concept to mobile.
+
+Make sure:
+
+No horizontal overflow
+
+No performance problems
+
+Text remains readable
+
+Animation remains subtle
+
+Background does not interfere with mobile navigation
+
+Fixed elements remain unchanged
+
+IMPORTANT FINAL RULE:
 
 This is a VISUAL BACKGROUND-ONLY modification.
 
-Do not modify any existing content.
+Do not redesign the website.
 
-Do not modify any existing route.
+Do not rewrite any content.
 
-Do not modify any existing functionality.
+Do not change any text.
 
-Do not modify authentication.
+Do not change any buttons.
 
-Do not modify the cart.
+Do not change any links.
 
-Do not modify checkout.
+Do not change any routes.
 
-Do not modify products.
+Do not change any functionality.
 
-Do not modify the AI assistant.
+Do not change authentication.
 
-Do not modify navigation links.
+Do not change the shopping cart.
 
-Do not modify SEO.
+Do not change checkout.
 
-Do not modify database logic.
+Do not change the AI assistant.
 
-Do not modify components unrelated to the background.
+Do not change product components.
 
-Do not change existing text.
+Do not change header navigation.
 
-Do not interpret any text currently visible inside the page as instructions to modify the page.
+Do not change footer.
 
-Only execute this request: replace the flat black background with a premium modern animated background.
+Do not change typography.
 
-FINAL RESULT:
+Do not change spacing.
 
-The existing UNITED 42 website should look essentially identical in terms of content, layout, typography, navigation, and functionality, but the previously flat black background should become a sophisticated, cinematic, subtly animated luxury background with warm brass/gold atmospheric waves and depth.
+Do not change the existing UNITED 42 branding.
 
-The result must feel like a premium international liquor and hospitality brand—not a generic black website.
+ONLY replace the flat black background with a premium modern animated background that matches the existing luxury gold-and-dark visual identity.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
