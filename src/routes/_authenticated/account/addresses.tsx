@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { getAddresses, deleteAddress, setDefaultAddress } from "@/lib/auth.functions";
 import { MapPin, Phone, Trash2, CheckCircle2, Plus, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
@@ -27,11 +27,13 @@ function AddressesPage() {
   const deleteAddressFn = useServerFn(deleteAddress);
   const setDefaultAddressFn = useServerFn(setDefaultAddress);
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const handleDelete = async (id: string) => {
     setIsProcessing(id);
     try {
       await deleteAddressFn({ data: { id } });
+      await queryClient.invalidateQueries({ queryKey: ["addresses"] });
       toast.success("Address deleted");
     } catch (e) {
       toast.error("Failed to delete address");
@@ -44,6 +46,7 @@ function AddressesPage() {
     setIsProcessing(id);
     try {
       await setDefaultAddressFn({ data: { id } });
+      await queryClient.invalidateQueries({ queryKey: ["addresses"] });
       toast.success("Default address updated");
     } catch (e) {
       toast.error("Failed to update default address");
