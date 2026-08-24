@@ -28,607 +28,437 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Title: Make the Entire Admin Panel Fully Functional
+                                            Title: Build the Executive Overview as a Real-Time Live Admin Dashboard
 
 IMPORTANT:
 
-This is an implementation task, not a visual redesign.
+Do not redesign the existing dashboard.
+
+Keep the current dark/gold United 42 admin design, layout, typography, cards, navigation, and overall visual appearance.
 
 Do not modify the homepage.
 
 Do not modify the Hero section.
 
-Do not change homepage text.
+Do not add this instruction text or any prompt text anywhere in the website.
 
-Do not change branding.
-
-Do not change the existing admin visual design unless a small UI change is technically required for functionality.
-
-Do not write this prompt or any part of it into the website.
-
-Do not respond with “I updated the Hero section” or another unrelated confirmation.
-
-Inspect the existing codebase and make the admin panel fully functional.
-
-The admin sidebar currently contains:
-
-- Dashboard
-
-- Products
-
-- Brands
-
-- Categories
-
-- Inventory
-
-- Orders
-
-- Payments
-
-- Customers
-
-- Exchange Rates
-
-- Promotions
-
-- Collections
-
-- Articles
-
-- AI Knowledge
-
-- Profile
-
-- Settings
-
-Every section must have a working route, working page, working data source, and working actions.
+This task is ONLY to make the Executive Overview functional and connected to real live data.
 
 ==================================================
 
-1. PRODUCTS
+CURRENT PROBLEM
 
 ==================================================
 
-Make /admin/products fully functional.
+The Executive Overview currently displays values such as:
 
-Required functionality:
+TOTAL REVENUE
 
-- Product list
+$0.00
 
-- Search
+ACTIVE ORDERS
 
-- Filtering
+0
 
-- Product details
+TOTAL CUSTOMERS
 
-- Add Product
+1
 
-- Edit Product
+PRODUCTS
 
-- Delete Product
+0
 
-- Product status
+Recent Orders appears empty.
 
-- Product image handling
+Inventory Alerts says inventory is optimal.
 
-- Price
+These values appear to be disconnected from the actual store.
 
-- Stock quantity
-
-- SKU if supported
-
-- Brand relationship
-
-- Category relationship
-
-- Description
-
-- Product visibility
-
-The Add Product button must actually open a working form.
-
-Saving must persist to the real database.
-
-Edit must load the existing product data.
-
-Saving an edit must update the existing database record.
-
-Delete must actually delete or safely archive the product according to the existing data model.
-
-After mutation, the product list and dashboard must update.
+Fix this.
 
 ==================================================
 
-2. BRANDS
+1. TOTAL REVENUE
 
 ==================================================
 
-Make /admin/brands fully functional.
+Calculate Total Revenue from real completed/paid orders.
 
-Required:
+Do not use a hardcoded value.
 
-- List brands
+Do not count cancelled/unpaid orders as revenue unless the existing business rules explicitly require it.
 
-- Add Brand
+Use the actual currency/exchange-rate architecture already present.
 
-- Edit Brand
-
-- Delete Brand
-
-- Search
-
-- Brand logo/image if supported
-
-- Brand description if supported
-
-- Product relationship
-
-The Add Brand and Edit buttons must actually work.
-
-Persist all changes to the database.
+The displayed revenue must update when a qualifying payment/order is created or changed.
 
 ==================================================
 
-3. CATEGORIES
+2. ACTIVE ORDERS
 
 ==================================================
 
-Make /admin/categories fully functional.
+Calculate Active Orders from actual orders.
 
-Required:
+Use the existing order-status model.
 
-- List categories
+Exclude completed/cancelled orders when appropriate.
 
-- Add Category
-
-- Edit Category
-
-- Delete Category
-
-- Search
-
-- Category description/image if supported
-
-- Parent category if the existing schema supports it
-
-Category changes must immediately become available when creating/editing products.
+The value must update when an order changes status.
 
 ==================================================
 
-4. INVENTORY
+3. TOTAL CUSTOMERS
 
 ==================================================
 
-Make /admin/inventory fully functional.
+Calculate Total Customers from actual registered customer profiles/accounts.
 
-Inventory must be connected to actual product records.
+Do not use a hardcoded number.
 
-Show:
+The number must increase when a new customer registers.
 
-- Product
-
-- SKU if available
-
-- Current stock
-
-- Stock status
-
-- Low-stock status
-
-- Out-of-stock status
-
-Allow authorized admin users to update inventory.
-
-Inventory changes must update the corresponding product.
-
-The storefront must respect the real inventory quantity.
-
-Dashboard inventory alerts must use the same inventory data.
+It must remain synchronized with /admin/customers.
 
 ==================================================
 
-5. ORDERS
+4. PRODUCTS
 
 ==================================================
 
-Make /admin/orders fully functional.
+Calculate Products from actual product records.
 
-Show real orders from the database.
+Creating a product must increase the dashboard product count.
 
-Required:
+Deleting/archiving a product must update the count according to the existing product visibility rules.
 
-- Order list
+The dashboard and /admin/products must use the same source.
 
-- Order details
+==================================================
 
-- Customer
+5. RECENT ORDERS
 
-- Items
+==================================================
 
-- Quantity
+Connect Recent Orders to the real orders table.
 
-- Prices
+Show actual recent orders.
 
-- Subtotal
+Include:
 
-- Delivery/shipping if supported
+- Order number
+
+- Status
 
 - Total
 
-- Payment status
-
-- Order status
-
-- Order date
-
-Allow appropriate order status updates.
-
-Order status changes must persist.
-
-Dashboard Recent Orders and Active Orders must use these same orders.
-
-==================================================
-
-6. PAYMENTS
-
-==================================================
-
-Make /admin/payments functional and connected to real payment/order records.
-
-Show:
-
-- Payment/order
-
-- Customer
-
-- Amount
-
-- Currency
-
-- Payment status
-
-- Payment method if available
-
 - Date
 
-- Related order
-
-Do not create fake payment records.
-
-Use the actual payment architecture already present in the project.
-
-==================================================
-
-7. CUSTOMERS
-
-==================================================
-
-This is currently broken.
-
-When clicking Customers, the page does not properly appear.
-
-Fix the /admin/customers route completely.
-
-The page must load successfully without a blank page, routing error, or console error.
-
-Show real registered customer accounts/profiles from the existing authentication/database system.
-
-Include where available:
-
-- Customer name
-
-- Email
-
-- Phone
-
-- Registration date
-
-- Account status
-
-- Number of orders
-
-- Total spent
-
-Clicking a customer should show their relevant customer details/order history if the existing architecture supports it.
-
-The Dashboard Total Customers value must come from this same customer data.
-
-==================================================
-
-8. EXCHANGE RATES
-
-==================================================
-
-Make /admin/exchange-rates functional.
-
-The currently configured exchange rate must come from persistent data/configuration rather than a hardcoded UI-only value.
-
-If the storefront displays:
-
-1 USD = 3,500 MMK
-
-then the admin exchange-rate system must be the source of truth.
-
-Changing the rate in admin must update the storefront wherever that exchange rate is used.
-
-Do not hardcode 3,500 into multiple components.
-
-==================================================
-
-9. PROMOTIONS
-
-==================================================
-
-Make /admin/promotions functional.
-
-Required where supported by the existing schema:
-
-- Create promotion
-
-- Edit promotion
-
-- Delete/deactivate promotion
-
-- Start/end dates
-
-- Discount
-
-- Active/inactive status
-
-Promotions must affect storefront pricing only when valid.
-
-==================================================
-
-10. COLLECTIONS
-
-==================================================
-
-Make /admin/collections functional.
-
-Required:
-
-- Create collection
-
-- Edit collection
-
-- Delete/archive collection
-
-- Assign products
-
-- Remove products
-
-- Save changes
-
-Storefront collections must use the same data.
-
-==================================================
-
-11. ARTICLES
-
-==================================================
-
-Make /admin/articles functional.
-
-Required:
-
-- Create
-
-- Edit
-
-- Publish/unpublish
-
-- Delete/archive
-
-- Save
-
-- Load existing article content
-
-Use persistent database storage.
-
-==================================================
-
-12. AI KNOWLEDGE
-
-==================================================
-
-Do not redesign this page.
-
-Inspect the existing implementation and ensure its existing save/load functionality actually persists data.
-
-If it is currently only a visual placeholder, connect it to the existing backend architecture where appropriate.
-
-==================================================
-
-13. PROFILE
-
-==================================================
-
-Make /admin/profile load the authenticated admin's real profile.
-
-Editing profile information must persist.
-
-Do not create fake profile data.
-
-==================================================
-
-14. SETTINGS
-
-==================================================
-
-Make /admin/settings load and save real settings.
-
-Do not create multiple disconnected copies of configuration.
-
-==================================================
-
-15. BUTTON AUDIT
-
-==================================================
-
-Perform a sitewide ADMIN button audit.
-
-Check every:
-
-- Add
-
-- Create
-
-- Save
-
-- Update
-
-- Edit
-
-- Delete
-
-- Archive
-
-- Publish
-
-- Unpublish
-
-- View
-
-- Details
-
-- Search
-
-- Filter
-
-- Refresh
-
-- Back
-
-- Close
-
-- Confirm
-
-- Cancel
-
-button.
-
-Every button must either:
-
-A. perform its intended action,
-
-or
-
-B. intentionally navigate to a working page/modal.
-
-There must be no dead buttons.
-
-==================================================
-
-16. ROUTING AUDIT
-
-==================================================
-
-Verify every admin route.
-
-Especially:
-
-/admin
-
-/admin/products
-
-/admin/brands
-
-/admin/categories
-
-/admin/inventory
+The View All button must navigate to:
 
 /admin/orders
 
-/admin/payments
-
-/admin/customers
-
-/admin/exchange-rates
-
-/admin/promotions
-
-/admin/collections
-
-/admin/articles
-
-/admin/knowledge
-
-/admin/profile
-
-/admin/settings
-
-Every route must load successfully.
-
-Fix incorrect imports, route mismatches, missing components, runtime exceptions, and data-loading failures.
+The displayed orders must update when new orders are created.
 
 ==================================================
 
-17. SECURITY
+6. INVENTORY ALERTS
 
 ==================================================
 
-Do not expose admin-only operations to unauthenticated customers.
+Connect Inventory Alerts to actual inventory/product stock.
 
-Use the existing authentication/authorization system.
+Detect:
 
-Admin CRUD operations must be protected appropriately.
+- Low stock
 
-Do not put secret keys in frontend code.
+- Out of stock
+
+Use a configurable low-stock threshold if one already exists.
+
+If no threshold exists, implement a sensible configurable threshold in the existing admin settings/data model rather than hardcoding it across components.
+
+The Restock button must navigate to:
+
+/admin/inventory
+
+Do not display “inventory levels are optimal” when products actually have low/out-of-stock quantities.
 
 ==================================================
 
-18. FINAL VERIFICATION
+7. LIVE DATA
 
 ==================================================
 
-After implementation, test:
+The Executive Overview must use the same persistent backend/database as every other admin page and the storefront.
 
-- Admin navigation
+Required data relationships:
 
-- Customer page
+PRODUCTS
 
-- Add product
+Admin Products
 
-- Edit product
+↕
 
-- Delete product
+Database
 
-- Add brand
+↕
 
-- Edit brand
+Storefront
 
-- Add category
+↕
 
-- Edit category
+Dashboard Products metric
 
-- Inventory update
+BRANDS
 
-- Order loading
+Admin Brands
 
-- Payment loading
+↕
 
-- Customer loading
+Database
 
-- Exchange-rate update
+↕
 
-- Promotions
+Products
 
-- Collections
+↕
 
-- Articles
+Storefront
 
-- Profile
+CATEGORIES
 
-- Settings
+Admin Categories
 
-Do not just say these were tested.
+↕
 
-Actually inspect the implementation and fix errors discovered during testing.
+Database
 
-Do not make unrelated homepage changes.
+↕
 
-At the end, provide a concise implementation report containing only the real changes made and any remaining blockers.
+Products
+
+↕
+
+Storefront
+
+INVENTORY
+
+Admin Inventory
+
+↕
+
+Database
+
+↕
+
+Products
+
+↕
+
+Storefront stock
+
+↕
+
+Dashboard Inventory Alerts
+
+CUSTOMERS
+
+Customer registration
+
+↕
+
+Database
+
+↕
+
+Admin Customers
+
+↕
+
+Dashboard Total Customers
+
+ORDERS
+
+Customer checkout
+
+↕
+
+Database
+
+↕
+
+Admin Orders
+
+↕
+
+Dashboard Active Orders
+
+↕
+
+Dashboard Recent Orders
+
+PAYMENTS
+
+Payment
+
+↕
+
+Database
+
+↕
+
+Orders
+
+↕
+
+Dashboard Revenue
+
+==================================================
+
+8. REAL-TIME SYNCHRONIZATION
+
+==================================================
+
+Prefer the existing backend's real-time subscription functionality if available.
+
+When a database record changes:
+
+- Dashboard should update
+
+- Relevant admin list should update
+
+- Storefront should update where applicable
+
+If true database realtime is not supported by the current architecture, implement reliable query invalidation/refetching after every mutation.
+
+Do not rely on manually refreshing the browser.
+
+==================================================
+
+9. NAVIGATION
+
+==================================================
+
+Verify these dashboard links:
+
+View All → /admin/orders
+
+Restock → /admin/inventory
+
+Products → /admin/products
+
+Customers → /admin/customers
+
+All sidebar links must work.
+
+==================================================
+
+10. LOADING AND ERROR HANDLING
+
+==================================================
+
+Every dashboard card must have a proper loading state.
+
+If data fails to load, show a useful error state rather than silently showing 0.
+
+Important:
+
+Do not confuse:
+
+database value = 0
+
+with
+
+database failed to load.
+
+Those are different states.
+
+==================================================
+
+11. NO MOCK DATA
+
+==================================================
+
+Search the dashboard implementation for:
+
+- hardcoded metrics
+
+- demo arrays
+
+- fake orders
+
+- fake customers
+
+- fake inventory
+
+- placeholder values
+
+- mock API responses
+
+Remove these from production dashboard logic.
+
+Use real database queries.
+
+==================================================
+
+12. FINAL QA
+
+==================================================
+
+Perform this end-to-end test:
+
+1. Create a product from /admin/products.
+
+2. Confirm it persists.
+
+3. Confirm Products metric changes.
+
+4. Confirm the product is available to the storefront where appropriate.
+
+5. Create/edit a brand.
+
+6. Confirm it persists.
+
+7. Confirm it can be associated with products.
+
+8. Create/edit a category.
+
+9. Confirm it persists.
+
+10. Confirm it can be associated with products.
+
+11. Change inventory.
+
+12. Confirm the dashboard inventory state changes.
+
+13. Register/create a customer.
+
+14. Confirm /admin/customers loads the customer.
+
+15. Confirm Total Customers updates.
+
+16. Create/place an order using the existing storefront checkout.
+
+17. Confirm the order appears in /admin/orders.
+
+18. Confirm Recent Orders updates.
+
+19. Confirm Active Orders updates according to order status.
+
+20. Complete/confirm a payment using the existing payment system.
+
+21. Confirm revenue updates according to the existing payment rules.
+
+Fix any errors found during this process.
+
+Do not stop at the UI.
+
+The goal is a fully connected, production-ready admin dashboard where the storefront, database, admin pages, and Executive Overview all use the same live source of truth.
+
+At the end, report exactly what was implemented and any remaining technical blocker.
+
+Do not report that the task is complete if the functionality is still only mocked or visually implemented.
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
