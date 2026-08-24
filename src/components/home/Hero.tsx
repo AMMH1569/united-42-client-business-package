@@ -28,7 +28,22 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            after sign in with admin password the admin dashboard didnt appear so fix the problem
+                                            For the code present, I get the error below.
+
+Please think step-by-step in order to resolve it.
+```
+Error: Could not find a relationship between 'orders' and 'profiles' in the schema cache
+
+{"{"}
+  "timestamp": 1787543989499,
+  "error_type": "RUNTIME_ERROR",
+  "filename": "http://localhost:8080/_serverFn/eyJmaWxlIjoiL3NyYy9saWIvbWFuYWdlbWVudC5mdW5jdGlvbnMudHM_dHNzLXNlcnZlcmZuLXNwbGl0IiwiZXhwb3J0IjoiZ2V0QWRtaW5PcmRlcnNfY3JlYXRlU2VydmVyRm5faGFuZGxlciJ9",
+  "lineno": 0,
+  "colno": 0,
+  "stack": "Error: Could not find a relationship between 'orders' and 'profiles' in the schema cache\n    at Object.eval (/dev-server/src/lib/management.functions.ts:172:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async server (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:944:24)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async AsyncFunction.__executeServer (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:212:20)\n    at async eval (/dev-server/node_modules/@tanstack/start-server-core/src/server-functions-handler.ts:148:18)",
+  "has_blank_screen": true
+{"}"}
+```
         </div>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
