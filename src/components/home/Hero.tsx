@@ -28,7 +28,35 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Fix my Supabase RLS policies so the authenticated user can fetch their own cart from the carts table without a permission denied error.  dont edit hero section`}
+                                            Fix the Supabase RLS policy for the carts table.
+
+The authenticated customer currently cannot fetch their own cart because of a permission/RLS error.
+
+Update the existing carts SELECT policy so an authenticated user can read their own cart only.
+
+The policy must compare the cart ownership column with the currently authenticated Supabase user's UUID using auth.uid().
+
+Do not grant users access to other customers' carts.
+
+Also verify that the authenticated user's UUID and the cart ownership column use compatible types.
+
+Keep RLS enabled.
+
+Do not disable RLS and do not make the carts table publicly readable.
+
+After the policy is fixed, test:
+
+Authenticated customer can fetch their own cart.
+
+Customer cannot fetch another customer's cart.
+
+Cart creation still works.
+
+Cart items can be loaded for the customer's cart.
+
+No permission denied/RLS error occurs.
+
+Do not modify any visual or content sections, including the Hero section. Only modify the necessary Supabase RLS policy and related cart data access logic.`}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
