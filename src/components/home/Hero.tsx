@@ -28,7 +28,7 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            when i click edit in products section from admin dashboard it need to show where i have to edit like from brands page`}
+                                            when i click update product it show [{"code": "invalid_type", "expected": "string", "received": "undefined", "path": ["id"], "message": "Required" }, { "code": "invalid_type", "expected": "object", "received": "undefined", "path": [ "data" ], "message": "Required")] so fix it`}
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">

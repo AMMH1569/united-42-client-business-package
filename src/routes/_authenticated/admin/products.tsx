@@ -128,7 +128,7 @@ function AdminProducts() {
     if (editingProduct) {
       updateMutation.mutate({ id: editingProduct.id, data: dataToSend });
     } else {
-      createMutation.mutate({ data: dataToSend as any });
+      createMutation.mutate(dataToSend as any);
     }
   };
 
