@@ -48,7 +48,9 @@ function EditProductPage() {
     abv: product.abv || 40,
     featured: product.featured || false,
     is_new_arrival: product.is_new_arrival || false,
+    image_url: product.image_url || "",
   });
+
 
   const mutation = useMutation({
     mutationFn: updateProduct,
@@ -162,7 +164,37 @@ function EditProductPage() {
                 </div>
               </CardContent>
             </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Media</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  <Label htmlFor="image_url">Product Image URL</Label>
+                  <Input 
+                    id="image_url" 
+                    name="image_url" 
+                    placeholder="https://..." 
+                    value={formData.image_url} 
+                    onChange={handleChange} 
+                  />
+                  {formData.image_url && (
+                    <div className="mt-4 aspect-square rounded-lg border border-dashed border-primary/20 overflow-hidden flex items-center justify-center bg-muted/30">
+                      <img 
+                        src={formData.image_url} 
+                        alt="Preview" 
+                        className="max-h-full max-w-full object-contain"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = 'https://placehold.co/400x400?text=Invalid+URL';
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           </div>
+
 
           <div className="space-y-6">
             <Card>
