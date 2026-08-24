@@ -28,73 +28,55 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Fix the existing admin CRUD backend errors for Products, Brands, and Categories.
+                                            Fix the Edit and Update functionality in the existing admin panel.
 
 IMPORTANT:
 
-Do NOT modify the homepage.
+Do not modify the homepage.
 
-Do NOT modify the Hero section.
+Do not modify the Hero section.
 
-Do NOT change the visual design.
+Do not change the visual design.
 
-Do NOT disable Row Level Security.
+Do not add or remove unrelated features.
 
-Do NOT create mock data.
+Do not write this instruction into the website.
 
-Do NOT write this instruction into the website.
+Current problem:
 
-This is a backend/database functionality fix.
+When I edit an existing Product, Brand, or Category and click Update/Save, the application shows:
 
-Current errors when an authenticated admin creates records:
+Cannot coerce the result to a single JSON object
 
-new row violates row-level security policy for table "products"
+Please inspect the existing update functions and find the actual cause.
 
-new row violates row-level security policy for table "brands"
+Requirements:
 
-new row violates row-level security policy for table "categories"
+Editing a Product must update the selected existing Product.
 
-First inspect the existing authentication and Supabase setup.
+Editing a Brand must update the selected existing Brand.
 
-Determine:
+Editing a Category must update the selected existing Category.
 
-How the current admin user is authenticated.
+Use the existing record's unique ID when saving changes.
 
-How the admin role is identified.
+Make sure the update request returns the correct updated record.
 
-Whether the authenticated Supabase session is available when making database requests.
+Make sure the edit form keeps the correct record ID.
 
-Which RLS policies currently exist for products, brands, and categories.
+Make sure an update does not create a duplicate.
 
-Why the current authenticated admin is being rejected by those INSERT policies.
+Refresh the relevant list after a successful update.
 
-Then fix the existing architecture so an authorized admin can create products, brands, and categories while normal customers cannot.
+Preserve all existing fields unless the user intentionally changes them.
 
-Do NOT disable RLS and do NOT give every authenticated user admin permissions.
+Show the real database error if the update fails.
 
-Use the existing admin authentication/role system if one already exists.
+Inspect the existing database queries and response handling rather than replacing the functionality with mock data.
 
-After fixing the policies and authorization flow, verify:
+Do not redesign the pages.
 
-Add Product works and saves to the real database.
-
-Add Brand works and saves to the real database.
-
-Add Category works and saves to the real database.
-
-Newly created records appear in their respective admin lists.
-
-The records remain after refreshing the browser.
-
-The records use the same database as the storefront.
-
-Also inspect the INSERT code and make sure it uses the authenticated user's existing session correctly.
-
-Do not redesign anything.
-
-Do not make unrelated changes.
-
-Actually implement the fix and report the exact RLS/authentication issue that was found.
+Only fix the existing Edit/Update functionality and verify that Product, Brand, and Category updates work correctly.
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
