@@ -6,6 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { AddAddressDialog } from "@/components/account/AddAddressDialog";
 
 export const Route = createFileRoute("/_authenticated/account/addresses")({
   loader: async ({ context }) => {
