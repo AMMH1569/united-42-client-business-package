@@ -59,6 +59,7 @@ export const addToCart = createServerFn({ method: "POST" })
   .inputValidator((data) => addToCartSchema.parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
+    const supabase = context.supabase;
     const cart = await getOrCreateCart({ data: undefined });
     if (!cart) throw new Error("Could not retrieve or create a cart.");
     
@@ -73,7 +74,7 @@ export const addToCart = createServerFn({ method: "POST" })
       .eq("cart_id", cart.id)
       .eq("product_id", data.productId)
       .eq("purchasing_mode", data.mode)
-      .single();
+      .maybeSingle();
 
     if (existingItem) {
       const newQty = existingItem.quantity + data.quantity;
