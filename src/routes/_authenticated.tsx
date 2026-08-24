@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authenticated")({
           .select("role")
           .eq("user_id", session.user.id);
 
-        const hasAdminRole = roles?.some(r => r.role === "admin" || r.role === "super_admin");
+        const hasAdminRole = roles?.some(r => r.role === "admin");
         
         if (!hasAdminRole) {
           throw redirect({
