@@ -108,7 +108,7 @@ export const createOrder = createServerFn({ method: "POST" })
     }
 
     // 5. Process Inventory Atomically via RPC
-    const { error: stockError } = await context.supabase.rpc('process_order_inventory', {
+    const { error: stockError } = await (context.supabase.rpc as any)('process_order_inventory', {
       p_order_id: order.id,
       p_user_id: context.userId
     });
