@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getCart } from "@/lib/cart.functions";
 import { formatMMK, getCurrentExchangeRate } from "@/lib/commerce.server";
 import { useAuth } from "@/hooks/use-auth";
+import { getUserRole } from "@/lib/auth.functions";
 import { Suspense, lazy } from "react";
 
 const SearchOverlay = lazy(() => import("../search/SearchOverlay").then(m => ({ default: m.SearchOverlay })));
@@ -29,6 +30,18 @@ export function Header() {
   });
 
   const cartItemCount = cart?.cart_items?.length || 0;
+
+  const { data: userRole } = useQuery({
+    queryKey: ["user-role", session?.user?.id],
+    queryFn: () => getUserRole(),
+    enabled: !!session,
+  });
+
+  const profileLink = !session 
+    ? "/auth" 
+    : userRole === "admin" 
+      ? "/admin/dashboard" 
+      : "/account";
 
 
   return (
@@ -108,7 +121,7 @@ export function Header() {
             )}
 
           </Link>
-          <Link to="/account" className="hidden p-2 transition-colors hover:text-primary md:block">
+          <Link to={profileLink as any} className="hidden p-2 transition-colors hover:text-primary md:block">
             <User className="h-5 w-5" />
           </Link>
 
@@ -138,8 +151,8 @@ export function Header() {
                     { label: "About", to: "/about" },
                     { label: "Contact", to: "/contact" },
                     { label: "Favorites", to: "/account/favorites" },
-                    { label: "Track Order", to: "/account" },
-                    { label: "Account", to: "/account" },
+                    { label: "Track Order", to: "/account/orders" },
+                    { label: "Account", to: profileLink },
                   ].map((item) => (
                     <Link
                       key={item.label}
