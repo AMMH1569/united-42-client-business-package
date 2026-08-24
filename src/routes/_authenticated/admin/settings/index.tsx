@@ -33,11 +33,12 @@ function AdminSettingsPage() {
   });
 
   const [formValues, setFormValues] = useState<Record<string, string>>({
-    site_name: settings.site_name || "UNITED 42",
-    contact_email: settings.contact_email || "support@united42.com",
-    delivery_fee_mmk: settings.delivery_fee_mmk || "5000",
-    free_delivery_threshold_usd: settings.free_delivery_threshold_usd || "100",
+    site_name: typedSettings["site_name"] || "UNITED 42",
+    contact_email: typedSettings["contact_email"] || "support@united42.com",
+    delivery_fee_mmk: typedSettings["delivery_fee_mmk"] || "5000",
+    free_delivery_threshold_usd: typedSettings["free_delivery_threshold_usd"] || "100",
   });
+
 
   const handleSave = (key: string) => {
     updateMutation.mutate({ key, value: formValues[key] });
