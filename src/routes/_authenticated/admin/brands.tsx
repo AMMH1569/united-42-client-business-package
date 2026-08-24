@@ -4,7 +4,7 @@ import { getBrands } from "@/lib/catalog.functions";
 import { createBrand, updateBrand, deleteBrand } from "@/lib/management.functions";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2, Globe, Search, Save, X } from "lucide-react";
+import { Plus, Edit, Trash2, Globe, Search, Save, X, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { useState } from "react";
