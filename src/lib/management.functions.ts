@@ -284,13 +284,17 @@ export const createProduct = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
 
     // Record initial inventory
-    await context.supabase.from("inventory_transactions").insert({
-      product_id: product.id,
-      quantity: data.stock_quantity,
-      type: "adjustment",
-      notes: "Initial stock upon creation",
-      created_by: context.userId
-    } as any);
+    if (product?.id) {
+      const { error: invError } = await context.supabase.from("inventory_transactions").insert({
+        product_id: product.id,
+        quantity: data.stock_quantity,
+        type: "adjustment",
+        notes: "Initial stock upon creation",
+        created_by: context.userId
+      } as any);
+      
+      if (invError) console.error("Inventory transaction error:", invError);
+    }
 
     return product;
   });
