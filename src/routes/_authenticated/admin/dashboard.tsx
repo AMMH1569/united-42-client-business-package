@@ -118,7 +118,7 @@ function AdminDashboard() {
                           {order.status}
                         </Badge>
                       </td>
-                      <td className="px-6 py-4">{formatCurrency(order.total_amount)}</td>
+                      <td className="px-6 py-4">{formatCurrency(order.total_amount_usd || order.total_amount)}</td>
                       <td className="px-6 py-4 text-muted-foreground">
                         {format(new Date(order.created_at), "MMM d")}
                       </td>
