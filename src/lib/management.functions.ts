@@ -9,30 +9,45 @@ import { Database } from "@/integrations/supabase/types";
 export const getDashboardStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ context }) => {
-    // Get confirmed orders for revenue calculation
-    const { data: confirmedOrders } = await context.supabase
+    // Get confirmed/delivered orders for revenue calculation
+    // We only count revenue from confirmed payments or delivered orders
+    const { data: revenueData } = await context.supabase
       .from("orders")
       .select("total_amount_usd")
-      .eq("payment_status", "confirmed");
+      .in("status", ["payment_confirmed", "processing", "shipped", "delivered"]);
       
-    // Get all orders for general stats
-    const { count: totalOrders } = await context.supabase
+    // Active orders are those that are not completed, cancelled, or rejected
+    const { count: activeOrdersCount } = await context.supabase
       .from("orders")
-      .select("id", { count: "exact", head: true });
+      .select("id", { count: "exact", head: true })
+      .not("status", "in", '("delivered", "cancelled", "rejected")');
 
-    const { count: productsCount } = await context.supabase.from("products").select("id", { count: "exact", head: true });
-    const { count: customersCount } = await context.supabase.from("profiles").select("id", { count: "exact", head: true });
-    
-    // Explicit low stock query
-    const { data: lowStock } = await context.supabase
+    const { count: productsCount } = await context.supabase
       .from("products")
-      .select("id, name, stock_quantity")
-      .lt("stock_quantity", 10)
+      .select("id", { count: "exact", head: true });
+      
+    const { count: customersCount } = await context.supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true });
+    
+    // Fetch low stock threshold from settings or use default 10
+    const { data: settingsData } = await context.supabase
+      .from("admin_settings" as any)
+      .select("value")
+      .eq("key", "low_stock_threshold")
+      .single();
+    
+    const threshold = settingsData?.value ? parseInt(settingsData.value) : 10;
+    
+    const { count: lowStockCount } = await context.supabase
+      .from("products")
+      .select("id", { count: "exact", head: true })
+      .lt("stock_quantity", threshold)
       .gt("stock_quantity", 0);
       
-    const { data: outOfStock } = await context.supabase
+    const { count: outOfStockCount } = await context.supabase
       .from("products")
-      .select("id, name, stock_quantity")
+      .select("id", { count: "exact", head: true })
       .eq("stock_quantity", 0);
     
     const { data: recentOrders } = await context.supabase.from("orders")
@@ -41,21 +56,21 @@ export const getDashboardStats = createServerFn({ method: "GET" })
       .limit(5);
 
     const { data: pendingPayments } = await context.supabase.from("orders")
-      .select("*")
-      .eq("payment_status", "pending")
-      .order("created_at", { ascending: false });
+      .select("id")
+      .eq("payment_status", "pending");
 
-    const totalRevenue = confirmedOrders?.reduce((sum: number, order: any) => sum + (order.total_amount_usd || 0), 0) || 0;
+    const totalRevenue = revenueData?.reduce((sum: number, order: any) => sum + (order.total_amount_usd || 0), 0) || 0;
 
     return {
-      totalOrders: totalOrders || 0,
+      totalOrders: activeOrdersCount || 0,
       totalRevenue,
       productsCount: productsCount || 0,
       customersCount: customersCount || 0,
-      lowStockCount: lowStock?.length || 0,
-      outOfStockCount: outOfStock?.length || 0,
+      lowStockCount: lowStockCount || 0,
+      outOfStockCount: outOfStockCount || 0,
       recentOrders: recentOrders || [],
-      pendingPayments: pendingPayments || []
+      pendingPaymentsCount: pendingPayments?.length || 0,
+      lowStockThreshold: threshold
     };
   });
 
