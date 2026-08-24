@@ -40,6 +40,12 @@ import {
 } from "@/components/ui/card";
 
 export const Route = createFileRoute("/_authenticated/admin/knowledge")({
+  head: () => ({
+    meta: [
+      { title: "AI Knowledge Base | Admin | UNITED 42" },
+      { name: "robots", content: "noindex, nofollow" },
+    ]
+  }),
   component: AdminKnowledgePage,
 });
 
