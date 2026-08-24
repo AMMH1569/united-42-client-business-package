@@ -63,19 +63,11 @@ export const Route = createFileRoute("/shop")({
       page: search.page,
       pageSize: 12,
     };
-    await context.queryClient.ensureQueryData({
+    return await context.queryClient.ensureQueryData({
       queryKey: ["products", filters],
       queryFn: () => getProducts({ data: filters }),
     });
   },
-  head: () => ({
-    meta: [
-      { title: "Shop Premium Spirits & Wines | UNITED 42" },
-      { name: "description", content: "Explore the full collection of international spirits, whiskies, and wines at UNITED 42. Retail and wholesale options available." },
-      { property: "og:title", content: "Shop Premium Spirits & Wines | UNITED 42" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
   component: Shop,
 });
 
