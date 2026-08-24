@@ -159,4 +159,79 @@
   .premium-gradient-gold {
     background: linear-gradient(135deg, oklch(75% 0.12 85), oklch(85% 0.15 90));
   }
+
+  /* Premium Animated Background */
+  .premium-bg-container {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-color: oklch(0.12 0.01 260); /* Graphite base */
+    overflow: hidden;
+  }
+
+  .premium-bg-layer {
+    position: absolute;
+    inset: -50%;
+    width: 200%;
+    height: 200%;
+    background-image: 
+      radial-gradient(circle at 50% 50%, oklch(0.75 0.12 85 / 0.03), transparent 60%),
+      radial-gradient(circle at 20% 30%, oklch(0.75 0.12 85 / 0.02), transparent 40%),
+      radial-gradient(circle at 80% 70%, oklch(0.75 0.12 85 / 0.02), transparent 40%);
+    filter: blur(80px);
+    opacity: 0.6;
+    animation: atmospheric-drift 25s ease-in-out infinite alternate;
+  }
+
+  .premium-bg-waves {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      oklch(0.75 0.12 85 / 0.03) 40%,
+      transparent 50%,
+      oklch(0.75 0.12 85 / 0.02) 60%,
+      transparent 80%
+    );
+    background-size: 200% 200%;
+    animation: wave-flow 20s linear infinite;
+  }
+
+  .premium-bg-particles {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(oklch(0.75 0.12 85 / 0.15) 1px, transparent 1px);
+    background-size: 80px 80px;
+    opacity: 0.2;
+    animation: particle-drift 30s linear infinite;
+  }
+
+  .premium-bg-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 20%, oklch(0.1 0.01 260 / 0.4) 100%);
+    pointer-events: none;
+  }
+
+  @keyframes atmospheric-drift {
+    0% { transform: translate(-5%, -5%) scale(1); }
+    100% { transform: translate(5%, 5%) scale(1.1); }
+  }
+
+  @keyframes wave-flow {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 200%; }
+  }
+
+  @keyframes particle-drift {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-80px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .premium-bg-layer, .premium-bg-waves, .premium-bg-particles {
+      animation: none !important;
+    }
+  }
 }
