@@ -212,9 +212,14 @@ function CheckoutPage() {
                       <MapPin className="h-8 w-8 text-accent" />
                       Delivery Address
                     </h2>
-                    <button className="text-xs uppercase tracking-widest text-accent flex items-center gap-2 hover:opacity-80 transition-opacity">
-                      <Plus className="h-4 w-4" /> Add New
-                    </button>
+                    <AddAddressDialog
+                      onCreated={(id) => setSelectedAddressId(id)}
+                      trigger={
+                        <button className="text-xs uppercase tracking-widest text-accent flex items-center gap-2 hover:opacity-80 transition-opacity">
+                          <Plus className="h-4 w-4" /> Add New
+                        </button>
+                      }
+                    />
                   </div>
 
                   <div className="grid grid-cols-1 gap-4">
