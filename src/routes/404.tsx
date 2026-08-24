@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { Home, Search, AlertCircle, ShoppingBag } from "lucide-react";
 
-export const Route = createFileRoute("/404" as any)({
+export const Route = createFileRoute("/404")({
   component: NotFoundPage,
 });
 
