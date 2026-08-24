@@ -21,22 +21,32 @@ export const getOrCreateCart = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const userId = context.userId;
 
-    let { data: cart } = await supabase
+    const { data: cart, error: fetchError } = await supabase
       .from("carts")
       .select("id")
       .eq("user_id", userId)
-      .single();
+      .maybeSingle();
+
+    if (fetchError) {
+      console.error("Error fetching cart:", fetchError);
+      throw new Error(`Failed to fetch cart: ${fetchError.message}`);
+    }
 
     if (!cart) {
-      const { data: newCart, error } = await supabase
+      const { data: newCart, error: insertError } = await supabase
         .from("carts")
         .insert({ user_id: userId })
         .select()
         .single();
       
-      if (error) throw new Error("Failed to create cart");
-      cart = newCart;
+      if (insertError) {
+        console.error("Error creating cart:", insertError);
+        throw new Error(`Failed to create cart: ${insertError.message}`);
+      }
+      return newCart;
     }
+
+    return cart;
 
     return cart;
   });
