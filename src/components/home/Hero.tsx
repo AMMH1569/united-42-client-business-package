@@ -27,7 +27,7 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Fix the homepage background image so it reliably loads and appears premium on all routes.
+                                            fix background image loading
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
