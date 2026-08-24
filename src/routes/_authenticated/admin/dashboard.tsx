@@ -26,6 +26,7 @@ function AdminDashboard() {
   const { data: stats } = useSuspenseQuery({
     queryKey: ["admin", "stats"],
     queryFn: () => getDashboardStats(),
+    refetchInterval: 30000, // Auto-refresh every 30 seconds for "live" feel
   });
 
   const { data: recentOrdersData } = useSuspenseQuery({
