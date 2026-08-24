@@ -291,9 +291,9 @@ export const updateProduct = createServerFn({ method: "POST" })
     });
 
     // Handle image separately if needed, or if there's an 'images' column
-    if (data.data.image_url) {
+    if (data.data['image_url']) {
       // If the table has an 'images' array column, we can update it
-      filteredData['images'] = [data.data.image_url];
+      filteredData['images'] = [data.data['image_url']];
     }
 
     const { data: product, error } = await context.supabase
@@ -307,13 +307,13 @@ export const updateProduct = createServerFn({ method: "POST" })
     if (!product) throw new Error(`Product with ID ${data.id} not found.`);
     
     // Also update product_images table if it exists and we have an image_url
-    if (data.data.image_url) {
+    if (data.data['image_url']) {
       try {
         // Clear existing and insert new, or just upsert
         await context.supabase.from('product_images').delete().eq('product_id', data.id);
         await context.supabase.from('product_images').insert({
           product_id: data.id,
-          image_url: data.data.image_url,
+          image_url: data.data['image_url'],
           is_primary: true
         } as any);
       } catch (e) {
