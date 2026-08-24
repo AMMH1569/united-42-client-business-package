@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { getAddresses, deleteAddress, setDefaultAddress } from "@/lib/auth.functions";
 import { MapPin, Phone, Trash2, CheckCircle2, Plus, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { AddAddressDialog } from "@/components/account/AddAddressDialog";
 
 export const Route = createFileRoute("/_authenticated/account/addresses")({
   loader: async ({ context }) => {
@@ -26,11 +27,13 @@ function AddressesPage() {
   const deleteAddressFn = useServerFn(deleteAddress);
   const setDefaultAddressFn = useServerFn(setDefaultAddress);
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const handleDelete = async (id: string) => {
     setIsProcessing(id);
     try {
       await deleteAddressFn({ data: { id } });
+      await queryClient.invalidateQueries({ queryKey: ["addresses"] });
       toast.success("Address deleted");
     } catch (e) {
       toast.error("Failed to delete address");
@@ -43,6 +46,7 @@ function AddressesPage() {
     setIsProcessing(id);
     try {
       await setDefaultAddressFn({ data: { id } });
+      await queryClient.invalidateQueries({ queryKey: ["addresses"] });
       toast.success("Default address updated");
     } catch (e) {
       toast.error("Failed to update default address");
@@ -58,9 +62,13 @@ function AddressesPage() {
           <h2 className="text-3xl font-serif">Saved Addresses</h2>
           <p className="text-muted-foreground italic">Manage your delivery locations.</p>
         </div>
-        <Button className="rounded-full gap-2 px-6">
-          <Plus className="h-4 w-4" /> Add New
-        </Button>
+        <AddAddressDialog
+          trigger={
+            <Button className="rounded-full gap-2 px-6">
+              <Plus className="h-4 w-4" /> Add New
+            </Button>
+          }
+        />
       </div>
 
       {addresses.length === 0 ? (

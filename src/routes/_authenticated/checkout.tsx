@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
+import { AddAddressDialog } from "@/components/account/AddAddressDialog";
 
 export const Route = createFileRoute("/_authenticated/checkout")({
   loader: async ({ context }) => {
@@ -212,9 +213,14 @@ function CheckoutPage() {
                       <MapPin className="h-8 w-8 text-accent" />
                       Delivery Address
                     </h2>
-                    <button className="text-xs uppercase tracking-widest text-accent flex items-center gap-2 hover:opacity-80 transition-opacity">
-                      <Plus className="h-4 w-4" /> Add New
-                    </button>
+                    <AddAddressDialog
+                      onCreated={(id) => setSelectedAddressId(id)}
+                      trigger={
+                        <button className="text-xs uppercase tracking-widest text-accent flex items-center gap-2 hover:opacity-80 transition-opacity">
+                          <Plus className="h-4 w-4" /> Add New
+                        </button>
+                      }
+                    />
                   </div>
 
                   <div className="grid grid-cols-1 gap-4">
@@ -245,9 +251,14 @@ function CheckoutPage() {
                       <div className="py-12 text-center space-y-4">
                         <MapPin className="h-12 w-12 text-muted-foreground/30 mx-auto" />
                         <p className="text-muted-foreground">No saved addresses found.</p>
-                        <button className="px-6 py-2 border border-accent text-accent rounded-full text-sm font-bold uppercase tracking-widest">
-                          Add Address
-                        </button>
+                        <AddAddressDialog
+                          onCreated={(id) => setSelectedAddressId(id)}
+                          trigger={
+                            <button className="px-6 py-2 border border-accent text-accent rounded-full text-sm font-bold uppercase tracking-widest">
+                              Add Address
+                            </button>
+                          }
+                        />
                       </div>
                     )}
                   </div>
