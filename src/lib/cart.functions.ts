@@ -21,6 +21,7 @@ export const getOrCreateCart = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const userId = context.userId;
+    const supabase = context.supabase;
 
     // Use maybeSingle to avoid errors when no cart exists
     const { data: cart, error: fetchError } = await supabase
@@ -58,6 +59,7 @@ export const addToCart = createServerFn({ method: "POST" })
   .inputValidator((data) => addToCartSchema.parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
+    const supabase = context.supabase;
     const cart = await getOrCreateCart({ data: undefined });
     if (!cart) throw new Error("Could not retrieve or create a cart.");
     
@@ -72,7 +74,7 @@ export const addToCart = createServerFn({ method: "POST" })
       .eq("cart_id", cart.id)
       .eq("product_id", data.productId)
       .eq("purchasing_mode", data.mode)
-      .single();
+      .maybeSingle();
 
     if (existingItem) {
       const newQty = existingItem.quantity + data.quantity;
@@ -111,6 +113,7 @@ export const getCart = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const userId = context.userId;
+    const supabase = context.supabase;
 
     const { data: cart, error: fetchError } = await supabase
       .from("carts")
@@ -175,6 +178,7 @@ export const updateCartItem = createServerFn({ method: "POST" })
   .inputValidator((data) => updateCartSchema.parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
+    const supabase = context.supabase;
     const { data: item } = await supabase
       .from("cart_items")
       .select("product_id, purchasing_mode")
@@ -204,6 +208,7 @@ export const removeFromCart = createServerFn({ method: "POST" })
   .inputValidator((data) => z.string().parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: cartItemId, context }) => {
+    const supabase = context.supabase;
     const { error } = await supabase
       .from("cart_items")
       .delete()
