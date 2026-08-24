@@ -28,37 +28,35 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Fix the Supabase Row Level Security policy for the carts table.
+                                            There is a runtime error when an authenticated customer tries to load their shopping cart.
 
-Current problem:
+Error:
 
-An authenticated customer receives a permission/RLS error when fetching their own cart.
+permission denied for table carts
 
-Update the existing SELECT policy so that:
+Please inspect the existing Supabase carts table, authentication flow, and Row Level Security policies.
 
-auth.uid() matches the cart's customer/user ownership UUID.
+The required behavior is:
 
-Requirements:
+A logged-in customer can read their own cart.
 
-Authenticated users can SELECT their own cart.
+A logged-in customer cannot read another customer's cart.
 
-Users cannot SELECT another user's cart.
+Cart ownership must use the authenticated Supabase user's UUID.
 
 RLS must remain enabled.
 
-Do not make the table publicly readable.
+Do not make the carts table publicly readable.
 
-Do not use hardcoded UUIDs.
+Do not disable security policies.
 
-Do not change the database column type.
+Preserve the existing database schema and cart functionality.
 
-Preserve the existing cart schema.
+Identify the existing cart ownership column and create or correct the appropriate SELECT policy using the authenticated user's UUID.
 
-Inspect the actual carts table schema and existing RLS policies before changing anything.
+Then test the real cart-loading operation and fix any directly related cart data-access issue.
 
-After the change, test the real cart fetch operation for an authenticated customer.
-
-Only make the necessary database/RLS and cart data-access changes.`}
+This is a database/backend debugging task. Do not make visual or content changes.`}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
