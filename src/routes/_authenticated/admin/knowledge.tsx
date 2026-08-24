@@ -1,282 +1,138 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { getAIKnowledge } from "@/lib/ai.functions";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { 
   Plus, 
+  Search, 
+  BrainCircuit, 
+  FileText, 
+  ShieldCheck, 
   Trash2, 
-  Edit2, 
-  Save, 
-  X, 
-  Database as DatabaseIcon,
-  CheckCircle2,
-  XCircle,
-  Search,
-  BookOpen
+  Edit,
+  ExternalLink
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { 
-  getAIKnowledge, 
-  upsertAIKnowledge, 
-  deleteAIKnowledge 
-} from "@/lib/ai.functions";
-import { useServerFn } from "@tanstack/react-start";
-import { toast } from "sonner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 
 export const Route = createFileRoute("/_authenticated/admin/knowledge")({
-  head: () => ({
-    meta: [
-      { title: "AI Knowledge Base | Admin | UNITED 42" },
-      { name: "robots", content: "noindex, nofollow" },
-    ]
-  }),
-  component: AdminKnowledgePage,
+  loader: async ({ context }) => {
+    await context.queryClient.ensureQueryData({
+      queryKey: ["admin", "ai-knowledge"],
+      queryFn: () => getAIKnowledge({ data: { publishedOnly: false } }),
+    });
+  },
+  component: AIKnowledgeAdmin,
 });
 
-function AdminKnowledgePage() {
-  const queryClient = useQueryClient();
-  const getKnowledge = useServerFn(getAIKnowledge);
-  const upsertKnowledge = useServerFn(upsertAIKnowledge);
-  const removeKnowledge = useServerFn(deleteAIKnowledge);
-
-  const { data: knowledge } = useSuspenseQuery({
-    queryKey: ['ai-knowledge'],
-    queryFn: () => getKnowledge({ data: { publishedOnly: false } })
-  });
-
-  const [editingId, setEditingId] = useState<string | null>(null);
+function AIKnowledgeAdmin() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] = useState({
-    title: "",
-    content: "",
-    type: "general" as const,
-    is_published: true
+  const { data: knowledge } = useSuspenseQuery({
+    queryKey: ["admin", "ai-knowledge"],
+    queryFn: () => getAIKnowledge({ data: { publishedOnly: false } }),
   });
 
-  const upsertMutation = useMutation({
-    mutationFn: (data: any) => upsertKnowledge({ data }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ai-knowledge'] });
-      setEditingId(null);
-      setFormData({ title: "", content: "", type: "general", is_published: true });
-      toast.success("Knowledge base updated");
-    },
-    onError: (error: any) => toast.error(error.message)
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => removeKnowledge({ data: id }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ai-knowledge'] });
-      toast.success("Knowledge entry deleted");
-    },
-    onError: (error: any) => toast.error(error.message)
-  });
-
-  const filteredKnowledge = knowledge.filter(k => 
-    k.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  const filtered = knowledge.filter((k: any) => 
+    k.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
     k.content.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleEdit = (entry: any) => {
-    setEditingId(entry.id);
-    setFormData({
-      title: entry.title,
-      content: entry.content,
-      type: entry.type,
-      is_published: entry.is_published
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    upsertMutation.mutate({
-      id: editingId || undefined,
-      ...formData
-    });
-  };
-
   return (
-    <div className="space-y-8">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-serif text-4xl font-medium">AI Knowledge Management</h1>
-          <p className="text-muted-foreground italic">Ground the AI assistant with business-specific information.</p>
+          <h2 className="text-3xl font-serif">AI Knowledge Base</h2>
+          <p className="text-muted-foreground">Manage data sources for the customer support assistant</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="h-8 px-3">
-            {knowledge.length} Records
-          </Badge>
-        </div>
-      </header>
+        <Button className="gap-2">
+          <Plus className="h-4 w-4" /> Add Knowledge
+        </Button>
+      </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        {/* Editor Form */}
-        <Card className="lg:col-span-1 h-fit sticky top-32 border-accent/20">
+      <div className="grid gap-6 md:grid-cols-4">
+        <Card className="md:col-span-1 bg-accent/5 border-accent/20">
           <CardHeader>
-            <CardTitle className="font-serif flex items-center gap-2">
-              <Plus className="h-5 w-5" />
-              {editingId ? "Edit Knowledge" : "Add New Knowledge"}
+            <CardTitle className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
+              <BrainCircuit className="h-4 w-4 text-accent" /> Assistant Status
             </CardTitle>
-            <CardDescription>
-              Create or update records used by the AI assistant.
-            </CardDescription>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Title</label>
-                <Input 
-                  value={formData.title}
-                  onChange={e => setFormData(f => ({ ...f, title: e.target.value }))}
-                  placeholder="e.g. Delivery Zones Yangon"
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Category</label>
-                <Select 
-                  value={formData.type} 
-                  onValueChange={(val: any) => setFormData(f => ({ ...f, type: val }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="general">General</SelectItem>
-                    <SelectItem value="product">Product Info</SelectItem>
-                    <SelectItem value="brand">Brand Info</SelectItem>
-                    <SelectItem value="category">Category Info</SelectItem>
-                    <SelectItem value="delivery">Delivery</SelectItem>
-                    <SelectItem value="payment">Payment</SelectItem>
-                    <SelectItem value="policy">Policy</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Content</label>
-                <Textarea 
-                  value={formData.content}
-                  onChange={e => setFormData(f => ({ ...f, content: e.target.value }))}
-                  placeholder="Provide detailed facts and information here..."
-                  className="min-h-[200px]"
-                  required
-                />
-              </div>
-
-              <div className="flex items-center gap-2 py-2">
-                <input 
-                  type="checkbox"
-                  id="is_published"
-                  checked={formData.is_published}
-                  onChange={e => setFormData(f => ({ ...f, is_published: e.target.checked }))}
-                  className="rounded border-accent"
-                />
-                <label htmlFor="is_published" className="text-sm cursor-pointer">Published & active for AI</label>
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <Button type="submit" className="flex-1" disabled={upsertMutation.isPending}>
-                  {upsertMutation.isPending ? "Saving..." : (editingId ? "Update Record" : "Save Record")}
-                </Button>
-                {editingId && (
-                  <Button type="button" variant="outline" onClick={() => {
-                    setEditingId(null);
-                    setFormData({ title: "", content: "", type: "general", is_published: true });
-                  }}>
-                    Cancel
-                  </Button>
-                )}
-              </div>
-            </form>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">Active Sources</span>
+              <span className="font-bold">{knowledge.filter((k: any) => k.is_published).length}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">Last Trained</span>
+              <span className="text-[10px] font-mono uppercase">Live RAG</span>
+            </div>
+            <div className="pt-4 border-t border-accent/10">
+              <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase tracking-widest" asChild>
+                <Link to="/">
+                  Test Chat <ExternalLink className="ml-1 h-3 w-3" />
+                </Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
 
-        {/* Knowledge List */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="md:col-span-3 space-y-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search knowledge base..." 
-              className="pl-10"
+            <input 
+              type="text" 
+              placeholder="Search knowledge sources..."
               value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full bg-background/50 border border-border/40 rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:border-accent"
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            {filteredKnowledge.map((entry) => (
-              <Card key={entry.id} className="group border-border/40 hover:border-accent/40 transition-all">
+          <div className="grid gap-4">
+            {filtered.map((item: any) => (
+              <Card key={item.id} className="bg-background/50 border-primary/10 hover:border-primary/20 transition-all group">
                 <CardContent className="p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-1 flex-1">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="font-serif text-xl font-medium">{entry.title}</h3>
-                        <Badge variant="secondary" className="text-[10px] uppercase tracking-wider">
-                          {entry.type}
+                        <Badge variant="outline" className="text-[8px] uppercase tracking-tighter bg-accent/5">
+                          {item.type}
                         </Badge>
-                        {entry.is_published ? (
-                          <CheckCircle2 className="h-4 w-4 text-green-500" />
-                        ) : (
-                          <XCircle className="h-4 w-4 text-muted-foreground" />
+                        {!item.is_published && (
+                          <Badge variant="destructive" className="text-[8px] uppercase tracking-tighter">
+                            Draft
+                          </Badge>
                         )}
                       </div>
-                      <p className="text-sm text-muted-foreground line-clamp-3 mt-2 italic">
-                        {entry.content}
-                      </p>
+                      <h3 className="font-serif text-lg font-bold">{item.title}</h3>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="icon" onClick={() => handleEdit(entry)}>
-                        <Edit2 className="h-4 w-4" />
+                    <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Edit className="h-4 w-4" />
                       </Button>
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="text-destructive hover:bg-destructive/10"
-                        onClick={() => {
-                          if (confirm("Delete this knowledge entry?")) {
-                            deleteMutation.mutate(entry.id);
-                          }
-                        }}
-                      >
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
-                  <div className="mt-4 flex items-center justify-between text-[10px] text-muted-foreground uppercase tracking-widest">
-                    <span>Source: Manual Entry</span>
-                    <span>Updated: {new Date(entry.updated_at).toLocaleDateString()}</span>
+                  <p className="text-sm text-muted-foreground line-clamp-2 italic">
+                    {item.content}
+                  </p>
+                  <div className="mt-4 flex items-center justify-between border-t border-border/10 pt-4">
+                    <span className="text-[10px] font-mono text-muted-foreground">
+                      Updated: {new Date(item.updated_at || item.created_at).toLocaleDateString()}
+                    </span>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent flex items-center gap-1">
+                      <ShieldCheck className="h-3 w-3" /> Grounded Source
+                    </span>
                   </div>
                 </CardContent>
               </Card>
             ))}
-
-            {filteredKnowledge.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-20 text-center border rounded-2xl border-dashed border-border/60">
-                <BookOpen className="h-12 w-12 text-muted-foreground/40 mb-4" />
-                <h3 className="font-serif text-xl">No knowledge found</h3>
-                <p className="text-muted-foreground max-w-xs mx-auto mt-2">
-                  Try adjusting your search or add a new record to ground the AI.
-                </p>
+            {filtered.length === 0 && (
+              <div className="text-center py-20 border border-dashed rounded-2xl border-border/60">
+                <p className="text-muted-foreground italic">No knowledge sources found.</p>
               </div>
             )}
           </div>

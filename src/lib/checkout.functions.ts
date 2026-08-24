@@ -89,55 +89,45 @@ export const createOrder = createServerFn({ method: "POST" })
 
     if (orderError) throw new Error("Failed to create order: " + orderError.message);
 
-    // 4. Record Initial History
-    await context.supabase.from("order_status_history").insert({
-      order_id: order.id,
-      status: "pending",
-      notes: "Order placed by customer",
-      created_by: context.userId
-    } as any);
-
-    // 5. Create Order Items & Update Inventory
+    // 4. Create Order Items and prepare for stock processing
     for (const item of validatedItems) {
       await context.supabase.from("order_items").insert({
         order_id: order.id,
         product_id: item.product_id,
         product_name: item.name,
-        sku: item.sku,
+        sku_snapshot: item.sku,
         brand_name: item.brandName,
         quantity: item.quantity,
-        purchasing_mode: item.mode,
+        purchase_mode: item.mode,
         unit_price_usd: item.unitPrice,
         total_price_usd: item.subtotal,
         currency: "USD",
-        exchange_rate: rate,
-        mmk_equivalent: item.subtotal * rate,
-      });
-
-      // Update Inventory with safe decrement
-      const { data: p } = await context.supabase
-        .from("products")
-        .select("stock_quantity")
-        .eq("id", item.product_id)
-        .single();
-      
-      const newStock = Math.max(0, (p?.stock_quantity || 0) - item.quantity);
-      
-      await context.supabase.from("products").update({
-        stock_quantity: newStock,
-        inventory_count: newStock
-      } as any).eq("id", item.product_id);
-
-      // Record inventory transaction
-      await context.supabase.from("inventory_transactions").insert({
-        product_id: item.product_id,
-        quantity: item.quantity,
-        type: "out",
-        previous_quantity: p?.stock_quantity || 0,
-        notes: `Order ${orderNumber}`,
-        created_by: context.userId
+        usd_mmk_rate: rate,
+        total_price_mmk: item.subtotal * rate,
       } as any);
     }
+
+    // 5. Process Inventory Atomically via RPC
+    const { error: stockError } = await (context.supabase.rpc as any)('process_order_inventory', {
+      p_order_id: order.id,
+      p_user_id: context.userId
+    });
+
+    if (stockError) {
+      // If stock fails, we should ideally mark order as cancelled or use a DB transaction
+      // For now, we update the status to cancelled since order was already inserted
+      await context.supabase.from("orders").update({ status: 'cancelled' } as any).eq('id', order.id);
+      throw new Error("Stock validation failed: " + stockError.message);
+    }
+
+    // 6. Record Initial History
+    await context.supabase.from("order_status_history").insert({
+      order_id: order.id,
+      new_status: "pending",
+      note: "Order placed by customer and inventory reserved",
+      created_by: context.userId
+    } as any);
+
 
     // 6. Clear Cart
     await context.supabase.from("cart_items").delete().eq("cart_id", cart.id);

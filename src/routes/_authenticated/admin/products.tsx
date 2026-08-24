@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getProducts } from "@/lib/catalog.functions";
 import { createProduct, updateProduct } from "@/lib/management.functions";
@@ -48,8 +48,10 @@ function AdminProducts() {
           <h2 className="text-3xl font-serif">Product Management</h2>
           <p className="text-muted-foreground">Manage your luxury beverage catalog</p>
         </div>
-        <Button className="gap-2">
-          <Plus className="h-4 w-4" /> Add Product
+        <Button className="gap-2" asChild>
+          <Link to="/admin/products/new">
+            <Plus className="h-4 w-4" /> Add Product
+          </Link>
         </Button>
       </div>
 
@@ -119,8 +121,10 @@ function AdminProducts() {
               </div>
 
               <div className="flex gap-2 mt-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button variant="outline" size="sm" className="flex-1 h-8 text-[10px] uppercase font-bold tracking-widest">
-                  <Edit className="h-3 w-3 mr-1" /> Edit
+                <Button variant="outline" size="sm" className="flex-1 h-8 text-[10px] uppercase font-bold tracking-widest" asChild>
+                  <Link to="/admin/products/$productId" params={{ productId: product.slug }}>
+                    <Edit className="h-3 w-3 mr-1" /> Edit
+                  </Link>
                 </Button>
                 <Button variant="outline" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10 border-red-500/20">
                   <Trash2 className="h-3 w-3" />
