@@ -18,8 +18,11 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BrandsRouteImport } from './routes/brands'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as PromotionsRouteImport } from './routes/promotions'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as TermsOfServiceRouteImport } from './routes/terms-of-service'
 import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
 import { Route as WholesaleRouteImport } from './routes/wholesale'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
@@ -109,6 +112,16 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PromotionsRoute = PromotionsRouteImport.update({
   id: '/promotions',
   path: '/promotions',
@@ -117,6 +130,11 @@ const PromotionsRoute = PromotionsRouteImport.update({
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsOfServiceRoute = TermsOfServiceRouteImport.update({
+  id: '/terms-of-service',
+  path: '/terms-of-service',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UnauthorizedRoute = UnauthorizedRouteImport.update({
@@ -376,8 +394,11 @@ export interface FileRoutesByFullPath {
   '/brands': typeof BrandsRouteWithChildren
   '/categories': typeof CategoriesRouteWithChildren
   '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
+  '/terms-of-service': typeof TermsOfServiceRoute
   '/unauthorized': typeof UnauthorizedRoute
   '/wholesale': typeof WholesaleRoute
   '/account': typeof AuthenticatedAccountRouteWithChildren
@@ -432,8 +453,11 @@ export interface FileRoutesByTo {
   '/brands': typeof BrandsRouteWithChildren
   '/categories': typeof CategoriesRouteWithChildren
   '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
+  '/terms-of-service': typeof TermsOfServiceRoute
   '/unauthorized': typeof UnauthorizedRoute
   '/wholesale': typeof WholesaleRoute
   '/cart': typeof AuthenticatedCartRoute
@@ -488,8 +512,11 @@ export interface FileRoutesById {
   '/brands': typeof BrandsRouteWithChildren
   '/categories': typeof CategoriesRouteWithChildren
   '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
+  '/terms-of-service': typeof TermsOfServiceRoute
   '/unauthorized': typeof UnauthorizedRoute
   '/wholesale': typeof WholesaleRoute
   '/_authenticated/account': typeof AuthenticatedAccountRouteWithChildren
@@ -546,8 +573,11 @@ export interface FileRouteTypes {
     | '/brands'
     | '/categories'
     | '/contact'
+    | '/faq'
+    | '/privacy-policy'
     | '/promotions'
     | '/shop'
+    | '/terms-of-service'
     | '/unauthorized'
     | '/wholesale'
     | '/account'
@@ -602,8 +632,11 @@ export interface FileRouteTypes {
     | '/brands'
     | '/categories'
     | '/contact'
+    | '/faq'
+    | '/privacy-policy'
     | '/promotions'
     | '/shop'
+    | '/terms-of-service'
     | '/unauthorized'
     | '/wholesale'
     | '/cart'
@@ -657,8 +690,11 @@ export interface FileRouteTypes {
     | '/brands'
     | '/categories'
     | '/contact'
+    | '/faq'
+    | '/privacy-policy'
     | '/promotions'
     | '/shop'
+    | '/terms-of-service'
     | '/unauthorized'
     | '/wholesale'
     | '/_authenticated/account'
@@ -715,8 +751,11 @@ export interface RootRouteChildren {
   BrandsRoute: typeof BrandsRouteWithChildren
   CategoriesRoute: typeof CategoriesRouteWithChildren
   ContactRoute: typeof ContactRoute
+  FaqRoute: typeof FaqRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   PromotionsRoute: typeof PromotionsRoute
   ShopRoute: typeof ShopRoute
+  TermsOfServiceRoute: typeof TermsOfServiceRoute
   UnauthorizedRoute: typeof UnauthorizedRoute
   WholesaleRoute: typeof WholesaleRoute
   AdminLoginRoute: typeof AdminLoginRoute
@@ -793,6 +832,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/promotions': {
       id: '/promotions'
       path: '/promotions'
@@ -805,6 +858,13 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms-of-service': {
+      id: '/terms-of-service'
+      path: '/terms-of-service'
+      fullPath: '/terms-of-service'
+      preLoaderRoute: typeof TermsOfServiceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/unauthorized': {
@@ -1305,8 +1365,11 @@ const rootRouteChildren: RootRouteChildren = {
   BrandsRoute: BrandsRouteWithChildren,
   CategoriesRoute: CategoriesRouteWithChildren,
   ContactRoute: ContactRoute,
+  FaqRoute: FaqRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   PromotionsRoute: PromotionsRoute,
   ShopRoute: ShopRoute,
+  TermsOfServiceRoute: TermsOfServiceRoute,
   UnauthorizedRoute: UnauthorizedRoute,
   WholesaleRoute: WholesaleRoute,
   AdminLoginRoute: AdminLoginRoute,
