@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { calculateAndValidateItem, type PurchaseMode } from "./commerce.server";
 
@@ -22,20 +22,21 @@ export const getOrCreateCart = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const userId = context.userId;
 
+    // Use maybeSingle to avoid errors when no cart exists
     const { data: cart, error: fetchError } = await supabase
       .from("carts")
-      .select("id")
+      .select("id, user_id")
       .eq("user_id", userId)
       .maybeSingle();
 
     if (fetchError) {
       console.error("Error fetching cart:", fetchError);
-      throw new Error(`Failed to fetch cart: ${fetchError.message}`);
+      throw new Error(`Failed to fetch cart: ${fetchError.message} (Code: ${fetchError.code})`);
     }
 
     if (!cart) {
-      // Using the authenticated client to respect RLS policies.
-      // The user_id is set to the authenticated user's ID from context.
+      console.log(`Creating new cart for user: ${userId}`);
+      // The requireSupabaseAuth middleware ensures userId is a valid UUID
       const { data: newCart, error: insertError } = await supabase
         .from("carts")
         .insert({ user_id: userId })
@@ -44,7 +45,8 @@ export const getOrCreateCart = createServerFn({ method: "GET" })
       
       if (insertError) {
         console.error("Error creating cart:", insertError);
-        throw new Error(`Failed to create cart: ${insertError.message}`);
+        // Expose the specific RLS or database error for debugging
+        throw new Error(`Failed to create cart: ${insertError.message} (Code: ${insertError.code})`);
       }
       return newCart;
     }
@@ -82,7 +84,10 @@ export const addToCart = createServerFn({ method: "POST" })
         .update({ quantity: newQty })
         .eq("id", existingItem.id);
       
-      if (error) throw new Error("Failed to update cart item");
+      if (error) {
+        console.error("Failed to update cart item:", error);
+        throw new Error(`Failed to update cart item: ${error.message} (Code: ${error.code})`);
+      }
     } else {
       const { error } = await supabase
         .from("cart_items")
@@ -93,7 +98,10 @@ export const addToCart = createServerFn({ method: "POST" })
           quantity: data.quantity
         });
       
-      if (error) throw new Error("Failed to add to cart");
+      if (error) {
+        console.error("Failed to add to cart:", error);
+        throw new Error(`Failed to add to cart: ${error.message} (Code: ${error.code})`);
+      }
     }
 
     return { success: true };
@@ -104,7 +112,7 @@ export const getCart = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const userId = context.userId;
 
-    const { data: cart } = await supabase
+    const { data: cart, error: fetchError } = await supabase
       .from("carts")
       .select(`
         id,
@@ -134,7 +142,12 @@ export const getCart = createServerFn({ method: "GET" })
         )
       `)
       .eq("user_id", userId)
-      .single();
+      .maybeSingle();
+
+    if (fetchError) {
+      console.error("Error fetching full cart:", fetchError);
+      throw new Error(`Failed to fetch cart: ${fetchError.message} (Code: ${fetchError.code})`);
+    }
 
     if (!cart) return null;
 
