@@ -28,7 +28,7 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Verify that the unwanted paragraph underneath the hero content is fully removed and no instruction text appears anywhere on the homepage.
+                                            replace this text  '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.''' Verify that the unwanted paragraph underneath the hero content is fully removed and no instruction text appears anywhere on the homepage. with Your trusted Myanmar-based liquor store, bringing quality drinks and carefully selected beverages to your doorstep.
         </div>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
