@@ -95,15 +95,15 @@ export const createOrder = createServerFn({ method: "POST" })
         order_id: order.id,
         product_id: item.product_id,
         product_name: item.name,
-        sku_snapshot: item.sku,
+        sku: item.sku,
         brand_name: item.brandName,
         quantity: item.quantity,
-        purchase_mode: item.mode,
+        purchasing_mode: item.mode,
         unit_price_usd: item.unitPrice,
         total_price_usd: item.subtotal,
         currency: "USD",
-        usd_mmk_rate: rate,
-        total_price_mmk: item.subtotal * rate,
+        exchange_rate: rate,
+        mmk_equivalent: item.subtotal * rate,
       } as any);
     }
 
@@ -123,10 +123,11 @@ export const createOrder = createServerFn({ method: "POST" })
     // 6. Record Initial History
     await context.supabase.from("order_status_history").insert({
       order_id: order.id,
-      new_status: "pending",
-      note: "Order placed by customer and inventory reserved",
+      status: "pending",
+      notes: "Order placed by customer and inventory reserved",
       created_by: context.userId
     } as any);
+
 
 
     // 6. Clear Cart
