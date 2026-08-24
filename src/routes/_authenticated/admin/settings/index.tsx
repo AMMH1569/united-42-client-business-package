@@ -65,7 +65,7 @@ function AdminSettingsPage() {
                 <Label>Store Name</Label>
                 <div className="flex gap-2">
                   <Input 
-                    value={formValues.site_name} 
+                    value={formValues["site_name"]} 
                     onChange={(e) => setFormValues(prev => ({ ...prev, site_name: e.target.value }))}
                   />
                   <Button size="sm" onClick={() => handleSave("site_name")} disabled={updateMutation.isPending}>
@@ -77,7 +77,7 @@ function AdminSettingsPage() {
                 <Label>Contact Email</Label>
                 <div className="flex gap-2">
                   <Input 
-                    value={formValues.contact_email} 
+                    value={formValues["contact_email"]} 
                     onChange={(e) => setFormValues(prev => ({ ...prev, contact_email: e.target.value }))}
                   />
                   <Button size="sm" onClick={() => handleSave("contact_email")} disabled={updateMutation.isPending}>
@@ -103,7 +103,7 @@ function AdminSettingsPage() {
                 <div className="flex gap-2">
                   <Input 
                     type="number"
-                    value={formValues.delivery_fee_mmk} 
+                    value={formValues["delivery_fee_mmk"]} 
                     onChange={(e) => setFormValues(prev => ({ ...prev, delivery_fee_mmk: e.target.value }))}
                   />
                   <Button size="sm" onClick={() => handleSave("delivery_fee_mmk")} disabled={updateMutation.isPending}>
@@ -116,13 +116,14 @@ function AdminSettingsPage() {
                 <div className="flex gap-2">
                   <Input 
                     type="number"
-                    value={formValues.free_delivery_threshold_usd} 
+                    value={formValues["free_delivery_threshold_usd"]} 
                     onChange={(e) => setFormValues(prev => ({ ...prev, free_delivery_threshold_usd: e.target.value }))}
                   />
                   <Button size="sm" onClick={() => handleSave("free_delivery_threshold_usd")} disabled={updateMutation.isPending}>
                     {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   </Button>
                 </div>
+
               </div>
             </div>
           </CardContent>
