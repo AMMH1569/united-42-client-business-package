@@ -53,7 +53,7 @@ function AdminDashboard() {
       description: "Registered profiles"
     },
     { 
-      label: "Products", 
+      label: "Total Products", 
       value: stats.productsCount, 
       icon: Package, 
       color: "text-amber-500",
