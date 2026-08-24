@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { createProduct } from "@/lib/management.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,12 +20,12 @@ function NewProductPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { data: brands, isLoading: brandsLoading, error: brandsError } = useSuspenseQuery({
+  const { data: brands, error: brandsError } = useQuery({
     queryKey: ["catalog", "brands"],
     queryFn: () => getBrands(),
   });
 
-  const { data: categories, isLoading: categoriesLoading, error: categoriesError } = useSuspenseQuery({
+  const { data: categories, error: categoriesError } = useQuery({
     queryKey: ["catalog", "categories"],
     queryFn: () => getCategories(),
   });
@@ -74,17 +74,9 @@ function NewProductPage() {
     }));
   };
 
-    if (brandsError || categoriesError) {
-      return (
-        <div className="p-8 text-center space-y-4">
-          <h2 className="text-2xl font-serif text-destructive">Error Loading Data</h2>
-          <p className="text-muted-foreground">
-            {brandsError?.message || categoriesError?.message || "Failed to load brands or categories."}
-          </p>
-          <Button variant="outline" onClick={() => window.location.reload()}>Retry</Button>
-        </div>
-      );
-    }
+  if (brandsError || categoriesError) {
+    console.error("Data loading error:", brandsError || categoriesError);
+  }
 
   return (
     <div className="space-y-6">
