@@ -28,69 +28,57 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Do not edit any text or visual content.
-
-Do not inspect or modify src/components/home/Hero.tsx.
-
-This is a runtime/database debugging task only.
-
-The current issue is:
+                                            Fix this runtime/database error in the existing application:
 
 Failed to create cart: new row violates row-level security policy for table "carts"
 
-File:
+The error occurs in:
 
 src/lib/cart.functions.ts
 
-The previous fix did not resolve the problem.
+around line 44.
 
-Inspect the actual implementation of the cart INSERT and the RLS policy for the carts table.
+This is a code and database debugging task. Do not make any content or visual edits.
 
-Find why the current authenticated customer is still rejected when creating a cart.
+Inspect the addToCart server function and the RLS policies for the carts table.
 
-Check the actual authenticated user ID being passed to the cart INSERT and compare it with the ownership condition used by the carts INSERT RLS policy.
+Find the exact reason the cart INSERT is rejected.
 
-Fix the mismatch between the application and the existing RLS policy.
+The authenticated customer's real Supabase user UUID must be used as the cart owner.
 
-Requirements:
+Make the application and the existing RLS ownership rule agree with each other.
 
-Use the real authenticated user's UUID.
+Do not:
 
-The cart must be owned by the correct customer.
+disable RLS
 
-Do not use "Admin", "Customer", email addresses, or display names as UUID values.
+make carts publicly writable
 
-Do not hardcode a UUID.
+hardcode a UUID
 
-Do not disable RLS.
+use "Admin" or "Customer" as a UUID
 
-Do not make the carts table publicly writable.
+use an email/display name as the owner ID
 
-Do not create mock carts.
+create mock cart records
 
-Preserve customer isolation.
+After fixing the issue, test the real Add to Cart operation.
 
-After fixing the code/policy, test the actual Add to Cart server function.
+Expected result:
 
-Confirm that:
+Customer
+→ Add to Cart
+→ authenticated user UUID identified
+→ cart INSERT succeeds
+→ correct cart row created
+→ cart item created
+→ cart appears in the UI
+→ no RLS error
+→ no blank screen
 
-The cart INSERT succeeds.
+If the INSERT still fails, inspect the actual Supabase error and fix the underlying mismatch instead of hiding the error.
 
-A real row is created in carts.
-
-The ownership/user UUID is correct.
-
-The cart item is created correctly.
-
-The Add to Cart request no longer throws the RLS error.
-
-No blank screen occurs.
-
-If the INSERT still fails, expose and inspect the exact database error instead of returning only Failed to create cart.
-
-Do not make any homepage, Hero, text, or visual changes.
-
-Only modify the cart authentication, database query, and RLS logic necessary to fix this runtime error.`}
+Only modify the cart code, authentication handling, database query, and necessary RLS policy. Do not make unrelated changes.`}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
