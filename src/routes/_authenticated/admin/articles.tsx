@@ -206,9 +206,18 @@ function AdminArticlesPage() {
                       <Button variant="ghost" size="icon">
                         <Edit className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="text-destructive">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="text-destructive"
+                        onClick={() => {
+                          if(confirm("Delete this article?")) deleteMutation.mutate(article.id);
+                        }}
+                        disabled={deleteMutation.isPending}
+                      >
                         <Trash2 className="w-4 h-4" />
                       </Button>
+
                     </div>
                   </TableCell>
                 </TableRow>
