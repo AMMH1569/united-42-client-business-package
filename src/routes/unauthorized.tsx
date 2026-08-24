@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { ShieldAlert, Home, LogIn } from "lucide-react";
 
-export const Route = createFileRoute("/unauthorized" as any)({
+export const Route = createFileRoute("/unauthorized")({
   component: UnauthorizedPage,
 });
 
