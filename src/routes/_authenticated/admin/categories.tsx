@@ -53,7 +53,16 @@ function AdminCategories() {
                     <Button variant="secondary" size="icon" className="h-8 w-8">
                       <Edit className="h-4 w-4" />
                     </Button>
-                    <Button variant="destructive" size="icon" className="h-8 w-8">
+                    <Button 
+                      variant="destructive" 
+                      size="icon" 
+                      className="h-8 w-8"
+                      onClick={() => {
+                        if (confirm("Are you sure?")) {
+                          toast.info("Delete functionality coming soon");
+                        }
+                      }}
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>

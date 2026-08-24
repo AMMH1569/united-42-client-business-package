@@ -70,7 +70,18 @@ function AdminBrands() {
                 <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold uppercase tracking-widest">
                   <Edit className="h-3 w-3 mr-1" /> Edit
                 </Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-8 w-8 text-red-500 hover:bg-red-500/10"
+                  onClick={() => {
+                    if (confirm("Are you sure you want to delete this brand?")) {
+                      // deleteMutation.mutate({ id: brand.id }); 
+                      // Note: deleteBrand not yet implemented in server functions, added to TODO
+                      toast.info("Delete functionality coming soon");
+                    }
+                  }}
+                >
                   <Trash2 className="h-3 w-3" />
                 </Button>
               </div>

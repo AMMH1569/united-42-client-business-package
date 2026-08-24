@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { getDashboardStats, getAdminOrders } from "@/lib/management.functions";
+import { getDashboardStats } from "@/lib/management.functions";
 import { 
   TrendingUp, 
   Users, 
@@ -29,10 +29,6 @@ function AdminDashboard() {
     refetchInterval: 30000, // Auto-refresh every 30 seconds for "live" feel
   });
 
-  const { data: recentOrdersData } = useSuspenseQuery({
-    queryKey: ["admin", "dashboard", "recent-orders"],
-    queryFn: () => getAdminOrders({}),
-  });
 
   const cards = [
     { 
@@ -116,9 +112,9 @@ function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {(recentOrdersData || stats.recentOrders).map((order: any) => (
+                  {stats.recentOrders.map((order: any) => (
                     <tr key={order.id} className="hover:bg-muted/20 transition-colors">
-                      <td className="px-6 py-4 font-bold">{order.order_number}</td>
+                      <td className="px-6 py-4 font-bold">{order.order_number || order.id.slice(0, 8)}</td>
                       <td className="px-6 py-4 capitalize">
                         <Badge variant="outline" className="text-[9px] font-bold px-1.5 py-0 h-4">
                           {order.status}
