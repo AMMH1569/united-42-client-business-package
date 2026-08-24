@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerFn } from "@tanstack/react-start";
 import { 
   getProducts, 
@@ -10,8 +11,8 @@ import {
   getPromotions
 } from "./content.functions";
 
-export const generateSitemap = createServerFn({ method: "GET" })
-  .handler(async () => {
+export const generateSitemap = cache(async function generateSitemap() {
+  const handler = async () => {
     const baseUrl = "https://united42.lovable.app";
     
     // Static routes
@@ -92,4 +93,8 @@ ${urls.map(u => `  <url>
 </urlset>`;
 
     return sitemap;
-  });
+  };
+  return handler();
+});
+
+export const generateSitemapFn = createServerFn({ method: "GET" }).handler(() => generateSitemap());
