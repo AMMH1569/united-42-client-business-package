@@ -28,39 +28,69 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Verify the existing Add to Cart functionality after the recent RLS fix.
+                                            Do not edit any text or visual content.
 
-Do not modify the homepage, Hero section, or unrelated functionality.
+Do not inspect or modify src/components/home/Hero.tsx.
 
-Test the real Add to Cart flow using the existing application:
+This is a runtime/database debugging task only.
 
-Open a product on the storefront.
+The current issue is:
 
-Click Add to Cart.
+Failed to create cart: new row violates row-level security policy for table "carts"
 
-Confirm no Row Level Security error occurs.
+File:
 
-Confirm no Failed to create cart error occurs.
+src/lib/cart.functions.ts
 
-Confirm the cart row is successfully created in the carts table.
+The previous fix did not resolve the problem.
 
-Confirm the cart belongs to the correct authenticated customer.
+Inspect the actual implementation of the cart INSERT and the RLS policy for the carts table.
 
-Confirm the correct customer/user UUID is stored in the cart ownership field.
+Find why the current authenticated customer is still rejected when creating a cart.
 
-Confirm the cart item is created and references the correct product.
+Check the actual authenticated user ID being passed to the cart INSERT and compare it with the ownership condition used by the carts INSERT RLS policy.
 
-Confirm the cart appears in the storefront cart UI.
+Fix the mismatch between the application and the existing RLS policy.
 
-Refresh the page and confirm the cart persists.
+Requirements:
 
-Add another product and confirm the existing cart is reused instead of unnecessarily creating another cart.
+Use the real authenticated user's UUID.
 
-Confirm there are no runtime errors or blank screens.
+The cart must be owned by the correct customer.
 
-If the test fails, inspect the exact database/RLS error and fix the underlying issue rather than hiding the error.
+Do not use "Admin", "Customer", email addresses, or display names as UUID values.
 
-Do not report the cart as working unless the real database cart row and cart item are successfully created.`}
+Do not hardcode a UUID.
+
+Do not disable RLS.
+
+Do not make the carts table publicly writable.
+
+Do not create mock carts.
+
+Preserve customer isolation.
+
+After fixing the code/policy, test the actual Add to Cart server function.
+
+Confirm that:
+
+The cart INSERT succeeds.
+
+A real row is created in carts.
+
+The ownership/user UUID is correct.
+
+The cart item is created correctly.
+
+The Add to Cart request no longer throws the RLS error.
+
+No blank screen occurs.
+
+If the INSERT still fails, expose and inspect the exact database error instead of returning only Failed to create cart.
+
+Do not make any homepage, Hero, text, or visual changes.
+
+Only modify the cart authentication, database query, and RLS logic necessary to fix this runtime error.`}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
