@@ -28,7 +28,7 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Fix my Supabase RLS policies so the authenticated user can fetch their own cart from the carts table without a permission denied error. not hero section`}
+                                            Fix my Supabase RLS policies so the authenticated user can fetch their own cart from the carts table without a permission denied error.  dont edit hero section`}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
