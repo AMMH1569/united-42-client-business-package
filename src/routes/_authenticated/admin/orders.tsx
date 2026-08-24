@@ -31,8 +31,10 @@ function AdminOrders() {
   const { data: orders } = useSuspenseQuery({
     queryKey: ["admin", "orders", statusFilter, searchTerm],
     queryFn: () => getAdminOrders({ 
-      status: statusFilter === "all" ? undefined : statusFilter,
-      search: searchTerm || undefined
+      data: {
+        status: statusFilter === "all" ? undefined : statusFilter,
+        search: searchTerm || undefined
+      }
     }),
   });
 
