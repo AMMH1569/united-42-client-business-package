@@ -1,9 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin")({
-  component: AdminRedirect,
+  beforeLoad: () => {
+    throw redirect({
+      to: "/admin/products",
+    });
+  },
+  component: () => null,
 });
-
-function AdminRedirect() {
-  return null;
-}
