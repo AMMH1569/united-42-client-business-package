@@ -21,12 +21,12 @@ function NewProductPage() {
   const queryClient = useQueryClient();
 
   const { data: brands } = useSuspenseQuery({
-    queryKey: ["admin", "brands"],
+    queryKey: ["catalog", "brands"],
     queryFn: () => getBrands(),
   });
 
   const { data: categories } = useSuspenseQuery({
-    queryKey: ["admin", "categories"],
+    queryKey: ["catalog", "categories"],
     queryFn: () => getCategories(),
   });
 
@@ -51,7 +51,8 @@ function NewProductPage() {
   const mutation = useMutation({
     mutationFn: createProduct,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
+      queryClient.invalidateQueries({ queryKey: ["admin"] });
+      queryClient.invalidateQueries({ queryKey: ["catalog"] });
       toast.success("Product created successfully");
       navigate({ to: "/admin/products" });
     },
