@@ -28,21 +28,19 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Open and debug src/lib/cart.functions.ts.
+                                            Debug the addToCart function in src/lib/cart.functions.ts.
 
-The addToCart function currently fails with:
+The current database error is:
 
-Failed to create cart: new row violates row-level security policy for table "carts"
+new row violates row-level security policy for table "carts"
 
-Inspect the Supabase cart INSERT operation and the authenticated user/session handling.
+Inspect the cart INSERT and authenticated-user ownership logic.
 
-Fix the underlying database access problem so the authenticated customer's cart can be created successfully.
+Fix the existing implementation so an authenticated customer can create their own cart using their real authenticated user UUID and the existing Supabase RLS policies.
 
-Use the real authenticated user UUID for cart ownership.
+Do not change unrelated files or functionality.
 
-Preserve the existing cart schema and security model.
-
-After fixing it, test addToCart with a real authenticated customer and confirm that a cart row is successfully created.`}
+Test the cart creation after the fix.`}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
