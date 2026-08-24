@@ -2,9 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminOnly } from "./auth.server";
+
 const rateSchema = z.object({
     rate: z.number().positive().min(1).max(10000), // reasonable bounds
 });
+
 export const getExchangeRateHistory = createServerFn({ method: "GET" })
     .middleware([requireSupabaseAuth, adminOnly])
     .handler(async ({ context }) => {
@@ -16,22 +18,18 @@ export const getExchangeRateHistory = createServerFn({ method: "GET" })
         throw new Error(error.message);
     return data || [];
 });
+
 export const createExchangeRate = createServerFn({ method: "POST" })
     .inputValidator((data) => rateSchema.parse(data))
     .middleware([requireSupabaseAuth, adminOnly])
     .handler(async ({ data, context }) => {
-    const { data: profile } = await context.supabase
-        .from("profiles")
-        .select("full_name")
-        .eq("id", context.userId)
-        .single();
     const { data: newRate, error } = await context.supabase
         .from("exchange_rates")
         .insert({
         from_currency: "USD",
         to_currency: "MMK",
         rate: data.rate,
-        updated_by: profile?.full_name || "Admin",
+        updated_by: context.userId,
     })
         .select()
         .single();

@@ -23,12 +23,6 @@ export const createExchangeRate = createServerFn({ method: "POST" })
   .inputValidator((data) => rateSchema.parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
-    const { data: profile } = await context.supabase
-      .from("profiles")
-      .select("full_name")
-      .eq("id", context.userId)
-      .single();
-
     const { data: newRate, error } = await context.supabase
       .from("exchange_rates")
       .insert({
