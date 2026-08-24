@@ -92,10 +92,66 @@ function AIKnowledgeAdmin() {
           <h2 className="text-3xl font-serif">AI Knowledge Base</h2>
           <p className="text-muted-foreground">Manage data sources for the customer support assistant</p>
         </div>
-        <Button className="gap-2">
-          <Plus className="h-4 w-4" /> Add Knowledge
-        </Button>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="gap-2" onClick={() => setEditingItem(null)}>
+              <Plus className="h-4 w-4" /> Add Knowledge
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl bg-[#0F0F0F] border-accent/20 text-white">
+            <form onSubmit={handleSubmit}>
+              <DialogHeader>
+                <DialogTitle className="font-serif text-2xl">
+                  {editingItem ? "Edit Knowledge" : "Add New Knowledge"}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-6 py-6">
+                <div className="grid gap-2">
+                  <Label htmlFor="title" className="text-accent font-bold uppercase tracking-widest text-[10px]">Title</Label>
+                  <Input 
+                    id="title" 
+                    name="title" 
+                    defaultValue={editingItem?.title} 
+                    required 
+                    className="bg-accent/5 border-accent/20 focus:border-accent"
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="type" className="text-accent font-bold uppercase tracking-widest text-[10px]">Type</Label>
+                  <select 
+                    name="type" 
+                    id="type" 
+                    defaultValue={editingItem?.type || "general"} 
+                    className="flex h-10 w-full rounded-md border border-accent/20 bg-accent/5 px-3 py-2 text-sm focus:outline-none focus:border-accent"
+                  >
+                    <option value="general">General</option>
+                    <option value="product">Product</option>
+                    <option value="policy">Policy</option>
+                    <option value="business">Business</option>
+                  </select>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="content" className="text-accent font-bold uppercase tracking-widest text-[10px]">Content</Label>
+                  <Textarea 
+                    id="content" 
+                    name="content" 
+                    className="min-h-[200px] bg-accent/5 border-accent/20 focus:border-accent" 
+                    defaultValue={editingItem?.content} 
+                    required 
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="submit" className="bg-accent hover:bg-accent/90 text-black font-bold uppercase tracking-widest text-xs" disabled={upsertMutation.isPending}>
+                  {upsertMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  <Save className="mr-2 h-4 w-4" /> Save Knowledge
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
+
 
       <div className="grid gap-6 md:grid-cols-4">
         <Card className="md:col-span-1 bg-accent/5 border-accent/20">
