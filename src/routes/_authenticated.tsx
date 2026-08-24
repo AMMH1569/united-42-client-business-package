@@ -12,6 +12,7 @@ export const Route = createFileRoute("/_authenticated")({
 
     if (!session) {
       if (isAdminRoute && !isLoginPage) {
+        console.log("No session on admin route, redirecting to /admin/login");
         throw redirect({
           to: "/admin/login",
           search: {
@@ -41,6 +42,7 @@ export const Route = createFileRoute("/_authenticated")({
       const hasAdminRole = roles?.some(r => r.role === "admin");
       
       if (isAdminRoute && !hasAdminRole) {
+        console.log("User is not admin, redirecting to /unauthorized");
         // Deny access to normal customers and redirect to unauthorized
         throw redirect({
           to: "/unauthorized",
