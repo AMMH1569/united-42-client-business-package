@@ -28,11 +28,15 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            include this page and link the button from footer FAQ
+                                            when i click the drop down arrow it need to show the information of How do I pay for my order?
 
-Privacy Policy
+How long does delivery take?
 
-Terms of Service
+What is the difference between Retail and Wholesale?
+
+Can I track my order status?
+
+Where do you deliver? in FAQ
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
