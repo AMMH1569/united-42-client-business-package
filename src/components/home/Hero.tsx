@@ -27,53 +27,37 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Implement proper admin session behavior using the existing authentication system.
+                                            Review the new UNITED 42 admin authentication implementation for security.
 
-After successful admin login:
+Ensure:
 
-/admin/login → /admin
+passwords are never hardcoded
 
-The admin must remain authenticated while navigating:
+passwords are never stored in localStorage
 
-Dashboard
+admin credentials are never exposed to client-side JavaScript
 
-Products
+authentication is server-side
 
-Orders
+admin role verification is server-side
 
-Customers
+admin routes are protected server-side
 
-Inventory
+authentication errors do not reveal sensitive information
 
-Payments
+customer accounts cannot access admin data
 
-Brands
+one customer cannot access another customer's private information
 
-Categories
+admin sessions are securely handled
 
-Promotions
+form input is validated
 
-Collections
+existing authentication architecture is reused
 
-Articles
+Do not replace the existing authentication system.
 
-AI Management
-
-Settings
-
-Add an Admin Logout action to the existing admin interface.
-
-When Admin Logout is clicked:
-
-invalidate the admin session
-
-clear the authenticated admin state
-
-redirect to /admin/login
-
-After logout, opening /admin directly must require admin login again.
-
-Do not require login again when simply navigating between admin pages.
+Do not create a second unrelated authentication system.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
