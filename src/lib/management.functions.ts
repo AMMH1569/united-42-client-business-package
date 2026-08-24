@@ -514,3 +514,30 @@ export const updateArticle = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return article;
   });
+
+export const deleteBrand = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({ id: z.string() }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("brands")
+      .delete()
+      .eq("id", data.id);
+
+    if (error) throw new Error(error.message);
+    return { success: true };
+  });
+
+export const deleteCategory = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({ id: z.string() }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("categories")
+      .delete()
+      .eq("id", data.id);
+
+    if (error) throw new Error(error.message);
+    return { success: true };
+  });
+
