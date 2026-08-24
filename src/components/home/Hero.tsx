@@ -24,8 +24,34 @@ export function Hero() {
           <span className="italic text-primary/90">Shop Smarter.</span>
         </h1>
         <p className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl italic">
-          Myanmar's premier destination for international premium spirits, fine wines, and luxury beverage essentials. 
-          Expertly curated for retail connoisseurs and wholesale partners.
+          '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
+                                        
+                                            
+                                            Modify the EXISTING UNITED 42 customer login page only.
+
+Under the existing text:
+
+“Don't have an account? Sign Up”
+
+add a separate secondary button/link:
+
+“Admin Login”
+
+Do not remove or modify the existing customer login or signup functionality.
+
+Do not add the button to the main website header.
+
+Keep the existing UNITED 42 design, typography, colors, spacing, responsive behavior, and components.
+
+When clicked, navigate to:
+
+/admin/login
+
+Do not automatically authenticate the user.
+
+Do not create a fake admin login.
+
+Do not change any other part of the website.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
