@@ -43,7 +43,7 @@ function AdminDashboard() {
       value: stats.totalOrders, 
       icon: ShoppingCart, 
       color: "text-blue-500",
-      description: `${stats.pendingPayments.length} awaiting payment`
+      description: `${stats.pendingPaymentsCount} awaiting payment`
     },
     { 
       label: "Total Customers", 
