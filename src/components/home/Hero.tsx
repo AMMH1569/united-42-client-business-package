@@ -35,7 +35,7 @@ Please think step-by-step in order to resolve it.
 Error: invalid input syntax for type uuid: "Admin"
 
 {
-  "timestamp": 1787552664675,
+  "timestamp": 1787552740228,
   "error_type": "RUNTIME_ERROR",
   "filename": "http://localhost:8080/_serverFn/eyJmaWxlIjoiL3NyYy9saWIvZXhjaGFuZ2UtcmF0ZXMuZnVuY3Rpb25zLmpzP3Rzcy1zZXJ2ZXJmbi1zcGxpdCIsImV4cG9ydCI6ImNyZWF0ZUV4Y2hhbmdlUmF0ZV9jcmVhdGVTZXJ2ZXJGbl9oYW5kbGVyIn0",
   "lineno": 0,
