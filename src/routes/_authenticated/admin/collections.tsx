@@ -174,9 +174,18 @@ function AdminCollectionsPage() {
                       <Button variant="ghost" size="icon">
                         <Edit className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="text-destructive">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="text-destructive"
+                        onClick={() => {
+                          if(confirm("Delete this collection?")) deleteMutation.mutate(coll.id);
+                        }}
+                        disabled={deleteMutation.isPending}
+                      >
                         <Trash2 className="w-4 h-4" />
                       </Button>
+
                     </div>
                   </TableCell>
                 </TableRow>

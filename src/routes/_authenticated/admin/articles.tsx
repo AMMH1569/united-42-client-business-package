@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getArticles } from "@/lib/content.functions";
-import { createArticle, updateArticle } from "@/lib/management.functions";
+import { createArticle, updateArticle, deleteArticle } from "@/lib/management.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
