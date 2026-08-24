@@ -9,34 +9,143 @@ import { Database } from "@/integrations/supabase/types";
 export const getDashboardStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ context }) => {
-    const { data: orders } = await context.supabase.from("orders").select("id, total_amount_usd, status, payment_status, created_at");
+    // Get confirmed orders for revenue calculation
+    const { data: confirmedOrders } = await context.supabase
+      .from("orders")
+      .select("total_amount_usd")
+      .eq("payment_status", "confirmed");
+      
+    // Get all orders for general stats
+    const { count: totalOrders } = await context.supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true });
+
     const { count: productsCount } = await context.supabase.from("products").select("id", { count: "exact", head: true });
     const { count: customersCount } = await context.supabase.from("profiles").select("id", { count: "exact", head: true });
-    const { data: lowStock } = await context.supabase.from("products").select("id, name, stock_quantity").lt("stock_quantity", 10);
-    const { data: outOfStock } = await context.supabase.from("products").select("id, name, stock_quantity").eq("stock_quantity", 0);
     
-    const recentOrders = await context.supabase.from("orders")
-      .select("*, order_items(*)")
+    // Explicit low stock query
+    const { data: lowStock } = await context.supabase
+      .from("products")
+      .select("id, name, stock_quantity")
+      .lt("stock_quantity", 10)
+      .gt("stock_quantity", 0);
+      
+    const { data: outOfStock } = await context.supabase
+      .from("products")
+      .select("id, name, stock_quantity")
+      .eq("stock_quantity", 0);
+    
+    const { data: recentOrders } = await context.supabase.from("orders")
+      .select("*, profiles(full_name)")
       .order("created_at", { ascending: false })
       .limit(5);
 
-    const pendingPayments = await context.supabase.from("orders")
+    const { data: pendingPayments } = await context.supabase.from("orders")
       .select("*")
       .eq("payment_status", "pending")
       .order("created_at", { ascending: false });
 
-    const totalRevenue = orders?.reduce((sum: number, order: any) => sum + (order.total_amount_usd || 0), 0) || 0;
+    const totalRevenue = confirmedOrders?.reduce((sum: number, order: any) => sum + (order.total_amount_usd || 0), 0) || 0;
 
     return {
-      totalOrders: orders?.length || 0,
+      totalOrders: totalOrders || 0,
       totalRevenue,
       productsCount: productsCount || 0,
       customersCount: customersCount || 0,
       lowStockCount: lowStock?.length || 0,
       outOfStockCount: outOfStock?.length || 0,
-      recentOrders: recentOrders.data || [],
-      pendingPayments: pendingPayments.data || []
+      recentOrders: recentOrders || [],
+      pendingPayments: pendingPayments || []
     };
+  });
+
+export const deleteProduct = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({ id: z.string() }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("products")
+      .delete()
+      .eq("id", data.id);
+
+    if (error) throw new Error(error.message);
+    return { success: true };
+  });
+
+export const createBrand = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({
+    name: z.string().min(1),
+    slug: z.string().min(1),
+    description: z.string().optional(),
+    logo_url: z.string().optional(),
+    origin: z.string().optional(),
+    featured: z.boolean().default(false),
+  }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: brand, error } = await context.supabase
+      .from("brands")
+      .insert(data as any)
+      .select()
+      .single();
+
+    if (error) throw new Error(error.message);
+    return brand;
+  });
+
+export const updateBrand = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({
+    id: z.string(),
+    data: z.record(z.any()),
+  }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: brand, error } = await context.supabase
+      .from("brands")
+      .update(data.data as any)
+      .eq("id", data.id)
+      .select()
+      .single();
+
+    if (error) throw new Error(error.message);
+    return brand;
+  });
+
+export const createCategory = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({
+    name: z.string().min(1),
+    slug: z.string().min(1),
+    description: z.string().optional(),
+    image_url: z.string().optional(),
+  }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: category, error } = await context.supabase
+      .from("categories")
+      .insert(data as any)
+      .select()
+      .single();
+
+    if (error) throw new Error(error.message);
+    return category;
+  });
+
+export const updateCategory = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({
+    id: z.string(),
+    data: z.record(z.any()),
+  }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: category, error } = await context.supabase
+      .from("categories")
+      .update(data.data as any)
+      .eq("id", data.id)
+      .select()
+      .single();
+
+    if (error) throw new Error(error.message);
+    return category;
   });
 
 // --- Product Management ---
