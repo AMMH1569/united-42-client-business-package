@@ -38,6 +38,7 @@ const sidebarItems = [
   { label: "Articles", icon: FileText, href: "/admin/articles" },
   { label: "AI Knowledge", icon: DbIcon, href: "/admin/knowledge" },
 
+  { label: "Profile", icon: User, href: "/admin/profile" },
   { label: "Settings", icon: Settings, href: "/admin/settings" },
 ];
 

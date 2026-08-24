@@ -277,6 +277,19 @@ export const setDefaultAddress = createServerFn({ method: "POST" })
 
 // --- Admin ---
 
+export const getUserRole = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', context.userId)
+      .maybeSingle();
+      
+    if (error) throw new Error(error.message);
+    return data?.role || 'user';
+  });
+
 export const getAdminStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth, restrictToRole(['admin', 'super_admin'])])
   .handler(async ({ context }) => {
