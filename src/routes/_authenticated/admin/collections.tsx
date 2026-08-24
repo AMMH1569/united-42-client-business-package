@@ -53,6 +53,16 @@ function AdminCollectionsPage() {
     }
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteCollection({ data: { id } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-collections"] });
+      toast.success("Collection deleted");
+    },
+    onError: (error: any) => toast.error(error.message)
+  });
+
+
   const handleCreate = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
