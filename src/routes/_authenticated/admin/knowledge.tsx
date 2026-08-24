@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { getAIKnowledge } from "@/lib/ai.functions";
+import { getAIKnowledge, upsertAIKnowledge, deleteAIKnowledge } from "@/lib/ai.functions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,14 @@ import {
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Loader2, Save } from "lucide-react";
+
 
 export const Route = createFileRoute("/_authenticated/admin/knowledge")({
   loader: async ({ context }) => {
@@ -29,10 +37,48 @@ export const Route = createFileRoute("/_authenticated/admin/knowledge")({
 
 function AIKnowledgeAdmin() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<any>(null);
+  const queryClient = useQueryClient();
+
   const { data: knowledge } = useSuspenseQuery({
     queryKey: ["admin", "ai-knowledge"],
     queryFn: () => getAIKnowledge({ data: { publishedOnly: false } }),
   });
+
+  const upsertMutation = useMutation({
+    mutationFn: (vars: any) => upsertAIKnowledge({ data: vars }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "ai-knowledge"] });
+      setIsDialogOpen(false);
+      setEditingItem(null);
+      toast.success("Knowledge updated");
+    },
+    onError: (err: any) => toast.error(err.message)
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteAIKnowledge({ data: id }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "ai-knowledge"] });
+      toast.success("Knowledge deleted");
+    },
+    onError: (err: any) => toast.error(err.message)
+  });
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const data = {
+      id: editingItem?.id,
+      title: formData.get("title") as string,
+      content: formData.get("content") as string,
+      type: (formData.get("type") as any) || "general",
+      is_published: true,
+    };
+    upsertMutation.mutate(data);
+  };
+
 
   const filtered = knowledge.filter((k: any) => 
     k.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
