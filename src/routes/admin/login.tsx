@@ -13,7 +13,6 @@ export const Route = createFileRoute("/admin/login")({
 });
 
 function AdminLoginPage() {
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -25,7 +24,7 @@ function AdminLoginPage() {
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+        email: "admin@united42.com",
         password,
       });
       
@@ -77,18 +76,6 @@ function AdminLoginPage() {
         </CardHeader>
         <CardContent className="space-y-4 font-sans">
           <form onSubmit={handleAdminAuth} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Admin Email</Label>
-              <Input 
-                id="email" 
-                type="email" 
-                placeholder="admin@united42.com" 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required 
-                className="bg-background/50 border-border/40"
-              />
-            </div>
             <div className="space-y-2">
               <Label htmlFor="password">Admin Password</Label>
               <div className="relative">
