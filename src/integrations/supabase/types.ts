@@ -967,6 +967,7 @@ export type Database = {
           created_at: string | null
           display_order: number | null
           id: string
+          is_main: boolean | null
           product_id: string
           sort_order: number | null
           url: string
@@ -976,6 +977,7 @@ export type Database = {
           created_at?: string | null
           display_order?: number | null
           id?: string
+          is_main?: boolean | null
           product_id: string
           sort_order?: number | null
           url: string
@@ -985,6 +987,7 @@ export type Database = {
           created_at?: string | null
           display_order?: number | null
           id?: string
+          is_main?: boolean | null
           product_id?: string
           sort_order?: number | null
           url?: string
