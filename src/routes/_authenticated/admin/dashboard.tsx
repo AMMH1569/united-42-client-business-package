@@ -155,12 +155,12 @@ function AdminDashboard() {
                   <ChevronRight className="h-4 w-4 text-muted-foreground" />
                 </div>
               )}
-              {stats.lowStockCount > 0 && (
-                <div className="flex items-center gap-3 p-4 bg-amber-500/5">
+                  {stats.lowStockCount > 0 && (
+                <div className="flex items-center gap-3 p-4 bg-amber-500/5 hover:bg-amber-500/10 transition-colors cursor-pointer" onClick={() => window.location.href='/admin/inventory'}>
                   <Clock className="h-5 w-5 text-amber-500 shrink-0" />
                   <div className="flex-1">
                     <p className="text-sm font-bold">{stats.lowStockCount} Low Stock Items</p>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Running below threshold (10 units)</p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Running below threshold ({stats.lowStockThreshold} units)</p>
                   </div>
                   <ChevronRight className="h-4 w-4 text-muted-foreground" />
                 </div>
