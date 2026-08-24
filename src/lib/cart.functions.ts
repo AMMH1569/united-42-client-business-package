@@ -21,6 +21,7 @@ export const getOrCreateCart = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const userId = context.userId;
+    const supabase = context.supabase;
 
     // Use maybeSingle to avoid errors when no cart exists
     const { data: cart, error: fetchError } = await supabase
