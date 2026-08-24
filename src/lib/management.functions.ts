@@ -355,14 +355,32 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
 export const getAdminCustomers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ context }) => {
+    // Get profiles with role and order aggregates
     const { data, error } = await context.supabase
       .from("profiles")
-      .select("*, user_roles(role)")
+      .select(`
+        *,
+        user_roles(role),
+        orders(total_amount_usd, status)
+      `)
       .order("created_at", { ascending: false });
       
     if (error) throw new Error(error.message);
-    return data || [];
+    
+    // Calculate spent totals and order counts
+    return (data || []).map((profile: any) => {
+      const orders = profile.orders || [];
+      const confirmedOrders = orders.filter((o: any) => o.status === 'delivered' || o.status === 'payment_confirmed');
+      const totalSpent = confirmedOrders.reduce((sum: number, o: any) => sum + (o.total_amount_usd || 0), 0);
+      
+      return {
+        ...profile,
+        total_orders: orders.length,
+        total_spent: totalSpent
+      };
+    });
   });
+
 
 // --- Promotions Management ---
 
