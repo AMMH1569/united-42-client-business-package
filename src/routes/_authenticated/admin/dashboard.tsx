@@ -146,7 +146,7 @@ function AdminDashboard() {
           <CardContent className="p-0">
             <div className="space-y-0 divide-y divide-border/10">
               {stats.outOfStockCount > 0 && (
-                <div className="flex items-center gap-3 p-4 bg-red-500/5">
+                <div className="flex items-center gap-3 p-4 bg-red-500/5 hover:bg-red-500/10 transition-colors cursor-pointer" onClick={() => window.location.href='/admin/inventory'}>
                   <AlertCircle className="h-5 w-5 text-red-500 shrink-0" />
                   <div className="flex-1">
                     <p className="text-sm font-bold">{stats.outOfStockCount} Products Out of Stock</p>
