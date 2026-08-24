@@ -28,57 +28,22 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Fix this runtime/database error in the existing application:
+                                            For the code present, I get the error below.
 
-Failed to create cart: new row violates row-level security policy for table "carts"
+Please think step-by-step in order to resolve it.
+\`\`\`
+Error: Failed to fetch cart: permission denied for table carts
 
-The error occurs in:
-
-src/lib/cart.functions.ts
-
-around line 44.
-
-This is a code and database debugging task. Do not make any content or visual edits.
-
-Inspect the addToCart server function and the RLS policies for the carts table.
-
-Find the exact reason the cart INSERT is rejected.
-
-The authenticated customer's real Supabase user UUID must be used as the cart owner.
-
-Make the application and the existing RLS ownership rule agree with each other.
-
-Do not:
-
-disable RLS
-
-make carts publicly writable
-
-hardcode a UUID
-
-use "Admin" or "Customer" as a UUID
-
-use an email/display name as the owner ID
-
-create mock cart records
-
-After fixing the issue, test the real Add to Cart operation.
-
-Expected result:
-
-Customer
-→ Add to Cart
-→ authenticated user UUID identified
-→ cart INSERT succeeds
-→ correct cart row created
-→ cart item created
-→ cart appears in the UI
-→ no RLS error
-→ no blank screen
-
-If the INSERT still fails, inspect the actual Supabase error and fix the underlying mismatch instead of hiding the error.
-
-Only modify the cart code, authentication handling, database query, and necessary RLS policy. Do not make unrelated changes.`}
+{
+  "timestamp": 1787562739302,
+  "error_type": "RUNTIME_ERROR",
+  "filename": "http://localhost:8080/_serverFn/eyJmaWxlIjoiL3NyYy9saWIvY2FydC5mdW5jdGlvbnMudHM_dHNzLXNlcnZlcmZuLXNwbGl0IiwiZXhwb3J0IjoiYWRkVG9DYXJ0X2NyZWF0ZVNlcnZlckZuX2hhbmRsZXIifQ",
+  "lineno": 0,
+  "colno": 0,
+  "stack": "Error: Failed to fetch cart: permission denied for table carts\\n    at Object.eval (/dev-server/src/lib/cart.functions.ts:33:13)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\\n    at async server (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:944:24)\\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)\\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\\n    at async AsyncFunction.__executeServer (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:212:20)\\n    at async client (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:940:21)\\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)",
+  "has_blank_screen": true
+}
+\`\`\``}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
