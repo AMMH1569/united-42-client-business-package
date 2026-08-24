@@ -47,6 +47,19 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 function AdminLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      
+      toast.success("Logged out successfully");
+      navigate({ to: "/admin/login" });
+    } catch (error: any) {
+      toast.error(error.message || "Failed to log out");
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-muted/30">
@@ -81,11 +94,18 @@ function AdminLayout() {
             </nav>
           </ScrollArea>
 
-          <div className="p-4 border-t">
+          <div className="p-4 border-t space-y-2">
             <Link to="/" className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors">
               <ChevronRight className="h-3 w-3 rotate-180" />
               Back to Storefront
             </Link>
+            <button 
+              onClick={handleLogout}
+              className="w-full flex items-center gap-2 text-xs text-red-500 hover:text-red-600 transition-colors pt-2 border-t border-border/50"
+            >
+              <LogOut className="h-3 w-3" />
+              Admin Logout
+            </button>
           </div>
         </div>
       </aside>
@@ -105,6 +125,9 @@ function AdminLayout() {
                 className="pl-9 h-10 w-64 rounded-md border bg-muted/50 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
+            <Button variant="ghost" size="icon" onClick={handleLogout} title="Logout" className="text-muted-foreground hover:text-red-500">
+              <LogOut className="h-5 w-5" />
+            </Button>
           </div>
         </header>
 
