@@ -28,25 +28,7 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            In the existing UNITED 42 homepage, there is an unwanted paragraph appearing underneath the hero content.
-
-Remove that unwanted paragraph from the homepage.
-
-Keep all existing legitimate hero content unchanged, including:
-
-“Retail & wholesale supply”
-
-“Discover More.”
-
-“Shop Smarter.”
-
-Do not redesign anything.
-
-Do not change the background, animation, layout, colors, typography, spacing, buttons, navigation, or other homepage sections.
-
-Only remove the unwanted paragraph currently appearing underneath the hero content.
-
-Make no other changes.
+                                            Verify that the unwanted paragraph underneath the hero content is fully removed and no instruction text appears anywhere on the homepage.
         </div>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
