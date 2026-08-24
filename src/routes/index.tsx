@@ -32,8 +32,28 @@ export const Route = createFileRoute("/")({
       { title: "UNITED 42 | Premium International Liquor Merchant Myanmar" },
       { name: "description", content: "Myanmar's premier international liquor merchant. We supply premium spirits, whiskies, and fine wines for retail and wholesale customers across Yangon." },
       { property: "og:title", content: "UNITED 42 | Premium International Liquor Merchant" },
+      { property: "og:description", content: "Discover an exclusive selection of international spirits and luxury beverages in Myanmar." },
+      { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    script: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "LiquorStore",
+          "name": "UNITED 42",
+          "description": "Premium international liquor merchant in Myanmar",
+          "url": "https://united42.lovable.app",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Yangon",
+            "addressCountry": "MM"
+          },
+          "priceRange": "$$"
+        })
+      }
+    ]
   }),
   component: Index,
   loader: async ({ context }) => {
