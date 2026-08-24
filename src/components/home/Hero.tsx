@@ -28,35 +28,37 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Fix the Supabase RLS policy for the carts table.
+                                            Fix the Supabase Row Level Security policy for the carts table.
 
-The authenticated customer currently cannot fetch their own cart because of a permission/RLS error.
+Current problem:
 
-Update the existing carts SELECT policy so an authenticated user can read their own cart only.
+An authenticated customer receives a permission/RLS error when fetching their own cart.
 
-The policy must compare the cart ownership column with the currently authenticated Supabase user's UUID using auth.uid().
+Update the existing SELECT policy so that:
 
-Do not grant users access to other customers' carts.
+auth.uid() matches the cart's customer/user ownership UUID.
 
-Also verify that the authenticated user's UUID and the cart ownership column use compatible types.
+Requirements:
 
-Keep RLS enabled.
+Authenticated users can SELECT their own cart.
 
-Do not disable RLS and do not make the carts table publicly readable.
+Users cannot SELECT another user's cart.
 
-After the policy is fixed, test:
+RLS must remain enabled.
 
-Authenticated customer can fetch their own cart.
+Do not make the table publicly readable.
 
-Customer cannot fetch another customer's cart.
+Do not use hardcoded UUIDs.
 
-Cart creation still works.
+Do not change the database column type.
 
-Cart items can be loaded for the customer's cart.
+Preserve the existing cart schema.
 
-No permission denied/RLS error occurs.
+Inspect the actual carts table schema and existing RLS policies before changing anything.
 
-Do not modify any visual or content sections, including the Hero section. Only modify the necessary Supabase RLS policy and related cart data access logic.`}
+After the change, test the real cart fetch operation for an authenticated customer.
+
+Only make the necessary database/RLS and cart data-access changes.`}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
