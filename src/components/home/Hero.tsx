@@ -28,7 +28,7 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Verify that no instruction or prompt text appears anywhere on my homepage after these edits.
+                                            Verify that no instruction or prompt text appears anywhere on my site, not just the homepage.
         </div>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
