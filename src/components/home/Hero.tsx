@@ -27,37 +27,63 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Review the new UNITED 42 admin authentication implementation for security.
+                                            Do not rebuild or redesign the existing UNITED 42 website.
 
-Ensure:
+After adding the Admin Login system, verify that all existing customer functionality remains unchanged:
 
-passwords are never hardcoded
+Customer Registration
 
-passwords are never stored in localStorage
+Customer Login
 
-admin credentials are never exposed to client-side JavaScript
+Customer Logout
 
-authentication is server-side
+Customer Profile
 
-admin role verification is server-side
+Saved Addresses
 
-admin routes are protected server-side
+Multiple Delivery Addresses
 
-authentication errors do not reveal sensitive information
+Order History
 
-customer accounts cannot access admin data
+Favorites / Wishlist
 
-one customer cannot access another customer's private information
+Shopping Cart
 
-admin sessions are securely handled
+Checkout
 
-form input is validated
+KBZ Pay payment flow
 
-existing authentication architecture is reused
+Payment screenshot upload
 
-Do not replace the existing authentication system.
+Product catalog
 
-Do not create a second unrelated authentication system.
+Product search
+
+Product filtering
+
+Retail purchasing
+
+Wholesale purchasing
+
+Order tracking
+
+AI Customer Support Assistant
+
+The AI Customer Support Assistant must remain customer-facing.
+
+The AI assistant must never expose:
+
+admin credentials
+
+customer private information
+
+another customer's orders
+
+payment screenshots
+
+private admin settings
+
+Do not remove existing functionality.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
