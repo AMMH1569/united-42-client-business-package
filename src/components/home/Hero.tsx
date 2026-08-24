@@ -28,9 +28,11 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            In the existing UNITED 42 homepage, remove the unwanted text currently displayed underneath the hero content.
+                                            In the existing UNITED 42 homepage, there is an unwanted paragraph appearing underneath the hero content.
 
-Keep these existing texts unchanged:
+Remove that unwanted paragraph from the homepage.
+
+Keep all existing legitimate hero content unchanged, including:
 
 “Retail & wholesale supply”
 
@@ -38,9 +40,11 @@ Keep these existing texts unchanged:
 
 “Shop Smarter.”
 
-Only remove the unwanted extra text.
+Do not redesign anything.
 
-Do not change the design, layout, background, animation, colors, typography, spacing, buttons, navigation, or any other homepage content.
+Do not change the background, animation, layout, colors, typography, spacing, buttons, navigation, or other homepage sections.
+
+Only remove the unwanted paragraph currently appearing underneath the hero content.
 
 Make no other changes.
         </div>
