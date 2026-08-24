@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { calculateAndValidateItem, type PurchaseMode } from "./commerce.server";
 
