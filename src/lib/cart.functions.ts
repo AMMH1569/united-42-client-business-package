@@ -112,7 +112,7 @@ export const getCart = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const userId = context.userId;
 
-    const { data: cart } = await supabase
+    const { data: cart, error: fetchError } = await supabase
       .from("carts")
       .select(`
         id,
@@ -142,7 +142,12 @@ export const getCart = createServerFn({ method: "GET" })
         )
       `)
       .eq("user_id", userId)
-      .single();
+      .maybeSingle();
+
+    if (fetchError) {
+      console.error("Error fetching full cart:", fetchError);
+      throw new Error(`Failed to fetch cart: ${fetchError.message} (Code: ${fetchError.code})`);
+    }
 
     if (!cart) return null;
 
