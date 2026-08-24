@@ -8,17 +8,33 @@ export const Route = createFileRoute("/_authenticated")({
     if (typeof window !== "undefined") {
       const { data: { session } } = await supabase.auth.getSession();
       
+      const isAdminRoute = location.pathname.startsWith("/admin");
+      const isLoginPage = location.pathname === "/admin/login";
+
       if (!session) {
-        throw redirect({
-          to: "/auth",
-          search: {
-            redirect: location.href,
-          },
-        });
+        // Redirect to admin login if trying to access admin area
+        if (isAdminRoute && !isLoginPage) {
+          throw redirect({
+            to: "/admin/login",
+            search: {
+              redirect: location.href,
+            },
+          });
+        }
+        
+        // Default customer auth redirect
+        if (!isAdminRoute) {
+          throw redirect({
+            to: "/auth",
+            search: {
+              redirect: location.href,
+            },
+          });
+        }
       }
 
       // Role-based protection for /admin routes
-      if (location.pathname.startsWith("/admin") && location.pathname !== "/admin/login") {
+      if (isAdminRoute && !isLoginPage && session) {
         const { data: roles } = await supabase
           .from("user_roles")
           .select("role")
@@ -27,8 +43,9 @@ export const Route = createFileRoute("/_authenticated")({
         const hasAdminRole = roles?.some(r => r.role === "admin");
         
         if (!hasAdminRole) {
+          // Deny access to normal customers and redirect to unauthorized or home
           throw redirect({
-            to: "/",
+            to: "/unauthorized",
           });
         }
       }
