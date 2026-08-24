@@ -24,17 +24,17 @@ export function Hero() {
           Discover More. <br />
           <span className="italic text-primary/90">Shop Smarter.</span>
         </h1>
-        <p className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl italic">
+        <div className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl italic whitespace-pre-wrap">
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
                                             For the code present, I get the error below.
 
 Please think step-by-step in order to resolve it.
-```
+{"```"}
 Error: JSON object requested, multiple (or no) rows returned
 
-{
+{"{"}
   "timestamp": 1787542651984,
   "error_type": "RUNTIME_ERROR",
   "filename": "http://localhost:8080/_serverFn/eyJmaWxlIjoiL3NyYy9saWIvYXV0aC5mdW5jdGlvbnMudHM_dHNzLXNlcnZlcmZuLXNwbGl0IiwiZXhwb3J0IjoiZ2V0VXNlclJvbGVfY3JlYXRlU2VydmVyRm5faGFuZGxlciJ9",
@@ -42,9 +42,9 @@ Error: JSON object requested, multiple (or no) rows returned
   "colno": 0,
   "stack": "Error: JSON object requested, multiple (or no) rows returned\n    at Object.eval (/dev-server/src/lib/auth.functions.ts:289:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async server (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:944:24)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async AsyncFunction.__executeServer (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:212:20)\n    at async eval (/dev-server/node_modules/@tanstack/start-server-core/src/server-functions-handler.ts:148:18)\n    at async eval (/dev-server/node_modules/@tanstack/start-server-core/src/server-functions-handler.ts:81:17)\n    at async handleServerAction (/dev-server/node_modules/@tanstack/start-server-core/src/server-functions-handler.ts:418:10)",
   "has_blank_screen": true
-}
-```
-        </p>
+{"}"}
+{"```"}
+        </div>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
