@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { getDashboardStats } from "@/lib/management.functions";
+import { getDashboardStats, getAdminOrders } from "@/lib/management.functions";
 import { 
   TrendingUp, 
   Users, 
@@ -26,6 +26,12 @@ function AdminDashboard() {
   const { data: stats } = useSuspenseQuery({
     queryKey: ["admin", "stats"],
     queryFn: () => getDashboardStats(),
+  });
+
+  // Adding another check to see if getAdminOrders works here too
+  const { data: recentOrdersData } = useSuspenseQuery({
+    queryKey: ["admin", "dashboard", "recent-orders"],
+    queryFn: () => getAdminOrders({}),
   });
 
   const cards = [
