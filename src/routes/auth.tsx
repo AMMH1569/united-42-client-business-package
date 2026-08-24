@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -146,6 +146,17 @@ function AuthPage() {
               </>
             )}
           </div>
+
+          {mode === "login" && (
+            <div className="pt-2 border-t border-border/10 w-full text-center">
+              <Link 
+                to="/admin/login" 
+                className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors font-bold"
+              >
+                Admin Login
+              </Link>
+            </div>
+          )}
         </CardFooter>
       </Card>
     </div>
