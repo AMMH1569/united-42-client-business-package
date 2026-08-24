@@ -25,7 +25,10 @@ export function Hero() {
           <span className="italic text-primary/90">Shop Smarter.</span>
         </h1>
         <p className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-          UNITED 42 supplies spirits, wine, beer, tobacco and bar essentials to households, shops and venues across Myanmar — with one transparent tier table that everyone can see, whether you buy one bottle or twenty cases.
+          '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
+                                        
+                                            
+                                            link all the live time data to admin dashboard excutive overview
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
