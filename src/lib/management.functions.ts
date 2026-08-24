@@ -42,7 +42,7 @@ export const getDashboardStats = createServerFn({ method: "GET" })
 // --- Product Management ---
 
 export const createProduct = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
+  .inputValidator((data: any) => z.object({
     name: z.string().min(1),
     sku: z.string().min(1),
     description: z.string().optional(),
@@ -58,7 +58,7 @@ export const createProduct = createServerFn({ method: "POST" })
     origin: z.string().optional(),
     volume_ml: z.number().optional(),
     abv: z.number().optional(),
-  }).parse)
+  }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { data: product, error } = await context.supabase
@@ -82,10 +82,10 @@ export const createProduct = createServerFn({ method: "POST" })
   });
 
 export const updateProduct = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
+  .inputValidator((data: any) => z.object({
     id: z.string(),
     data: z.record(z.any()),
-  }).parse)
+  }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { data: product, error } = await context.supabase
@@ -114,12 +114,12 @@ export const getInventoryHistory = createServerFn({ method: "GET" })
   });
 
 export const adjustStock = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
+  .inputValidator((data: any) => z.object({
     productId: z.string(),
     quantity: z.number(),
     type: z.enum(["in", "out", "adjustment"]),
     notes: z.string().optional(),
-  }).parse)
+  }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { data: product, error: pError } = await context.supabase
@@ -157,10 +157,10 @@ export const adjustStock = createServerFn({ method: "POST" })
 // --- Order Management ---
 
 export const getAdminOrders = createServerFn({ method: "GET" })
-  .inputValidator(z.object({
+  .inputValidator((data: any) => z.object({
     status: z.string().optional(),
     search: z.string().optional(),
-  }).optional().parse)
+  }).optional().parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     let query = context.supabase.from("orders").select("*, order_items(*), profiles(full_name)");
@@ -174,11 +174,11 @@ export const getAdminOrders = createServerFn({ method: "GET" })
   });
 
 export const updateOrderStatus = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
+  .inputValidator((data: any) => z.object({
     orderId: z.string(),
     status: z.string(),
     notes: z.string().optional(),
-  }).parse)
+  }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { data: order, error: oError } = await context.supabase
@@ -258,7 +258,7 @@ export const getAdminCustomers = createServerFn({ method: "GET" })
 // --- Promotions Management ---
 
 export const createPromotion = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
+  .inputValidator((data: any) => z.object({
     title: z.string().min(1),
     description: z.string().optional(),
     image_url: z.string().optional(),
@@ -267,7 +267,7 @@ export const createPromotion = createServerFn({ method: "POST" })
     expires_at: z.string().optional(),
     active: z.boolean().default(true),
     discount_config: z.record(z.any()).optional(),
-  }).parse)
+  }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { data: promotion, error } = await context.supabase
@@ -281,10 +281,10 @@ export const createPromotion = createServerFn({ method: "POST" })
   });
 
 export const updatePromotion = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
+  .inputValidator((data: any) => z.object({
     id: z.string(),
     data: z.record(z.any()),
-  }).parse)
+  }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { data: promotion, error } = await context.supabase
@@ -301,14 +301,14 @@ export const updatePromotion = createServerFn({ method: "POST" })
 // --- Collections Management ---
 
 export const createCollection = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
+  .inputValidator((data: any) => z.object({
     name: z.string().min(1),
     slug: z.string().min(1),
     description: z.string().optional(),
     image_url: z.string().optional(),
     is_published: z.boolean().default(false),
     type: z.string().default('custom'),
-  }).parse)
+  }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { data: collection, error } = await context.supabase
@@ -322,10 +322,10 @@ export const createCollection = createServerFn({ method: "POST" })
   });
 
 export const updateCollectionProducts = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
+  .inputValidator((data: any) => z.object({
     collectionId: z.string(),
     productIds: z.array(z.string()),
-  }).parse)
+  }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     // Delete existing
@@ -355,7 +355,7 @@ export const updateCollectionProducts = createServerFn({ method: "POST" })
 // --- Articles Management ---
 
 export const createArticle = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
+  .inputValidator((data: any) => z.object({
     title: z.string().min(1),
     slug: z.string().min(1),
     content: z.string().optional(),
@@ -367,7 +367,7 @@ export const createArticle = createServerFn({ method: "POST" })
     seo_title: z.string().optional(),
     seo_description: z.string().optional(),
     keywords: z.array(z.string()).optional(),
-  }).parse)
+  }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { data: article, error } = await context.supabase
@@ -384,10 +384,10 @@ export const createArticle = createServerFn({ method: "POST" })
   });
 
 export const updateArticle = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
+  .inputValidator((data: any) => z.object({
     id: z.string(),
     data: z.record(z.any()),
-  }).parse)
+  }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const updateData = { ...data.data };
