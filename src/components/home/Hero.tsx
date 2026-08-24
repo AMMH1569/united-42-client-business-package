@@ -28,7 +28,7 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Fix the Edit and Update functionality in the existing admin panel.
+                                            Fix the existing Admin Executive Overview so all dashboard information comes from the real application data.
 
 IMPORTANT:
 
@@ -36,47 +36,195 @@ Do not modify the homepage.
 
 Do not modify the Hero section.
 
-Do not change the visual design.
+Do not change the existing admin visual design.
 
-Do not add or remove unrelated features.
+Do not create mock or hardcoded data.
+
+Do not add unrelated features.
 
 Do not write this instruction into the website.
 
-Current problem:
+The current Executive Overview is not showing the real-time data from the store.
 
-When I edit an existing Product, Brand, or Category and click Update/Save, the application shows:
+Connect the existing dashboard to the same persistent database used by the storefront and admin pages.
 
-Cannot coerce the result to a single JSON object
+Dashboard Metrics
 
-Please inspect the existing update functions and find the actual cause.
+Make these values come from real database records:
 
-Requirements:
+Total Revenue
 
-Editing a Product must update the selected existing Product.
+Active Orders
 
-Editing a Brand must update the selected existing Brand.
+Total Customers
 
-Editing a Category must update the selected existing Category.
+Total Products
 
-Use the existing record's unique ID when saving changes.
+Recent Orders
 
-Make sure the update request returns the correct updated record.
+Inventory Alerts
 
-Make sure the edit form keeps the correct record ID.
+Do not use hardcoded values such as $0.00, 0, or 1 unless those are actually the current database values.
 
-Make sure an update does not create a duplicate.
+Products
 
-Refresh the relevant list after a successful update.
+The Products metric must use the real Products data.
 
-Preserve all existing fields unless the user intentionally changes them.
+When an authorized admin creates a product:
 
-Show the real database error if the update fails.
+Product created
+→ database updated
+→ Products page updates
+→ Executive Overview product count updates
 
-Inspect the existing database queries and response handling rather than replacing the functionality with mock data.
+When a product is edited or removed, the dashboard must also update accordingly.
 
-Do not redesign the pages.
+Customers
 
-Only fix the existing Edit/Update functionality and verify that Product, Brand, and Category updates work correctly.
+Total Customers must use the real customer/account data.
+
+When a new customer registers:
+
+Customer registered
+→ database updated
+→ Customers page updates
+→ Executive Overview customer count updates
+
+The /admin/customers page must use the same customer data.
+
+Orders
+
+Active Orders must use real orders.
+
+Recent Orders must display actual recent orders from the database.
+
+Show the existing order information such as:
+
+Order number
+
+Customer
+
+Status
+
+Total
+
+Date
+
+The existing View All button must open:
+
+/admin/orders
+
+When a new order is created, the dashboard should update without requiring a full application rebuild.
+
+Revenue
+
+Total Revenue must be calculated from the real order/payment data already used by the application.
+
+Use the existing payment and order rules.
+
+Do not create fake transactions.
+
+Do not count cancelled or invalid transactions as revenue if the existing order/payment logic excludes them.
+
+Inventory
+
+Inventory Alerts must use the real product inventory quantities.
+
+Detect products that are:
+
+Low stock
+
+Out of stock
+
+Do not display "inventory is optimal" when real products have insufficient stock.
+
+The existing Restock button must open:
+
+/admin/inventory
+
+Live Synchronization
+
+Use the existing application's data-fetching architecture.
+
+After an admin creates or edits data, refresh or invalidate the relevant dashboard queries automatically.
+
+If the existing backend supports realtime database updates, use the existing realtime functionality.
+
+Otherwise use reliable query refresh/invalidation after successful mutations.
+
+Do not use localStorage as the primary database.
+
+Do not use mock arrays.
+
+Do not hardcode dashboard numbers.
+
+Loading and Error States
+
+Make sure the dashboard distinguishes between:
+
+Loading
+
+Successful empty data
+
+Real data
+
+Database/API error
+
+Do not display 0 while data is still loading.
+
+Do not silently replace a database error with fake empty values.
+
+Navigation
+
+Verify that the existing dashboard navigation works:
+
+View All → /admin/orders
+
+Restock → /admin/inventory
+
+Products → /admin/products
+
+Customers → /admin/customers
+
+Do not redesign these buttons.
+
+Final Verification
+
+Verify the complete data flow using the existing application:
+
+Create a Product from /admin/products.
+
+Confirm it appears in Products.
+
+Confirm the Executive Overview product count updates.
+
+Create or register a Customer.
+
+Confirm /admin/customers shows the customer.
+
+Confirm Total Customers updates.
+
+Create an Order using the existing storefront flow.
+
+Confirm it appears in /admin/orders.
+
+Confirm Recent Orders updates.
+
+Confirm Active Orders updates according to the order status.
+
+Change product inventory.
+
+Confirm Inventory Alerts reflect the real inventory.
+
+Confirm revenue uses the real order/payment data.
+
+Fix any errors discovered during these checks.
+
+Only modify the dashboard data connections and related data-fetching logic required for this task.
+
+Do not change the homepage or unrelated UI.
+
+Actually implement the functionality instead of only describing what should be done.
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
