@@ -29,22 +29,27 @@ function AdminLoginPage() {
         password,
       });
       
-      if (error) throw error;
+      if (error) {
+        throw new Error("Invalid admin credentials. Please check your email and password.");
+      }
 
-      // Check for admin role
+      // Check for admin role using the user_roles table
       const { data: roles, error: rolesError } = await supabase
         .from("user_roles")
         .select("role")
         .eq("user_id", data.user.id);
 
-      if (rolesError) throw rolesError;
+      if (rolesError) {
+        await supabase.auth.signOut();
+        throw new Error("Invalid admin credentials. Please check your email and password.");
+      }
 
-      const isAdmin = roles?.some(r => r.role === "admin" || r.role === "super_admin");
+      const isAdmin = roles?.some(r => r.role === "admin");
 
       if (!isAdmin) {
-        // Sign out if not admin to prevent accidental regular login state on admin route
+        // Sign out if not admin to prevent regular users from accessing admin routes
         await supabase.auth.signOut();
-        throw new Error("Access denied. Admin privileges required.");
+        throw new Error("Invalid admin credentials. Please check your email and password.");
       }
 
       toast.success("Admin access granted");

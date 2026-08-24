@@ -27,41 +27,33 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Create the new route:
+                                            Connect /admin/login to the EXISTING authentication and database architecture.
 
-/admin/login
+When the administrator submits the Admin Login form:
 
-Create a professional UNITED 42 Admin Login page using the EXISTING UNITED 42 design system.
+Validate the credentials securely.
 
-Include:
+Authenticate the user using the existing authentication system.
 
-UNITED 42 branding
+Verify that the authenticated user has the admin role.
 
-“Admin Login” heading
+Only then allow access to the admin dashboard.
 
-Short description
+Do not trust client-side variables such as isAdmin=true.
 
-Admin email field
+Do not hardcode credentials.
 
-Admin password field
+Do not expose passwords in frontend code.
 
-Show/hide password button
+Do not store passwords in localStorage.
 
-“Sign In” button
+If credentials are invalid, remain on /admin/login and show:
 
-“Back to Customer Login” link
+“Invalid admin credentials. Please check your email and password.”
 
-The Back to Customer Login link must return to the existing customer login page.
+Do not expose database errors or internal server errors.
 
-Do not add customer signup fields.
-
-Do not create a fake authentication system.
-
-Do not hardcode an admin password.
-
-Do not store admin credentials in localStorage.
-
-Use the project's existing authentication architecture.
+A normal customer account must NOT receive admin permissions.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
