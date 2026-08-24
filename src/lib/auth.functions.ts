@@ -283,11 +283,11 @@ export const getUserRole = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from('user_roles')
       .select('role')
-      .eq('user_id', context.userId)
-      .maybeSingle();
+      .eq('user_id', context.userId);
       
     if (error) throw new Error(error.message);
-    return data?.role || 'user';
+    const hasAdmin = data?.some(r => r.role === 'admin');
+    return hasAdmin ? 'admin' : 'user';
   });
 
 export const getAdminStats = createServerFn({ method: "GET" })
