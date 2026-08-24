@@ -158,7 +158,7 @@ export const getOrderDetails = createServerFn({ method: "GET" })
         order_items (*),
         order_status_history (
           *,
-          changed_by_profile:profiles(full_name)
+          changed_by:user_roles(role)
         )
       `)
       .eq('order_number', input.orderNumber)
