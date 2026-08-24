@@ -159,13 +159,13 @@ export const getCart = createServerFn({ method: "GET" })
       const product = item.product;
       const mode = item.purchasing_mode as PurchaseMode;
       const unitPrice = mode === "wholesale" 
-        ? (product.wholesale_price_usd ?? product.base_price_usd)
-        : (product.retail_price_usd ?? product.base_price_usd);
+        ? (product.wholesale_price_usd && product.wholesale_price_usd > 0 ? product.wholesale_price_usd : product.base_price_usd)
+        : (product.retail_price_usd && product.retail_price_usd > 0 ? product.retail_price_usd : product.base_price_usd);
       
       return {
         ...item,
-        unitPrice,
-        subtotal: unitPrice * item.quantity
+        unitPrice: unitPrice || 0,
+        subtotal: (unitPrice || 0) * item.quantity
       };
     });
 
