@@ -57,7 +57,7 @@ function AdminPaymentsPage() {
         </Card>
       ) : (
         <div className="grid gap-4">
-          {payments.map((payment) => (
+          {payments.map((payment: any) => (
             <Card key={payment.id} className="overflow-hidden">
               <div className="md:grid md:grid-cols-[1fr,300px]">
                 <CardContent className="p-6">
