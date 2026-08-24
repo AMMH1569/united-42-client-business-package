@@ -1,4 +1,5 @@
-import { createFileRoute, Outlet, Link, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Outlet, Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import { 
   LayoutDashboard, 
   Package, 
@@ -11,14 +12,16 @@ import {
   Zap, 
   Library, 
   FileText, 
-
   Database as DbIcon, 
   Settings, 
   Search,
-  ChevronRight
+  ChevronRight,
+  LogOut
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 const sidebarItems = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
