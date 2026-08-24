@@ -127,6 +127,12 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <div className="premium-bg-container" aria-hidden="true">
+          <div className="premium-bg-layer" />
+          <div className="premium-bg-waves" />
+          <div className="premium-bg-particles" />
+          <div className="premium-bg-vignette" />
+        </div>
         <AuthProvider>
           {children}
         </AuthProvider>
