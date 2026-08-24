@@ -34,9 +34,9 @@ export const getOrCreateCart = createServerFn({ method: "GET" })
     }
 
     if (!cart) {
-      // Use admin client for the initial creation to ensure reliability, 
-      // but only for the authenticated user ID from context.
-      const { data: newCart, error: insertError } = await supabaseAdmin
+      // Using the authenticated client to respect RLS policies.
+      // The user_id is set to the authenticated user's ID from context.
+      const { data: newCart, error: insertError } = await supabase
         .from("carts")
         .insert({ user_id: userId })
         .select()
