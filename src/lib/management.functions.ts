@@ -17,7 +17,7 @@ export const getDashboardStats = createServerFn({ method: "GET" })
       .in("status", ["payment_confirmed", "processing", "shipped", "delivered"]);
     
     if (revError) console.error("Revenue fetch error:", revError);
-    const totalRevenue = revenueResult?.reduce((sum, order) => sum + (Number(order.total_amount) || 0), 0) || 0;
+    const totalRevenue = revenueResult?.reduce((sum: number, order: any) => sum + (Number(order.total_amount) || 0), 0) || 0;
 
     // 2. Active Orders: Not delivered, cancelled, or rejected
     const { count: activeOrdersCount, error: activeError } = await context.supabase
