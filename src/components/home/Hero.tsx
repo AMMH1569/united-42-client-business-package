@@ -3,7 +3,189 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function Hero() {
-const heroDisplayText = "'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''\n\n[Project Overview]\n\nFix ONLY the Customer Information form on the existing checkout flow of the United 42 e-commerce application.\n\nThe Shopping Cart is now working correctly and real product pricing is displayed correctly.\n\nCurrent cart data is working:\n\n- Subtotal: $300.00\n\n- Exchange Rate: $1 = 4,500 MMK\n\n- MMK Equivalent: 1,350,000 MMK\n\n- Total: $300.00\n\nHowever, on the checkout/customer-information step, the following input fields cannot be typed into or do not accept user input:\n\n- Full Name\n\n- Phone Number\n\nThe customer must be able to enter and edit their information normally.\n\n[Verification]\n\nBefore claiming the fix is complete, test the actual UI behavior:\n\n1. Open the checkout page.\n\n2. Click inside Full Name.\n\n3. Type a full name.\n\n4. Confirm every character appears in the input.\n\n5. Click Phone Number.\n\n6. Type a Myanmar phone number.\n\n7. Confirm every character appears in the input.\n\n8. Delete characters.\n\n9. Re-enter characters.\n\n10. Confirm the values are not reset while typing.\n\n11. Confirm validation does not prevent normal typing.\n\n12. Click Continue to Delivery.\n\n13. Confirm the entered Full Name and Phone Number are passed to the next checkout step.\n\n14. Return to the previous step if the existing checkout supports this.\n\n15. Confirm the entered information is preserved appropriately.\n\nDo not claim the fix is complete unless the fields can actually be clicked and typed into.\n\n[Scope Protection]\n\nThis is ONLY a Customer Information form interaction fix.\n\nDO NOT modify:\n\n- src/components/home/Hero.tsx\n\n- homepage\n\n- Hero content\n\n- Shopping Cart pricing\n\n- cart totals\n\n- exchange rates\n\n- cart RLS\n\n- cart authentication\n\n- admin dashboard\n\n- admin products\n\n- admin brands\n\n- admin categories\n\n- unrelated checkout features\n\n- unrelated database tables\n\nDo not add debugging instructions, prompts, or technical text anywhere on the visible website.\n\nAt the end, report:\n\n1. The exact root cause of the non-editable inputs.\n\n2. The exact file(s) changed.\n\n3. How Full Name input state is now handled.\n\n4. How Phone Number input state is now handled.\n\n5. Confirmation that both fields accept typing.\n\n6. Confirmation that Continue to Delivery receives the entered values.\n\n7. Confirmation that the cart pricing system was not modified.\n\n8. Confirmation that Hero.tsx was not modified."
+const heroDisplayText = '\'\'\'Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.\'\'\'
+
+[Project Overview]
+
+Fix the customer email-verification and login authentication flow in the existing United 42 application.
+
+The current problem is:
+
+1. A customer creates a new account successfully.
+
+2. Supabase sends the verification email.
+
+3. The customer clicks the verification link.
+
+4. The verification link opens the website successfully.
+
+5. The customer then tries to sign in with the same email and password.
+
+6. The application still displays "Email not confirmed" even though the customer already clicked the verification link.
+
+The goal is to make the verification state correctly synchronize with Supabase Auth so a successfully verified customer can sign in normally.
+
+[User Roles & Permissions]
+
+Customer:
+
+- Can register with email and password.
+
+- Must verify their email before normal sign-in is allowed.
+
+- After successful verification, the customer\'s Supabase Auth account must have `email_confirmed_at` populated.
+
+- A verified customer must be able to sign in and remain authenticated across the storefront and customer profile pages.
+
+- Do not weaken authentication or bypass email verification.
+
+Admin:
+
+- Do not modify admin authentication or authorization.
+
+[Authentication Flow]
+
+Inspect the existing Supabase authentication implementation before changing anything.
+
+Trace the complete flow through the existing authentication files, including:
+
+- Customer registration
+
+- Verification email generation
+
+- Verification URL
+
+- Verification callback/redirect
+
+- Supabase session creation
+
+- Email confirmation state
+
+- Customer login
+
+- Existing authentication middleware
+
+- Customer profile/session handling
+
+Determine why the application still believes the email is unconfirmed after the customer has clicked the verification link.
+
+The implementation must use the actual Supabase Auth session/state rather than maintaining a separate incorrect local verification flag.
+
+If the verification callback currently does not exchange or establish the verified Supabase session correctly, fix that flow.
+
+If the application checks the wrong user field or stale session state, correct it.
+
+After verification, refresh/retrieve the current Supabase Auth user/session when necessary so the application sees the updated `email_confirmed_at` value.
+
+Do not simply remove the "Email not confirmed" check.
+
+Do not bypass Supabase email verification.
+
+[Login Behavior]
+
+After the customer has successfully verified their email:
+
+- Sign in with the same email and password.
+
+- Supabase authentication must succeed.
+
+- The application must recognize the account as verified.
+
+- The customer must remain logged in after navigation.
+
+- Clicking the customer profile should show the authenticated customer instead of showing the login page again.
+
+- The cart must continue to belong to the same authenticated customer.
+
+- Do not create a second customer account or duplicate profile.
+
+For an actually unverified account, keep the existing email-verification protection.
+
+[Technical Requirements]
+
+Use the existing Supabase authentication architecture already present in the project.
+
+Do not introduce a second authentication system.
+
+Do not store passwords manually.
+
+Do not fake or manually set `email_confirmed_at`.
+
+Do not use hardcoded user IDs.
+
+Use the authenticated Supabase user UUID from the current session.
+
+Check for stale client-side authentication state after verification and refresh the session/user state correctly.
+
+Make sure the verification redirect works in both development/preview and production environments using the application\'s existing URL configuration.
+
+Preserve the existing customer authentication behavior that is already working.
+
+[Database & Security]
+
+Do not disable Row Level Security.
+
+Do not weaken existing RLS policies.
+
+Do not make customer data publicly readable.
+
+Do not change cart ownership logic.
+
+Do not change admin permissions.
+
+Only modify authentication/session handling that is necessary to correctly recognize verified customers.
+
+[Scope Protection]
+
+IMPORTANT:
+
+Do NOT modify `src/components/home/Hero.tsx`.
+
+Do NOT edit, rewrite, replace, delete, or add anything to the Hero section.
+
+Do NOT place debugging instructions, prompts, commands, or technical messages anywhere in the Hero section or any customer-facing page.
+
+Do NOT make visual/design changes.
+
+Do NOT change product pages, cart UI, checkout UI, pricing, exchange rates, or admin dashboard unless a change is strictly required for authentication state propagation.
+
+Only work on the customer email verification and login/session flow.
+
+[Verification & Testing]
+
+After making the fix, verify this exact flow:
+
+1. Create a fresh customer account.
+
+2. Confirm that Supabase sends the verification email.
+
+3. Open the verification link.
+
+4. Confirm that Supabase reports the user as verified.
+
+5. Return to the website.
+
+6. Sign in using the verified email and password.
+
+7. Confirm that login succeeds without "Email not confirmed".
+
+8. Navigate between storefront pages.
+
+9. Open the customer profile.
+
+10. Confirm the customer remains authenticated.
+
+11. Open the cart.
+
+12. Confirm the existing customer cart is still associated with the same authenticated user UUID.
+
+13. Test an actually unverified account and confirm it is still blocked from normal login.
+
+If the problem is caused by stale authentication state, fix the session refresh rather than bypassing the verification requirement.
+
+Before changing code, inspect the existing authentication implementation and identify the actual cause. Then make the smallest safe change necessary.
+
+Do not touch unrelated files.'
   return (
     <section className="relative flex min-h-[85vh] items-center justify-center overflow-hidden bg-background px-4 py-20 md:px-6 lg:min-h-[90vh]">
       {/* Background Image with Overlay */}
