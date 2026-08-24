@@ -18,17 +18,22 @@ const cleanForDb = <T extends object>(obj: T): T => {
 
 // --- Profiles ---
 
+import { cache } from "react";
+
 export const getProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', context.userId)
-      .single();
-      
-    if (error) throw new Error(error.message);
-    return data;
+    const fetchProfile = cache(async (userId: string) => {
+      const { data, error } = await context.supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+      if (error) throw new Error(error.message);
+      return data;
+    });
+    
+    return fetchProfile(context.userId);
   });
 
 export const updateProfile = createServerFn({ method: "POST" })

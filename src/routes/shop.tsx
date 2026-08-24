@@ -37,6 +37,15 @@ const shopSearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/shop")({
+  head: () => ({
+    meta: [
+      { title: "Premium Spirits & Beverages Shop | UNITED 42" },
+      { name: "description", content: "Discover an exclusive collection of international premium spirits, fine wines, and luxury beverages in Myanmar. Retail and wholesale available." },
+      { property: "og:title", content: "UNITED 42 | Premium Beverage Catalog" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ]
+  }),
   validateSearch: (search) => shopSearchSchema.parse(search),
   loaderDeps: ({ search }) => ({ search }),
   loader: async ({ context, deps: { search } }) => {
