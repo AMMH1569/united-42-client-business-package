@@ -28,35 +28,21 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            There is a runtime error when an authenticated customer tries to load their shopping cart.
+                                            Open and debug src/lib/cart.functions.ts.
 
-Error:
+The addToCart function currently fails with:
 
-permission denied for table carts
+Failed to create cart: new row violates row-level security policy for table "carts"
 
-Please inspect the existing Supabase carts table, authentication flow, and Row Level Security policies.
+Inspect the Supabase cart INSERT operation and the authenticated user/session handling.
 
-The required behavior is:
+Fix the underlying database access problem so the authenticated customer's cart can be created successfully.
 
-A logged-in customer can read their own cart.
+Use the real authenticated user UUID for cart ownership.
 
-A logged-in customer cannot read another customer's cart.
+Preserve the existing cart schema and security model.
 
-Cart ownership must use the authenticated Supabase user's UUID.
-
-RLS must remain enabled.
-
-Do not make the carts table publicly readable.
-
-Do not disable security policies.
-
-Preserve the existing database schema and cart functionality.
-
-Identify the existing cart ownership column and create or correct the appropriate SELECT policy using the authenticated user's UUID.
-
-Then test the real cart-loading operation and fix any directly related cart data-access issue.
-
-This is a database/backend debugging task. Do not make visual or content changes.`}
+After fixing it, test addToCart with a real authenticated customer and confirm that a cart row is successfully created.`}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
