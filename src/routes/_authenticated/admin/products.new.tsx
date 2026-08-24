@@ -1,15 +1,15 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { createProduct } from "@/lib/management.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Save, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, Loader2, ChevronDown } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { getBrands, getCategories } from "@/lib/catalog.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/products/new")({
@@ -20,14 +20,16 @@ function NewProductPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { data: brands } = useSuspenseQuery({
+  const { data: brands, error: brandsError } = useQuery({
     queryKey: ["catalog", "brands"],
     queryFn: () => getBrands(),
+    retry: 1,
   });
 
-  const { data: categories } = useSuspenseQuery({
+  const { data: categories, error: categoriesError } = useQuery({
     queryKey: ["catalog", "categories"],
     queryFn: () => getCategories(),
+    retry: 1,
   });
 
   const [formData, setFormData] = useState({
@@ -46,7 +48,6 @@ function NewProductPage() {
     abv: 40,
     image_url: "",
   });
-
 
   const mutation = useMutation({
     mutationFn: createProduct,
@@ -74,6 +75,10 @@ function NewProductPage() {
     }));
   };
 
+  if (brandsError || categoriesError) {
+    console.error("Data loading error:", brandsError || categoriesError);
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
@@ -82,13 +87,13 @@ function NewProductPage() {
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </Button>
-        <h2 className="text-3xl font-serif">Add New Product</h2>
+        <h2 className="text-3xl font-serif text-foreground">Add New Product</h2>
       </div>
 
       <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
-            <Card>
+            <Card className="bg-background border-border">
               <CardHeader>
                 <CardTitle>Basic Information</CardTitle>
               </CardHeader>
@@ -124,39 +129,51 @@ function NewProductPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="brand_id">Brand</Label>
-                    <select
-                      id="brand_id"
-                      name="brand_id"
-                      className="w-full h-10 px-3 rounded-md border bg-background text-sm"
-                      value={formData.brand_id}
-                      onChange={(e) => setFormData(prev => ({ ...prev, brand_id: e.target.value }))}
-                    >
-                      <option value="">Select Brand</option>
-                      {brands?.map((b: any) => (
-                        <option key={b.id} value={b.id}>{b.name}</option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="brand_id"
+                        name="brand_id"
+                        className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring appearance-none"
+                        value={formData.brand_id}
+                        onChange={(e) => setFormData(prev => ({ ...prev, brand_id: e.target.value }))}
+                      >
+                        <option value="">Select Brand</option>
+                        {brands?.map((b: any) => (
+                          <option key={b.id} value={b.id}>{b.name}</option>
+                        ))}
+                      </select>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-muted-foreground">
+                        <ChevronDown className="h-4 w-4" />
+                      </div>
+                    </div>
+                    {brandsError && <p className="text-[10px] text-red-500 italic">Failed to load brands</p>}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="category_id">Category</Label>
-                    <select
-                      id="category_id"
-                      name="category_id"
-                      className="w-full h-10 px-3 rounded-md border bg-background text-sm"
-                      value={formData.category_id}
-                      onChange={(e) => setFormData(prev => ({ ...prev, category_id: e.target.value }))}
-                    >
-                      <option value="">Select Category</option>
-                      {categories?.map((c: any) => (
-                        <option key={c.id} value={c.id}>{c.name}</option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="category_id"
+                        name="category_id"
+                        className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring appearance-none"
+                        value={formData.category_id}
+                        onChange={(e) => setFormData(prev => ({ ...prev, category_id: e.target.value }))}
+                      >
+                        <option value="">Select Category</option>
+                        {categories?.map((c: any) => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </select>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-muted-foreground">
+                        <ChevronDown className="h-4 w-4" />
+                      </div>
+                    </div>
+                    {categoriesError && <p className="text-[10px] text-red-500 italic">Failed to load categories</p>}
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-background border-border">
               <CardHeader>
                 <CardTitle>Pricing & Inventory</CardTitle>
               </CardHeader>
@@ -187,7 +204,7 @@ function NewProductPage() {
                 </div>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="bg-background border-border">
               <CardHeader>
                 <CardTitle>Media</CardTitle>
               </CardHeader>
@@ -218,9 +235,8 @@ function NewProductPage() {
             </Card>
           </div>
 
-
           <div className="space-y-6">
-            <Card>
+            <Card className="bg-background border-border">
               <CardHeader>
                 <CardTitle>Actions</CardTitle>
               </CardHeader>
