@@ -1,7 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { cache } from "react";
 
-
 export type PurchaseMode = "retail" | "wholesale";
 
 export interface PricingResult {
@@ -94,7 +93,7 @@ export const getCurrentExchangeRate = cache(async function getCurrentExchangeRat
   }
 
   return data.rate;
-}
+});
 
 /**
  * Format price in MMK with proper separators
