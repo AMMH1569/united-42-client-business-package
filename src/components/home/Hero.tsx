@@ -28,71 +28,22 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Fix the runtime error causing the blank screen.
+                                            For the code present, I get the error below.
 
-CURRENT ERROR:
+Please think step-by-step in order to resolve it.
+\`\`\`
+Could not find a relationship between 'exchange_rates' and 'profiles' in the schema cache
 
-invalid input syntax for type uuid: "Admin"
-
-The stack trace points to:
-
-src/lib/exchange-rates.functions.js
-
-around line 39, inside the createExchangeRate server function.
-
-IMPORTANT:
-
-Do not modify the homepage.
-
-Do not modify the Hero section.
-
-Do not redesign the admin panel.
-
-Do not create mock data.
-
-Do not disable database security.
-
-Do not write this instruction into the website.
-
-Only fix the underlying runtime error.
-
-Inspect src/lib/exchange-rates.functions.js and the database schema used by the Exchange Rates feature.
-
-Find the field that expects a UUID but is currently receiving the string "Admin".
-
-Fix the data flow so that:
-
-UUID database fields receive the authenticated user's real UUID.
-
-Display values such as "Admin" are never sent into UUID columns.
-
-The authenticated admin session is used to obtain the correct user ID.
-
-The existing Exchange Rate functionality continues to work.
-
-The existing database schema is respected.
-
-Also inspect the caller of createExchangeRate to determine why "Admin" is being passed.
-
-Do not simply cast "Admin" to a UUID.
-Do not hardcode a UUID.
-Do not change the database column from UUID to text just to hide the error.
-
-After fixing the problem, verify:
-
-The Exchange Rate page loads without a runtime error.
-
-Creating an exchange rate works.
-
-The authenticated admin's actual UUID is stored in the appropriate UUID field.
-
-The UI may continue displaying "Admin" as a human-readable name, but that display value must remain separate from the database UUID.
-
-The blank-screen error is gone.
-
-Existing Exchange Rate records continue to load correctly.
-
-Only fix the UUID/data-type mismatch and related blank-screen runtime error.`}
+{
+  "timestamp": 1787552964354,
+  "error_type": "RUNTIME_ERROR",
+  "filename": "/admin/exchange-rates",
+  "lineno": 0,
+  "colno": 0,
+  "stack": "Error: Could not find a relationship between 'exchange_rates' and 'profiles' in the schema cache\\n    at Object.deserialize (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval-plugins-DV_6bM-S.js?v=a2b48eb2:433:10)\\n    at deserializePlugin (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=a2b48eb2:1293:74)\\n    at deserialize (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=a2b48eb2:1405:19)\\n    at assignProperty (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=a2b48eb2:1191:84)\\n    at deserializeProperties (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=a2b48eb2:1213:89)\\n    at deserializeObject (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=a2b48eb2:1218:2)\\n    at deserialize (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=a2b48eb2:1391:19)\\n    at deserializeTop (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=a2b48eb2:1423:10)\\n    at fromCrossJSON (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/.vite/deps/seroval.js?v=a2b48eb2:2563:9)\\n    at getResponse (https://a005041b-944e-4c98-bde6-142d56ec051b.lovableproject.com/node_modules/@tanstack/start-client-core/dist/esm/client-rpc/serverFnFetcher.js?v=a2b48eb2:168:14)",
+  "has_blank_screen": true
+}
+\`\`\``}
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
