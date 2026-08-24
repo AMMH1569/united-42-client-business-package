@@ -178,6 +178,7 @@ export const updateCartItem = createServerFn({ method: "POST" })
   .inputValidator((data) => updateCartSchema.parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
+    const supabase = context.supabase;
     const { data: item } = await supabase
       .from("cart_items")
       .select("product_id, purchasing_mode")
