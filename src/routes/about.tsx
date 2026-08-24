@@ -22,6 +22,8 @@ export const Route = createFileRoute("/about")({
             src="https://images.unsplash.com/photo-1569529465841-dfecdab7503b?q=80&w=1974&auto=format&fit=crop" 
             alt="Premium Cellar"
             className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000"
+            loading="lazy"
+            decoding="async"
           />
         </div>
         <div className="space-y-6">
