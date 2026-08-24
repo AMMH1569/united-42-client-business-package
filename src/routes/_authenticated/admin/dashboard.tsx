@@ -115,7 +115,7 @@ function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {stats.recentOrders.map((order: any) => (
+                  {(recentOrdersData || stats.recentOrders).map((order: any) => (
                     <tr key={order.id} className="hover:bg-muted/20 transition-colors">
                       <td className="px-6 py-4 font-bold">{order.order_number}</td>
                       <td className="px-6 py-4 capitalize">
