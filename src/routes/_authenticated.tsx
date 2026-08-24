@@ -31,10 +31,12 @@ export const Route = createFileRoute("/_authenticated")({
             },
           });
         }
+        
+        return; // Stop here if no session
       }
 
       // Role-based protection for /admin routes
-      if (isAdminRoute && !isLoginPage && session) {
+      if (isAdminRoute && !isLoginPage) {
         const { data: roles } = await supabase
           .from("user_roles")
           .select("role")
