@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getArticles } from "@/lib/content.functions";
-import { createArticle, updateArticle } from "@/lib/management.functions";
+import { createArticle, updateArticle, deleteArticle } from "@/lib/management.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
@@ -63,6 +63,16 @@ function AdminArticlesPage() {
       toast.error(`Error: ${error.message}`);
     }
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteArticle({ data: { id } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-articles"] });
+      toast.success("Article deleted");
+    },
+    onError: (error: any) => toast.error(error.message)
+  });
+
 
   const toggleStatus = (article: any) => {
     updateMutation.mutate({
@@ -196,9 +206,18 @@ function AdminArticlesPage() {
                       <Button variant="ghost" size="icon">
                         <Edit className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="text-destructive">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="text-destructive"
+                        onClick={() => {
+                          if(confirm("Delete this article?")) deleteMutation.mutate(article.id);
+                        }}
+                        disabled={deleteMutation.isPending}
+                      >
                         <Trash2 className="w-4 h-4" />
                       </Button>
+
                     </div>
                   </TableCell>
                 </TableRow>

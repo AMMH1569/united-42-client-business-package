@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getCollections } from "@/lib/content.functions";
-import { createCollection, updateCollectionProducts } from "@/lib/management.functions";
+import { createCollection, updateCollectionProducts, deleteCollection } from "@/lib/management.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
@@ -52,6 +52,16 @@ function AdminCollectionsPage() {
       toast.error(`Error: ${error.message}`);
     }
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteCollection({ data: { id } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-collections"] });
+      toast.success("Collection deleted");
+    },
+    onError: (error: any) => toast.error(error.message)
+  });
+
 
   const handleCreate = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -164,9 +174,18 @@ function AdminCollectionsPage() {
                       <Button variant="ghost" size="icon">
                         <Edit className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="text-destructive">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="text-destructive"
+                        onClick={() => {
+                          if(confirm("Delete this collection?")) deleteMutation.mutate(coll.id);
+                        }}
+                        disabled={deleteMutation.isPending}
+                      >
                         <Trash2 className="w-4 h-4" />
                       </Button>
+
                     </div>
                   </TableCell>
                 </TableRow>
