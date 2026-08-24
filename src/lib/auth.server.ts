@@ -44,6 +44,5 @@ export const restrictToRole = (role: AppRole | AppRole[]) => {
   });
 };
 
-export const adminOnly = restrictToRole(['admin', 'super_admin']);
-export const superAdminOnly = restrictToRole(['super_admin']);
+export const adminOnly = restrictToRole(['admin']);
 
