@@ -28,7 +28,22 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            when i update exchange rate it show invalid input syntax for type uuid: "Admin" so fix it
+                                            For the code present, I get the error below.
+
+Please think step-by-step in order to resolve it.
+```
+Error: invalid input syntax for type uuid: "Admin"
+
+{
+  "timestamp": 1787552664675,
+  "error_type": "RUNTIME_ERROR",
+  "filename": "http://localhost:8080/_serverFn/eyJmaWxlIjoiL3NyYy9saWIvZXhjaGFuZ2UtcmF0ZXMuZnVuY3Rpb25zLmpzP3Rzcy1zZXJ2ZXJmbi1zcGxpdCIsImV4cG9ydCI6ImNyZWF0ZUV4Y2hhbmdlUmF0ZV9jcmVhdGVTZXJ2ZXJGbl9oYW5kbGVyIn0",
+  "lineno": 0,
+  "colno": 0,
+  "stack": "Error: invalid input syntax for type uuid: \"Admin\"\n    at Object.eval (/dev-server/src/lib/exchange-rates.functions.js:39:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async server (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:944:24)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async AsyncFunction.__executeServer (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:212:20)\n    at async eval (/dev-server/node_modules/@tanstack/start-server-core/src/server-functions-handler.ts:159:16)",
+  "has_blank_screen": true
+}
+```
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
