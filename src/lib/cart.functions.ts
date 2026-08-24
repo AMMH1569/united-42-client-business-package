@@ -22,20 +22,21 @@ export const getOrCreateCart = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const userId = context.userId;
 
+    // Use maybeSingle to avoid errors when no cart exists
     const { data: cart, error: fetchError } = await supabase
       .from("carts")
-      .select("id")
+      .select("id, user_id")
       .eq("user_id", userId)
       .maybeSingle();
 
     if (fetchError) {
       console.error("Error fetching cart:", fetchError);
-      throw new Error(`Failed to fetch cart: ${fetchError.message}`);
+      throw new Error(`Failed to fetch cart: ${fetchError.message} (Code: ${fetchError.code})`);
     }
 
     if (!cart) {
-      // Using the authenticated client to respect RLS policies.
-      // The user_id is set to the authenticated user's ID from context.
+      console.log(`Creating new cart for user: ${userId}`);
+      // The requireSupabaseAuth middleware ensures userId is a valid UUID
       const { data: newCart, error: insertError } = await supabase
         .from("carts")
         .insert({ user_id: userId })
@@ -44,7 +45,8 @@ export const getOrCreateCart = createServerFn({ method: "GET" })
       
       if (insertError) {
         console.error("Error creating cart:", insertError);
-        throw new Error(`Failed to create cart: ${insertError.message}`);
+        // Expose the specific RLS or database error for debugging
+        throw new Error(`Failed to create cart: ${insertError.message} (Code: ${insertError.code})`);
       }
       return newCart;
     }
