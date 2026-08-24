@@ -59,6 +59,46 @@ export const getDashboardStats = createServerFn({ method: "GET" })
     };
   });
 
+export const deleteArticle = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({ id: z.string() }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("articles")
+      .delete()
+      .eq("id", data.id);
+
+    if (error) throw new Error(error.message);
+    return { success: true };
+  });
+
+export const deleteCollection = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({ id: z.string() }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("collections")
+      .delete()
+      .eq("id", data.id);
+
+    if (error) throw new Error(error.message);
+    return { success: true };
+  });
+
+export const deletePromotion = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({ id: z.string() }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("promotions")
+      .delete()
+      .eq("id", data.id);
+
+    if (error) throw new Error(error.message);
+    return { success: true };
+  });
+
+
 export const deleteProduct = createServerFn({ method: "POST" })
   .inputValidator((data: any) => z.object({ id: z.string() }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
