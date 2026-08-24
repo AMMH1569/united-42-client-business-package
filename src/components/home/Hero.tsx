@@ -25,116 +25,88 @@ export function Hero() {
           <span className="italic text-primary/90">Shop Smarter.</span>
         </h1>
         <div className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl whitespace-pre-wrap text-left bg-black/50 p-6 rounded-lg border border-white/10 font-mono text-sm overflow-auto max-h-[400px]">
-          {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
+{`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
                                             [Project Overview]
 
-Fix ONLY the shopping cart pricing and product-data synchronization in the existing United 42 e-commerce application.
+Fix ONLY the missing product price data in the existing United 42 Shopping Cart.
 
-The cart can now successfully create and retrieve cart records, but after a customer adds a product and opens the cart page, the product price is displayed as 0 instead of the actual price stored in the database.
+The cart item itself is loading correctly, including:
 
-The goal is to make the cart display the correct real-time product pricing and calculate the correct subtotal and total from the existing database data.
+- Product: Ei Si Kway
 
-Do not rebuild the cart system from scratch. Preserve the existing working authentication, cart creation, RLS, and ownership logic.
+- SKU/product link: LP-001
+
+- Purchasing mode: retail
+
+- Quantity: 1
+
+However, the cart displays:
+
+Subtotal: $0.00
+
+MMK Equivalent: 0 MMK
+
+Order Summary Subtotal: $0.00
+
+Total: $0.00
+
+The exchange-rate system is working and currently displays:
+
+$1 = 4,500 MMK
+
+Therefore, the problem is specifically that the actual product price is not being correctly passed from the database to the cart pricing calculation/UI.
 
 [User Roles & Permissions]
 
 Customer:
 
-- Can add products to their own cart.
-
 - Can view their own cart.
 
-- Can see the real retail or wholesale price applicable to each cart item.
+- Can see the actual price of every cart product.
 
-- Can change quantity.
+- Can see the correct subtotal.
 
-- Can remove cart items.
+- Can see the correct MMK equivalent.
 
-- Must never see another customer's cart.
+- Can see the correct total.
 
-Admin:
-
-- Existing admin permissions and functionality must remain unchanged.
-
-Do not change authentication or RLS unless absolutely necessary to correctly retrieve the existing product pricing.
+Keep the existing authentication and cart ownership/RLS system unchanged.
 
 [Page Structure & Core Features]
 
-Work ONLY on the existing customer cart flow.
+Work ONLY on the existing Shopping Cart page and its backend data flow.
 
-When a customer:
+Trace this exact flow:
 
-1. Opens a product.
+Database:
 
-2. Selects retail or wholesale purchasing mode.
+public.products
 
-3. Adds the product to the cart.
+→ cart_items.product_id
 
-4. Opens the cart page.
+→ getCart() in src/lib/cart.functions.ts
 
-The cart must display:
+→ returned product pricing data
 
-- Correct product name
+→ cart page/component
 
-- Correct product image
+→ unit price
 
-- Correct SKU
+→ item subtotal
 
-- Correct purchasing mode
+→ cart subtotal
 
-- Correct unit price from the database
+→ MMK equivalent
 
-- Correct quantity
+→ total
 
-- Correct subtotal
+Do not assume the problem is fixed merely because the product relationship exists.
 
-- Correct cart total
+Inspect the actual runtime data returned by getCart().
 
-Pricing rules:
-
-Retail mode:
-
-- Use the product's retail_price_usd when available.
-
-- If retail_price_usd is null, safely fall back to base_price_usd.
-
-Wholesale mode:
-
-- Use the product's wholesale_price_usd when available.
-
-- If wholesale_price_usd is null, safely fall back to base_price_usd.
-
-The price must never silently become 0 because a database field is missing, incorrectly mapped, or not returned by the query.
-
-[Backend Data Requirements]
-
-Inspect the existing database schema and the current implementation of:
-
-- src/lib/cart.functions.ts
-
-- the cart page/component
-
-- the product type definitions
-
-- the Supabase products query
-
-- the cart_items query
-
-- any price calculation utilities already used by the application
-
-Do not invent a new pricing system if an existing pricing system already exists.
-
-The existing getCart() server function must return the actual product pricing needed by the cart UI.
-
-Ensure the nested products relationship correctly returns:
-
-- id
-
-- name
-
-- sku
+For the affected product LP-001, determine which of these fields actually contains the price:
 
 - retail_price_usd
 
@@ -142,79 +114,169 @@ Ensure the nested products relationship correctly returns:
 
 - base_price_usd
 
-- inventory_count
+The cart is currently using:
 
-- min_wholesale_qty
+purchasing_mode = "retail"
 
-- product_images
-
-- brand
-
-Then calculate the effective unit price based on purchasing_mode.
-
-For example:
-
-retail:
+Therefore the effective price must be:
 
 retail_price_usd ?? base_price_usd
 
-wholesale:
+If retail_price_usd is null, use base_price_usd.
+
+Do NOT use 0 as a fallback.
+
+[Backend Data Requirements]
+
+Inspect the current implementation of:
+
+- src/lib/cart.functions.ts
+
+- the Shopping Cart page/component
+
+- the cart item type/interface
+
+- product type/interface
+
+- any existing commerce/pricing utility
+
+- the Supabase products query
+
+Verify the exact property name returned by Supabase.
+
+Do not assume the frontend property name is correct.
+
+If Supabase returns:
+
+product.retail_price_usd
+
+but the cart component expects another property such as:
+
+product.price
+
+product.retailPrice
+
+product.retail_price
+
+then correctly map the existing database value to the cart pricing model.
+
+If getCart() already calculates:
+
+unitPrice
+
+subtotal
+
+then make the cart UI use those returned values directly.
+
+Do not calculate the price from an undefined frontend property.
+
+[Pricing Rules]
+
+Retail:
+
+effectiveUnitPrice =
+
+retail_price_usd ?? base_price_usd
+
+Wholesale:
+
+effectiveUnitPrice =
 
 wholesale_price_usd ?? base_price_usd
 
-The cart UI must consume the returned server-side unitPrice/subtotal values rather than replacing them with 0 or using an unrelated frontend default.
+For quantity 1:
+
+subtotal = effectiveUnitPrice
+
+For any quantity:
+
+subtotal = effectiveUnitPrice × quantity
+
+The final cart subtotal must be the sum of all item subtotals.
+
+MMK equivalent must be:
+
+USD subtotal × current exchange rate
+
+Do not hardcode 0.
+
+Do not hardcode the product price.
+
+Do not hardcode the exchange rate.
+
+Use the existing exchange-rate system already displayed on the cart.
 
 [Technical Constraints & Edge Cases]
 
-1. Do NOT disable RLS.
+Do NOT:
 
-2. Do NOT use service_role for normal customer cart reads.
+- disable RLS
 
-3. Do NOT change cart ownership logic.
+- bypass authentication
 
-4. Do NOT hardcode prices.
+- use service_role for customer cart reads
 
-5. Do NOT use placeholder prices.
+- create another cart table
 
-6. Do NOT default a missing price to 0 without first determining why the real database price is unavailable.
+- create another pricing system
 
-7. Preserve the authenticated Supabase client/session currently used by the working cart backend.
+- hardcode product prices
 
-8. Preserve the existing getOrCreateCart() behavior.
+- hardcode "$0.00"
 
-9. Preserve the existing addToCart() behavior.
+- hardcode "0 MMK"
 
-10. Preserve cart_items ownership protection.
+- modify the database schema unless absolutely necessary
 
-11. Make sure the cart query returns the product relationship correctly.
+- change cart ownership
 
-12. If the database column names differ from the frontend property names, correctly map the existing database fields instead of changing the database unnecessarily.
+- change authentication
 
-13. If the product is deleted or unavailable, handle that state safely without causing the entire cart page to crash.
+- change the exchange-rate system
 
-14. If a product has no valid price, show an appropriate unavailable-price state instead of falsely showing $0.00.
+If the product price is missing from the database, report that clearly instead of silently converting it to 0.
 
-15. Quantity changes must recalculate the subtotal using the real unit price.
+If the database contains a valid price but the frontend displays 0, fix the data mapping.
 
-16. The final cart total must equal the sum of all item subtotals.
+If the database query does not return the price column, fix the SELECT/query.
 
-17. Do not introduce duplicate database queries if the existing server-side cart query already provides the required product data.
+If the query returns the price but the cart component ignores it, fix the cart component.
+
+If an existing pricing utility already calculates the correct price, reuse it.
 
 [Design & Layout Direction]
 
-Do NOT redesign the cart.
+Do NOT redesign anything.
 
-Keep the existing cart page layout, styling, spacing, typography, buttons, colors, responsive behavior, and visual design exactly as they currently are.
+Keep the existing Shopping Cart layout exactly as it is.
 
-Only fix the data connection and price rendering.
+Do not modify:
 
-Do not modify the homepage or Hero section.
+- colors
+
+- typography
+
+- spacing
+
+- buttons
+
+- icons
+
+- product cards
+
+- homepage
+
+- Hero section
+
+- checkout design
+
+Only fix the underlying price/data connection.
 
 [Backend Connectors]
 
-Use the existing Supabase integration and authenticated session.
+Use the existing Supabase connection.
 
-Use the existing database tables:
+Use the existing tables:
 
 - public.carts
 
@@ -226,93 +288,99 @@ Use the existing database tables:
 
 - public.brands
 
-Do not create duplicate tables.
+Use the existing authenticated customer session.
 
-Do not create a second cart system.
-
-Do not change the existing database schema unless inspection proves a schema change is required.
+Do not create duplicate data sources.
 
 [Verification]
 
-After implementing the fix, verify the complete flow:
+Before claiming the fix is complete, verify the actual data flow for product LP-001.
 
-1. Log in as a customer.
+Confirm:
 
-2. Open a product with a known retail price.
+1. LP-001 exists in public.products.
 
-3. Add it to the cart using retail mode.
+2. Its actual retail_price_usd is retrieved.
 
-4. Open the cart.
+3. Its base_price_usd is retrieved.
 
-5. Confirm the actual retail price appears.
+4. getCart() returns the required price data.
 
-6. Confirm quantity × unit price produces the correct subtotal.
+5. The cart component receives the price.
 
-7. Confirm the cart total is correct.
+6. The effective retail unit price is not 0.
 
-8. Test quantity increase.
+7. Quantity 1 produces the correct subtotal.
 
-9. Test quantity decrease.
+8. The Order Summary uses the same real subtotal.
 
-10. Test wholesale mode if applicable.
+9. MMK Equivalent uses the existing exchange rate.
 
-11. Refresh the cart page.
+10. Increasing quantity recalculates the subtotal correctly.
 
-12. Confirm the real prices remain correct after refresh.
+11. Refreshing the cart preserves the correct price.
 
-13. Confirm the cart still belongs only to the authenticated customer.
+12. The cart still works for another authenticated customer.
 
-Use actual database values during verification.
+Do not simply report "fixed" without tracing the actual value.
+
+If the price is missing from the database, stop and report the exact database field/value that is missing instead of creating fake data.
 
 [Scope Protection]
 
-This is a focused cart-pricing/data-linking fix.
+This is ONLY a product-price data-flow fix.
 
 DO NOT modify:
 
 - src/components/home/Hero.tsx
 
-- homepage content
+- homepage
 
-- Hero text
+- Hero content
 
 - homepage design
 
-- authentication UI
+- authentication
+
+- RLS policies
+
+- cart ownership
 
 - admin dashboard
 
-- admin products UI
+- admin products
 
-- admin brands UI
+- admin brands
 
-- admin categories UI
+- admin categories
 
-- unrelated database tables
+- exchange-rate functionality
 
-- unrelated components
+- checkout functionality
 
-Do not add any debugging instructions, prompt text, or technical instructions to the visible website.
+- unrelated files
 
-Before making changes, inspect the existing implementation and identify why the cart receives/displays 0 instead of the actual product price.
-
-Then make the smallest necessary code change.
+Do not add debugging instructions or prompt text anywhere on the visible website.
 
 At the end, report:
 
-1. Root cause of the 0 price.
+1. The exact root cause of the $0.00 price.
 
-2. Files changed.
+2. The actual database price field used.
 
-3. How the real product price is now retrieved.
+3. The actual value retrieved for LP-001.
 
-4. How retail/wholesale pricing is selected.
+4. The exact files changed.
 
-5. How subtotal and total are calculated.
+5. How the price now flows into the cart.
 
-6. Confirmation that Hero.tsx was NOT modified.
+6. How subtotal is calculated.
 
-7. Confirmation that existing cart RLS/authentication was preserved.'''`}
+7. How MMK equivalent is calculated.
+
+8. Confirmation that Hero.tsx was NOT modified.
+
+9. Confirmation that RLS/authentication was NOT changed.'''`}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
