@@ -1,12 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { generateSitemap } from '@/lib/seo.functions';
+import { generateSitemapFn } from '@/lib/seo.functions';
 
 export const Route = createFileRoute('/sitemap/xml')({
   server: {
     handlers: {
       GET: async () => {
         try {
-          const sitemap = await generateSitemap();
+          const sitemap = await generateSitemapFn();
           return new Response(sitemap, {
             headers: {
               'Content-Type': 'application/xml',

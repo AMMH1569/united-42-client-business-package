@@ -7,10 +7,14 @@ import { useQuery } from "@tanstack/react-query";
 import { getCart } from "@/lib/cart.functions";
 import { formatMMK, getCurrentExchangeRate } from "@/lib/commerce.server";
 import { useAuth } from "@/hooks/use-auth";
+import { Suspense, lazy } from "react";
+
+const SearchOverlay = lazy(() => import("../search/SearchOverlay").then(m => ({ default: m.SearchOverlay })));
 
 export function Header() {
   const { session } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { data: cart } = useQuery({
     queryKey: ["cart", session?.user?.id],
     queryFn: () => getCart(),
@@ -80,9 +84,18 @@ export function Header() {
 
         {/* Right: Actions */}
         <div className="flex flex-1 items-center justify-end gap-4">
-          <button className="hidden p-2 transition-colors hover:text-primary md:block">
+          <button 
+            onClick={() => setIsSearchOpen(true)}
+            className="hidden p-2 transition-colors hover:text-primary md:block"
+          >
             <Search className="h-5 w-5" />
           </button>
+          
+          {isSearchOpen && (
+            <Suspense>
+              <SearchOverlay onClose={() => setIsSearchOpen(false)} />
+            </Suspense>
+          )}
           <Link to="/account/favorites" className="hidden p-2 transition-colors hover:text-primary md:block">
             <Heart className="h-5 w-5" />
           </Link>

@@ -172,6 +172,7 @@ function Index() {
               <div>
                 <span className="text-[8px] font-bold uppercase tracking-[0.2em] text-accent/70">Live Rate</span>
                 <p className="text-sm font-serif">$1 USD = <span className="text-accent font-bold">{formatMMK(rate)}</span> MMK</p>
+
               </div>
             </div>
 
