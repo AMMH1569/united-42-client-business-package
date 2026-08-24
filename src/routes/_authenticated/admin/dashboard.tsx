@@ -106,6 +106,7 @@ function AdminDashboard() {
                 <thead className="border-b bg-muted/30">
                   <tr>
                     <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Order</th>
+                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Customer</th>
                     <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Status</th>
                     <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Total</th>
                     <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Date</th>
