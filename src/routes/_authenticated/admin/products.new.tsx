@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery, useQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { createProduct } from "@/lib/management.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, Save, Loader2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { getBrands, getCategories } from "@/lib/catalog.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/products/new")({
@@ -46,7 +46,6 @@ function NewProductPage() {
     abv: 40,
     image_url: "",
   });
-
 
   const mutation = useMutation({
     mutationFn: createProduct,
@@ -86,13 +85,13 @@ function NewProductPage() {
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </Button>
-        <h2 className="text-3xl font-serif">Add New Product</h2>
+        <h2 className="text-3xl font-serif text-foreground">Add New Product</h2>
       </div>
 
       <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
-            <Card>
+            <Card className="bg-background border-border">
               <CardHeader>
                 <CardTitle>Basic Information</CardTitle>
               </CardHeader>
@@ -131,7 +130,7 @@ function NewProductPage() {
                     <select
                       id="brand_id"
                       name="brand_id"
-                      className="w-full h-10 px-3 rounded-md border bg-background text-sm"
+                      className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                       value={formData.brand_id}
                       onChange={(e) => setFormData(prev => ({ ...prev, brand_id: e.target.value }))}
                     >
@@ -146,7 +145,7 @@ function NewProductPage() {
                     <select
                       id="category_id"
                       name="category_id"
-                      className="w-full h-10 px-3 rounded-md border bg-background text-sm"
+                      className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                       value={formData.category_id}
                       onChange={(e) => setFormData(prev => ({ ...prev, category_id: e.target.value }))}
                     >
@@ -160,7 +159,7 @@ function NewProductPage() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-background border-border">
               <CardHeader>
                 <CardTitle>Pricing & Inventory</CardTitle>
               </CardHeader>
@@ -191,7 +190,7 @@ function NewProductPage() {
                 </div>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="bg-background border-border">
               <CardHeader>
                 <CardTitle>Media</CardTitle>
               </CardHeader>
@@ -222,9 +221,8 @@ function NewProductPage() {
             </Card>
           </div>
 
-
           <div className="space-y-6">
-            <Card>
+            <Card className="bg-background border-border">
               <CardHeader>
                 <CardTitle>Actions</CardTitle>
               </CardHeader>
