@@ -268,11 +268,18 @@ export const createProduct = createServerFn({ method: "POST" })
   }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
+    // Generate slug if not provided or empty
+    const slug = data.name.toLowerCase().trim()
+      .replace(/[^\w\s-]/g, '')
+      .replace(/[\s_-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
     const { data: product, error } = await context.supabase
       .from("products")
-      .insert({ ...data, slug: data.name.toLowerCase().replace(/ /g, "-") } as any)
+      .insert({ ...data, slug } as any)
       .select()
-      .single();
+      .maybeSingle();
+
 
     if (error) throw new Error(error.message);
 

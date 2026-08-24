@@ -28,7 +28,7 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Fix the existing Admin Executive Overview so all dashboard information comes from the real application data.
+                                            Fix only the Add Product functionality in the existing admin panel.
 
 IMPORTANT:
 
@@ -36,195 +36,72 @@ Do not modify the homepage.
 
 Do not modify the Hero section.
 
-Do not change the existing admin visual design.
+Do not modify the Executive Overview.
 
-Do not create mock or hardcoded data.
+Do not change the existing visual design.
 
-Do not add unrelated features.
+Do not modify Brands, Categories, Orders, Customers, or other admin pages.
+
+Do not create mock data.
 
 Do not write this instruction into the website.
 
-The current Executive Overview is not showing the real-time data from the store.
+Current problem:
 
-Connect the existing dashboard to the same persistent database used by the storefront and admin pages.
+The existing Add Product action does not successfully create a product.
 
-Dashboard Metrics
+The Products page and dashboard are already connected to the real application data, so preserve that existing implementation.
 
-Make these values come from real database records:
+Inspect the existing Add Product form and trace the complete flow:
 
-Total Revenue
+Add Product button
+→ form
+→ validation
+→ submitted product data
+→ database insert
+→ returned product
+→ Products list refresh
+→ dashboard product count
 
-Active Orders
+Find the actual reason the product creation is failing.
 
-Total Customers
+Fix the existing implementation so an authorized admin can create a product using the real database.
 
-Total Products
+Make sure:
 
-Recent Orders
+The Add Product button opens the existing product form.
 
-Inventory Alerts
+Required fields are correctly validated.
 
-Do not use hardcoded values such as $0.00, 0, or 1 unless those are actually the current database values.
+The form submits the actual entered values.
 
-Products
+The database INSERT uses the correct Products table.
 
-The Products metric must use the real Products data.
+The authenticated admin session is used correctly.
 
-When an authorized admin creates a product:
+The existing database security rules continue to be respected.
 
-Product created
-→ database updated
-→ Products page updates
-→ Executive Overview product count updates
+The newly created product is returned correctly.
 
-When a product is edited or removed, the dashboard must also update accordingly.
+The Products list refreshes after successful creation.
 
-Customers
+The Executive Overview product count updates after creation.
 
-Total Customers must use the real customer/account data.
+The product remains available after refreshing the browser.
 
-When a new customer registers:
+The product can be edited after it is created.
 
-Customer registered
-→ database updated
-→ Customers page updates
-→ Executive Overview customer count updates
+Do not create a duplicate product when the user submits once.
 
-The /admin/customers page must use the same customer data.
+If the database returns an error, show the actual useful error instead of a generic success message.
 
-Orders
+Do not disable security policies to make the insert work.
 
-Active Orders must use real orders.
+Do not replace the database with localStorage or mock data.
 
-Recent Orders must display actual recent orders from the database.
+Do not redesign the form.
 
-Show the existing order information such as:
-
-Order number
-
-Customer
-
-Status
-
-Total
-
-Date
-
-The existing View All button must open:
-
-/admin/orders
-
-When a new order is created, the dashboard should update without requiring a full application rebuild.
-
-Revenue
-
-Total Revenue must be calculated from the real order/payment data already used by the application.
-
-Use the existing payment and order rules.
-
-Do not create fake transactions.
-
-Do not count cancelled or invalid transactions as revenue if the existing order/payment logic excludes them.
-
-Inventory
-
-Inventory Alerts must use the real product inventory quantities.
-
-Detect products that are:
-
-Low stock
-
-Out of stock
-
-Do not display "inventory is optimal" when real products have insufficient stock.
-
-The existing Restock button must open:
-
-/admin/inventory
-
-Live Synchronization
-
-Use the existing application's data-fetching architecture.
-
-After an admin creates or edits data, refresh or invalidate the relevant dashboard queries automatically.
-
-If the existing backend supports realtime database updates, use the existing realtime functionality.
-
-Otherwise use reliable query refresh/invalidation after successful mutations.
-
-Do not use localStorage as the primary database.
-
-Do not use mock arrays.
-
-Do not hardcode dashboard numbers.
-
-Loading and Error States
-
-Make sure the dashboard distinguishes between:
-
-Loading
-
-Successful empty data
-
-Real data
-
-Database/API error
-
-Do not display 0 while data is still loading.
-
-Do not silently replace a database error with fake empty values.
-
-Navigation
-
-Verify that the existing dashboard navigation works:
-
-View All → /admin/orders
-
-Restock → /admin/inventory
-
-Products → /admin/products
-
-Customers → /admin/customers
-
-Do not redesign these buttons.
-
-Final Verification
-
-Verify the complete data flow using the existing application:
-
-Create a Product from /admin/products.
-
-Confirm it appears in Products.
-
-Confirm the Executive Overview product count updates.
-
-Create or register a Customer.
-
-Confirm /admin/customers shows the customer.
-
-Confirm Total Customers updates.
-
-Create an Order using the existing storefront flow.
-
-Confirm it appears in /admin/orders.
-
-Confirm Recent Orders updates.
-
-Confirm Active Orders updates according to the order status.
-
-Change product inventory.
-
-Confirm Inventory Alerts reflect the real inventory.
-
-Confirm revenue uses the real order/payment data.
-
-Fix any errors discovered during these checks.
-
-Only modify the dashboard data connections and related data-fetching logic required for this task.
-
-Do not change the homepage or unrelated UI.
-
-Actually implement the functionality instead of only describing what should be done.
+Only repair the existing Add Product functionality and verify that a real product can be created successfully.
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
