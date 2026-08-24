@@ -28,7 +28,39 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Verify that adding a cart now works without the row-level security error and that the cart row is created correctly.`}
+                                            Verify the existing Add to Cart functionality after the recent RLS fix.
+
+Do not modify the homepage, Hero section, or unrelated functionality.
+
+Test the real Add to Cart flow using the existing application:
+
+Open a product on the storefront.
+
+Click Add to Cart.
+
+Confirm no Row Level Security error occurs.
+
+Confirm no Failed to create cart error occurs.
+
+Confirm the cart row is successfully created in the carts table.
+
+Confirm the cart belongs to the correct authenticated customer.
+
+Confirm the correct customer/user UUID is stored in the cart ownership field.
+
+Confirm the cart item is created and references the correct product.
+
+Confirm the cart appears in the storefront cart UI.
+
+Refresh the page and confirm the cart persists.
+
+Add another product and confirm the existing cart is reused instead of unnecessarily creating another cart.
+
+Confirm there are no runtime errors or blank screens.
+
+If the test fails, inspect the exact database/RLS error and fix the underlying issue rather than hiding the error.
+
+Do not report the cart as working unless the real database cart row and cart item are successfully created.`}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
