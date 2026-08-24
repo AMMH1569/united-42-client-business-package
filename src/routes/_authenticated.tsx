@@ -43,7 +43,7 @@ export const Route = createFileRoute("/_authenticated")({
         const hasAdminRole = roles?.some(r => r.role === "admin");
         
         if (!hasAdminRole) {
-          // Deny access to normal customers and redirect to unauthorized or home
+          // Deny access to normal customers and redirect to unauthorized
           throw redirect({
             to: "/unauthorized",
           });
