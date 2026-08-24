@@ -14,6 +14,7 @@ export const Route = createFileRoute("/_authenticated")({
       if (!session) {
         // Redirect to admin login if trying to access admin area
         if (isAdminRoute && !isLoginPage) {
+          console.log("No session, redirecting to admin login");
           throw redirect({
             to: "/admin/login",
             search: {
@@ -31,12 +32,10 @@ export const Route = createFileRoute("/_authenticated")({
             },
           });
         }
-        
-        return; // Stop here if no session
       }
 
       // Role-based protection for /admin routes
-      if (isAdminRoute && !isLoginPage) {
+      if (isAdminRoute && !isLoginPage && session) {
         const { data: roles } = await supabase
           .from("user_roles")
           .select("role")
