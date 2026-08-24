@@ -55,8 +55,8 @@ export async function calculateAndValidateItem(
   // 4. Calculate price based on mode
   // Never trust client prices, always use DB prices
   const unitPrice = mode === "wholesale" 
-    ? (product.wholesale_price_usd ?? product.base_price_usd)
-    : (product.retail_price_usd ?? product.base_price_usd);
+    ? (product.wholesale_price_usd && product.wholesale_price_usd > 0 ? product.wholesale_price_usd : product.base_price_usd)
+    : (product.retail_price_usd && product.retail_price_usd > 0 ? product.retail_price_usd : product.base_price_usd);
 
   return {
     productId: product.id,
