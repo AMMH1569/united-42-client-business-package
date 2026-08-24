@@ -32,15 +32,15 @@ export function Hero() {
 
 Please think step-by-step in order to resolve it.
 \`\`\`
-Error: Failed to create cart
+Error: Failed to create cart: new row violates row-level security policy for table "carts"
 
 {
-  "timestamp": 1787561719026,
+  "timestamp": 1787561896050,
   "error_type": "RUNTIME_ERROR",
   "filename": "http://localhost:8080/_serverFn/eyJmaWxlIjoiL3NyYy9saWIvY2FydC5mdW5jdGlvbnMudHM_dHNzLXNlcnZlcmZuLXNwbGl0IiwiZXhwb3J0IjoiYWRkVG9DYXJ0X2NyZWF0ZVNlcnZlckZuX2hhbmRsZXIifQ",
   "lineno": 0,
   "colno": 0,
-  "stack": "Error: Failed to create cart\n    at Object.eval (/dev-server/src/lib/cart.functions.ts:37:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async server (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:944:24)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async AsyncFunction.__executeServer (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:212:20)\n    at async client (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:940:21)\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)",
+  "stack": "Error: Failed to create cart: new row violates row-level security policy for table \\\"carts\\\"\\n    at Object.eval (/dev-server/src/lib/cart.functions.ts:44:15)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\\n    at async server (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:944:24)\\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)\\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\\n    at async AsyncFunction.__executeServer (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:212:20)\\n    at async client (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:940:21)\\n    at async callNextMiddleware (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:322:24)\\n    at async userNext (/dev-server/node_modules/@tanstack/start-client-core/src/createServerFn.ts:312:26)",
   "has_blank_screen": true
 }
 \`\`\``}
