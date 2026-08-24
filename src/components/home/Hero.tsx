@@ -28,165 +28,291 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Fix exactly one issue: the customer cart fetch is failing with PostgreSQL error 42501.
+                                            [Project Overview]
 
-CURRENT ERROR:
+Fix ONLY the shopping cart pricing and product-data synchronization in the existing United 42 e-commerce application.
 
-Error: Failed to fetch cart: permission denied for table carts (Code: 42501)
+The cart can now successfully create and retrieve cart records, but after a customer adds a product and opens the cart page, the product price is displayed as 0 instead of the actual price stored in the database.
 
-The error occurs in:
+The goal is to make the cart display the correct real-time product pricing and calculate the correct subtotal and total from the existing database data.
 
-src/lib/cart.functions.ts
+Do not rebuild the cart system from scratch. Preserve the existing working authentication, cart creation, RLS, and ownership logic.
 
-inside the getCart server function.
+[User Roles & Permissions]
 
-IMPORTANT SCOPE RULES:
+Customer:
 
-- Do NOT edit src/components/home/Hero.tsx.
+- Can add products to their own cart.
 
-- Do NOT edit any homepage files.
+- Can view their own cart.
 
-- Do NOT change Hero text.
+- Can see the real retail or wholesale price applicable to each cart item.
 
-- Do NOT add this instruction text anywhere in the website.
+- Can change quantity.
 
-- Do NOT change the visual design.
+- Can remove cart items.
 
-- Do NOT modify unrelated cart features.
+- Must never see another customer's cart.
 
-- Do NOT rebuild the application.
+Admin:
 
-- Only modify the minimum backend/database files required to fix this specific error.
+- Existing admin permissions and functionality must remain unchanged.
 
-OBJECTIVE:
+Do not change authentication or RLS unless absolutely necessary to correctly retrieve the existing product pricing.
 
-Allow an authenticated customer to fetch their own cart from public.carts through getCart() without PostgreSQL error 42501.
+[Page Structure & Core Features]
 
-FIRST, INSPECT THE EXISTING IMPLEMENTATION.
+Work ONLY on the existing customer cart flow.
 
-Check:
+When a customer:
 
-1. src/lib/cart.functions.ts
+1. Opens a product.
 
-2. requireSupabaseAuth
+2. Selects retail or wholesale purchasing mode.
 
-3. the Supabase client used by getCart()
+3. Adds the product to the cart.
 
-4. the Supabase server/client authentication setup
+4. Opens the cart page.
 
-5. the existing public.carts grants
+The cart must display:
 
-6. the existing public.carts RLS policies
+- Correct product name
 
-7. the existing public.cart_items grants and RLS policies
+- Correct product image
 
-8. the existing Supabase migrations
+- Correct SKU
 
-Do not assume the problem is RLS alone.
+- Correct purchasing mode
 
-IMPORTANT:
+- Correct unit price from the database
 
-PostgreSQL table permissions and Supabase RLS are separate.
+- Correct quantity
 
-Verify that the database role used by the authenticated Supabase client has SELECT permission on public.carts.
+- Correct subtotal
 
-The authenticated role should have the minimum required permission:
+- Correct cart total
 
-GRANT SELECT ON public.carts TO authenticated;
+Pricing rules:
 
-Also verify that RLS permits the authenticated user to read only their own cart.
+Retail mode:
 
-The SELECT policy must enforce:
+- Use the product's retail_price_usd when available.
 
-auth.uid() = user_id
+- If retail_price_usd is null, safely fall back to base_price_usd.
 
-If an existing FOR ALL policy already correctly covers SELECT, do not create a duplicate policy unnecessarily.
+Wholesale mode:
 
-If a separate SELECT policy is needed, create it safely.
+- Use the product's wholesale_price_usd when available.
 
-Also verify that public.cart_items can be read by the authenticated owner of the parent cart.
+- If wholesale_price_usd is null, safely fall back to base_price_usd.
 
-The cart_items ownership condition should be based on:
+The price must never silently become 0 because a database field is missing, incorrectly mapped, or not returned by the query.
 
-cart_items.cart_id
+[Backend Data Requirements]
 
-→ public.carts.id
+Inspect the existing database schema and the current implementation of:
 
-→ public.carts.user_id = auth.uid()
+- src/lib/cart.functions.ts
 
-Do not disable RLS.
+- the cart page/component
 
-Do not make the carts table publicly readable.
+- the product type definitions
 
-Do not use the service-role key as a workaround for customer cart reads.
+- the Supabase products query
 
-Do not expose service-role credentials to the client.
+- the cart_items query
 
-SERVER FUNCTION:
+- any price calculation utilities already used by the application
 
-Inspect getCart() and ensure it uses an authenticated Supabase client whose request actually carries the customer's Supabase Auth session.
+Do not invent a new pricing system if an existing pricing system already exists.
 
-Do not rely only on context.userId for RLS.
+The existing getCart() server function must return the actual product pricing needed by the cart UI.
 
-context.userId identifies the user in application middleware, but PostgreSQL RLS evaluates auth.uid() from the Supabase authentication context.
+Ensure the nested products relationship correctly returns:
 
-Therefore verify that the Supabase client used for the database query is correctly associated with the authenticated user's session.
+- id
 
-If the current server-side Supabase client does not propagate the authenticated session, fix that integration using the existing authentication architecture.
+- name
 
-Do not create a second authentication system.
+- sku
 
-Do not hardcode a user UUID.
+- retail_price_usd
 
-Do not use "Admin", email addresses, usernames, or display names as user_id.
+- wholesale_price_usd
 
-The database user_id must always be the real Supabase Auth UUID.
+- base_price_usd
 
-ERROR HANDLING:
+- inventory_count
 
-Keep the existing error handling, but make sure the underlying database error remains visible during development.
+- min_wholesale_qty
 
-VERIFICATION:
+- product_images
 
-Verify all of the following:
+- brand
 
-1. An authenticated customer can call getCart().
+Then calculate the effective unit price based on purchasing_mode.
 
-2. The query does not return PostgreSQL error 42501.
+For example:
 
-3. The customer can read their own cart.
+retail:
 
-4. The customer cannot read another customer's cart.
+retail_price_usd ?? base_price_usd
 
-5. The customer can read their own cart_items.
+wholesale:
 
-6. RLS remains enabled.
+wholesale_price_usd ?? base_price_usd
 
-7. No service-role credentials are exposed to the browser.
+The cart UI must consume the returned server-side unitPrice/subtotal values rather than replacing them with 0 or using an unrelated frontend default.
 
-8. No homepage or Hero files are modified.
+[Technical Constraints & Edge Cases]
 
-IMPORTANT:
+1. Do NOT disable RLS.
 
-Do not claim the problem is fixed merely because the code compiles.
+2. Do NOT use service_role for normal customer cart reads.
 
-Actually inspect the database permissions, RLS policies, and authentication context involved in getCart().
+3. Do NOT change cart ownership logic.
 
-FINAL RESPONSE:
+4. Do NOT hardcode prices.
 
-Report only:
+5. Do NOT use placeholder prices.
 
-- Files changed
+6. Do NOT default a missing price to 0 without first determining why the real database price is unavailable.
 
-- Database permission/policy changes
+7. Preserve the authenticated Supabase client/session currently used by the working cart backend.
 
-- Authentication/client change, if any
+8. Preserve the existing getOrCreateCart() behavior.
 
-- Verification result
+9. Preserve the existing addToCart() behavior.
 
-- Any remaining blocker
+10. Preserve cart_items ownership protection.
 
-DO NOT EDIT HERO.TSX.'''`}
+11. Make sure the cart query returns the product relationship correctly.
+
+12. If the database column names differ from the frontend property names, correctly map the existing database fields instead of changing the database unnecessarily.
+
+13. If the product is deleted or unavailable, handle that state safely without causing the entire cart page to crash.
+
+14. If a product has no valid price, show an appropriate unavailable-price state instead of falsely showing $0.00.
+
+15. Quantity changes must recalculate the subtotal using the real unit price.
+
+16. The final cart total must equal the sum of all item subtotals.
+
+17. Do not introduce duplicate database queries if the existing server-side cart query already provides the required product data.
+
+[Design & Layout Direction]
+
+Do NOT redesign the cart.
+
+Keep the existing cart page layout, styling, spacing, typography, buttons, colors, responsive behavior, and visual design exactly as they currently are.
+
+Only fix the data connection and price rendering.
+
+Do not modify the homepage or Hero section.
+
+[Backend Connectors]
+
+Use the existing Supabase integration and authenticated session.
+
+Use the existing database tables:
+
+- public.carts
+
+- public.cart_items
+
+- public.products
+
+- public.product_images
+
+- public.brands
+
+Do not create duplicate tables.
+
+Do not create a second cart system.
+
+Do not change the existing database schema unless inspection proves a schema change is required.
+
+[Verification]
+
+After implementing the fix, verify the complete flow:
+
+1. Log in as a customer.
+
+2. Open a product with a known retail price.
+
+3. Add it to the cart using retail mode.
+
+4. Open the cart.
+
+5. Confirm the actual retail price appears.
+
+6. Confirm quantity × unit price produces the correct subtotal.
+
+7. Confirm the cart total is correct.
+
+8. Test quantity increase.
+
+9. Test quantity decrease.
+
+10. Test wholesale mode if applicable.
+
+11. Refresh the cart page.
+
+12. Confirm the real prices remain correct after refresh.
+
+13. Confirm the cart still belongs only to the authenticated customer.
+
+Use actual database values during verification.
+
+[Scope Protection]
+
+This is a focused cart-pricing/data-linking fix.
+
+DO NOT modify:
+
+- src/components/home/Hero.tsx
+
+- homepage content
+
+- Hero text
+
+- homepage design
+
+- authentication UI
+
+- admin dashboard
+
+- admin products UI
+
+- admin brands UI
+
+- admin categories UI
+
+- unrelated database tables
+
+- unrelated components
+
+Do not add any debugging instructions, prompt text, or technical instructions to the visible website.
+
+Before making changes, inspect the existing implementation and identify why the cart receives/displays 0 instead of the actual product price.
+
+Then make the smallest necessary code change.
+
+At the end, report:
+
+1. Root cause of the 0 price.
+
+2. Files changed.
+
+3. How the real product price is now retrieved.
+
+4. How retail/wholesale pricing is selected.
+
+5. How subtotal and total are calculated.
+
+6. Confirmation that Hero.tsx was NOT modified.
+
+7. Confirmation that existing cart RLS/authentication was preserved.'''`}
         </div>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">
