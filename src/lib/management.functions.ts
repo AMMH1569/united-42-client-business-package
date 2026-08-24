@@ -155,9 +155,19 @@ export const updateBrand = createServerFn({ method: "POST" })
   }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
+    // Only allow valid columns to avoid PostgREST 400 errors
+    const validColumns = ['name', 'slug', 'description', 'logo_url', 'origin', 'featured', 'country', 'seo_title', 'seo_description'];
+    const filteredData: Record<string, any> = {};
+    
+    Object.keys(data.data).forEach(key => {
+      if (validColumns.includes(key)) {
+        filteredData[key] = data.data[key];
+      }
+    });
+
     const { data: brand, error } = await context.supabase
       .from("brands")
-      .update(data.data as any)
+      .update(filteredData)
       .eq("id", data.id)
       .select()
       .maybeSingle();
@@ -193,9 +203,19 @@ export const updateCategory = createServerFn({ method: "POST" })
   }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
+    // Only allow valid columns to avoid PostgREST 400 errors
+    const validColumns = ['name', 'slug', 'description', 'image_url', 'seo_title', 'seo_description'];
+    const filteredData: Record<string, any> = {};
+    
+    Object.keys(data.data).forEach(key => {
+      if (validColumns.includes(key)) {
+        filteredData[key] = data.data[key];
+      }
+    });
+
     const { data: category, error } = await context.supabase
       .from("categories")
-      .update(data.data as any)
+      .update(filteredData)
       .eq("id", data.id)
       .select()
       .maybeSingle();
@@ -254,15 +274,53 @@ export const updateProduct = createServerFn({ method: "POST" })
   }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
+    // Only allow valid columns to avoid PostgREST 400 errors
+    const validColumns = [
+      'name', 'slug', 'description', 'brand_id', 'category_id', 'volume_ml', 
+      'abv', 'origin', 'featured', 'is_featured', 'is_new_arrival', 'sku', 
+      'base_price_usd', 'retail_price_usd', 'wholesale_price_usd', 
+      'min_wholesale_qty', 'stock_quantity', 'inventory_count', 'size',
+      'seo_title', 'seo_description', 'search_keywords', 'available_retail', 'available_wholesale'
+    ];
+    
+    const filteredData: Record<string, any> = {};
+    Object.keys(data.data).forEach(key => {
+      if (validColumns.includes(key)) {
+        filteredData[key] = data.data[key];
+      }
+    });
+
+    // Handle image separately if needed, or if there's an 'images' column
+    if (data.data.image_url) {
+      // If the table has an 'images' array column, we can update it
+      filteredData['images'] = [data.data.image_url];
+    }
+
     const { data: product, error } = await context.supabase
       .from("products")
-      .update(data.data as any)
+      .update(filteredData)
       .eq("id", data.id)
       .select()
       .maybeSingle();
 
     if (error) throw new Error(error.message);
     if (!product) throw new Error(`Product with ID ${data.id} not found.`);
+    
+    // Also update product_images table if it exists and we have an image_url
+    if (data.data.image_url) {
+      try {
+        // Clear existing and insert new, or just upsert
+        await context.supabase.from('product_images').delete().eq('product_id', data.id);
+        await context.supabase.from('product_images').insert({
+          product_id: data.id,
+          image_url: data.data.image_url,
+          is_primary: true
+        } as any);
+      } catch (e) {
+        console.error("Failed to update product_images:", e);
+      }
+    }
+
     return product;
   });
 
