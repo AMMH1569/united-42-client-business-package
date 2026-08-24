@@ -30,7 +30,7 @@ function AdminDashboard() {
 
   const { data: recentOrdersData } = useSuspenseQuery({
     queryKey: ["admin", "dashboard", "recent-orders"],
-    queryFn: () => getAdminOrders({} as any),
+    queryFn: () => getAdminOrders({}),
   });
 
   const cards = [

@@ -37,7 +37,7 @@ function AdminInventory() {
 
   const { data: productData } = useSuspenseQuery({
     queryKey: ["admin", "inventory", "products"],
-    queryFn: () => getProducts({ pageSize: 50 } as any),
+    queryFn: () => getProducts({ pageSize: 50 }),
   });
 
   const adjustMutation = useMutation({

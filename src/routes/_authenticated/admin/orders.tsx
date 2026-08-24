@@ -33,7 +33,7 @@ function AdminOrders() {
     queryFn: () => getAdminOrders({ 
       status: statusFilter === "all" ? undefined : statusFilter,
       search: searchTerm || undefined
-    } as any),
+    }),
   });
 
   const updateStatusMutation = useMutation({
