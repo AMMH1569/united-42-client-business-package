@@ -4,9 +4,7 @@ export const Route = createFileRoute("/wholesale")({
   beforeLoad: () => {
     throw redirect({
       to: "/shop",
-      search: {
-        mode: "wholesale",
-      },
+      search: (prev: any) => ({ ...prev, mode: "wholesale" }),
     });
   },
 });
