@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
+import { AddAddressDialog } from "@/components/account/AddAddressDialog";
 
 export const Route = createFileRoute("/_authenticated/checkout")({
   loader: async ({ context }) => {
