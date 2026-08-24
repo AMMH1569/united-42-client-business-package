@@ -28,7 +28,7 @@ export function Hero() {
           {`'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            new row violates row-level security policy for table \"exchange_rates\"`}
+                                            when i click edit in products section from admin dashboard it need to show where i have to edit like from brands page`}
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">

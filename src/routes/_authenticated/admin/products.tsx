@@ -33,6 +33,7 @@ export const Route = createFileRoute("/_authenticated/admin/products")({
 function AdminProducts() {
   const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState({
     name: "",
@@ -90,6 +91,20 @@ function AdminProducts() {
     },
   });
 
+  const updateMutation = useMutation({
+    mutationFn: (vars: { id: string, data: any }) => updateProduct(vars),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
+      queryClient.invalidateQueries({ queryKey: ["catalog"] });
+      toast.success("Product updated successfully");
+      setIsDialogOpen(false);
+      setEditingProduct(null);
+    },
+    onError: (err: any) => {
+      toast.error(err.message || "Failed to update product");
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: (vars: { id: string }) => deleteProduct({ data: vars }),
     onSuccess: () => {
@@ -103,7 +118,62 @@ function AdminProducts() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    createMutation.mutate({ data: formData as any });
+    
+    const dataToSend = {
+      ...formData,
+      brand_id: formData.brand_id || null,
+      category_id: formData.category_id || null,
+    };
+
+    if (editingProduct) {
+      updateMutation.mutate({ id: editingProduct.id, data: dataToSend });
+    } else {
+      createMutation.mutate({ data: dataToSend as any });
+    }
+  };
+
+  const handleEdit = (product: any) => {
+    setEditingProduct(product);
+    setFormData({
+      name: product.name || "",
+      sku: product.sku || "",
+      description: product.description || "",
+      base_price_usd: product.base_price_usd || 0,
+      retail_price_usd: product.retail_price_usd || 0,
+      wholesale_price_usd: product.wholesale_price_usd || 0,
+      min_wholesale_qty: product.min_wholesale_qty || 24,
+      stock_quantity: product.stock_quantity || 0,
+      brand_id: product.brand_id || "",
+      category_id: product.category_id || "",
+      origin: product.origin || "",
+      volume_ml: product.volume_ml || 750,
+      abv: product.abv || 40,
+      image_url: product.image_url || "",
+    });
+    setIsDialogOpen(true);
+  };
+
+  const handleOpenChange = (open: boolean) => {
+    setIsDialogOpen(open);
+    if (!open) {
+      setEditingProduct(null);
+      setFormData({
+        name: "",
+        sku: "",
+        description: "",
+        base_price_usd: 0,
+        retail_price_usd: 0,
+        wholesale_price_usd: 0,
+        min_wholesale_qty: 24,
+        stock_quantity: 0,
+        brand_id: "",
+        category_id: "",
+        origin: "",
+        volume_ml: 750,
+        abv: 40,
+        image_url: "",
+      });
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -133,7 +203,7 @@ function AdminProducts() {
           <h2 className="text-3xl font-serif">Product Management</h2>
           <p className="text-muted-foreground">Manage your luxury beverage catalog</p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
           <DialogTrigger asChild>
             <Button className="gap-2">
               <Plus className="h-4 w-4" /> Add Product
@@ -141,7 +211,7 @@ function AdminProducts() {
           </DialogTrigger>
           <DialogContent className="sm:max-w-[600px] bg-background border-primary/10 max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Add New Product</DialogTitle>
+              <DialogTitle>{editingProduct ? "Edit Product" : "Add New Product"}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4 py-4">
               <div className="grid grid-cols-2 gap-4">
@@ -210,9 +280,9 @@ function AdminProducts() {
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
-                <Button type="submit" disabled={createMutation.isPending}>
-                  {createMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
-                  Create Product
+                <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
+                  {(createMutation.isPending || updateMutation.isPending) ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+                  {editingProduct ? "Update Product" : "Create Product"}
                 </Button>
               </DialogFooter>
             </form>
@@ -286,10 +356,13 @@ function AdminProducts() {
               </div>
 
               <div className="flex gap-2 mt-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button variant="outline" size="sm" className="flex-1 h-8 text-[10px] uppercase font-bold tracking-widest" asChild>
-                  <Link to="/admin/products/$productId" params={{ productId: product.slug }}>
-                    <Edit className="h-3 w-3 mr-1" /> Edit
-                  </Link>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="flex-1 h-8 text-[10px] uppercase font-bold tracking-widest"
+                  onClick={() => handleEdit(product)}
+                >
+                  <Edit className="h-3 w-3 mr-1" /> Edit
                 </Button>
                 <Button variant="outline" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10 border-red-500/20" onClick={() => deleteMutation.mutate({ id: product.id })}>
                   <Trash2 className="h-3 w-3" />
