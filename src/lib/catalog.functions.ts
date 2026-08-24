@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { cache } from "react";
+
 
 const productFilterSchema = z.object({
   searchTerm: z.string().optional(),
@@ -168,19 +170,24 @@ export const getCategoryBySlug = createServerFn({ method: "GET" })
     return { category, products: mappedProducts };
   });
 
-export const getBrands = createServerFn({ method: "GET" })
-  .handler(async () => {
+export const getBrands = cache(async function getBrands() {
     const { data, error } = await supabase.from('brands').select('*').order('featured', { ascending: false }).order('name');
     if (error) throw new Error(error.message);
     return data;
   });
 
-export const getCategories = createServerFn({ method: "GET" })
-  .handler(async () => {
+// Wrap the cached version in a server function for the client
+export const getBrandsFn = createServerFn({ method: "GET" }).handler(() => getBrands());
+
+
+export const getCategories = cache(async function getCategories() {
     const { data, error } = await supabase.from('categories').select('*').order('name');
     if (error) throw new Error(error.message);
     return data;
   });
+
+export const getCategoriesFn = createServerFn({ method: "GET" }).handler(() => getCategories());
+
 
 export const getFeaturedProducts = createServerFn({ method: "GET" })
   .handler(async () => {

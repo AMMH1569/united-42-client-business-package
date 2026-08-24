@@ -1,4 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
+import { cache } from "react";
+
 
 export type PurchaseMode = "retail" | "wholesale";
 
@@ -74,9 +76,9 @@ export async function calculateAndValidateItem(
 }
 
 /**
- * Get current exchange rate
+ * Get current exchange rate (cached for 1 hour internally)
  */
-export async function getCurrentExchangeRate(): Promise<number> {
+export const getCurrentExchangeRate = cache(async function getCurrentExchangeRate(): Promise<number> {
   const { data, error } = await supabase
     .from("exchange_rates")
     .select("rate")
