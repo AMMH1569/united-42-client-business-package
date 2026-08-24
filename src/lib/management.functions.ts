@@ -338,8 +338,8 @@ export const updateProduct = createServerFn({ method: "POST" })
 
     // Convert empty strings for UUID fields to null
     const updatePayload = { ...filteredData };
-    if (updatePayload.brand_id === "") updatePayload.brand_id = null;
-    if (updatePayload.category_id === "") updatePayload.category_id = null;
+    if (updatePayload['brand_id'] === "") updatePayload['brand_id'] = null;
+    if (updatePayload['category_id'] === "") updatePayload['category_id'] = null;
 
     const { data: product, error } = await context.supabase
       .from("products")
