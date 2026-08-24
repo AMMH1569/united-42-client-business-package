@@ -28,7 +28,9 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Fix only the Add Product functionality in the existing admin panel.
+                                            Fix the blank Add Product page at:
+
+/admin/products/new
 
 IMPORTANT:
 
@@ -38,70 +40,88 @@ Do not modify the Hero section.
 
 Do not modify the Executive Overview.
 
-Do not change the existing visual design.
-
 Do not modify Brands, Categories, Orders, Customers, or other admin pages.
+
+Do not change the existing visual design.
 
 Do not create mock data.
 
 Do not write this instruction into the website.
 
-Current problem:
+CURRENT PROBLEM:
 
-The existing Add Product action does not successfully create a product.
+When I click Add Product, the browser correctly navigates to:
 
-The Products page and dashboard are already connected to the real application data, so preserve that existing implementation.
+/admin/products/new
 
-Inspect the existing Add Product form and trace the complete flow:
+but the page is completely blank and the Product creation form does not appear.
 
-Add Product button
-→ form
-→ validation
-→ submitted product data
-→ database insert
-→ returned product
-→ Products list refresh
-→ dashboard product count
+Fix only this page rendering/routing problem.
 
-Find the actual reason the product creation is failing.
+Inspect the existing application and determine why /admin/products/new renders nothing.
 
-Fix the existing implementation so an authorized admin can create a product using the real database.
+Check for:
 
-Make sure:
+Missing route/page component
 
-The Add Product button opens the existing product form.
+Incorrect route configuration
 
-Required fields are correctly validated.
+Incorrect import
 
-The form submits the actual entered values.
+Runtime JavaScript error
 
-The database INSERT uses the correct Products table.
+Component rendering null
 
-The authenticated admin session is used correctly.
+Failed data-loading request preventing the page from rendering
 
-The existing database security rules continue to be respected.
+Incorrect admin layout/route nesting
 
-The newly created product is returned correctly.
+Missing required provider/context
 
-The Products list refreshes after successful creation.
+Invalid component export
 
-The Executive Overview product count updates after creation.
+Broken Product form component
 
-The product remains available after refreshing the browser.
+Console/runtime errors
 
-The product can be edited after it is created.
+Incorrect navigation target
 
-Do not create a duplicate product when the user submits once.
+The existing Add Product functionality should use the application's current Product form and database architecture.
 
-If the database returns an error, show the actual useful error instead of a generic success message.
+Do not create a completely different product page if an existing Product form already exists.
 
-Do not disable security policies to make the insert work.
+The expected flow is:
 
-Do not replace the database with localStorage or mock data.
+/admin/products
+→ click Add Product
+→ /admin/products/new
+→ Product creation form appears
 
-Do not redesign the form.
+The form should display the existing product fields required by the application.
 
-Only repair the existing Add Product functionality and verify that a real product can be created successfully.
+The page must render even if optional data such as brands or categories is empty.
+
+If a required data request fails, show a useful error state instead of making the entire page blank.
+
+After fixing the rendering problem, verify:
+
+/admin/products/new loads successfully.
+
+The Product form is visible.
+
+The form fields can be interacted with.
+
+The Save/Create button is visible.
+
+The Cancel/Back action works.
+
+No runtime error prevents the page from rendering.
+
+Do not modify unrelated pages.
+
+Do NOT attempt to solve this by hiding errors or replacing the page with static HTML.
+
+Actually inspect the existing route and component implementation and fix the underlying rendering problem.
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button asChild size="lg" className="h-14 min-w-[200px] text-sm font-bold tracking-widest uppercase">

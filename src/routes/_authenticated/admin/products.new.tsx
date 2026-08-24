@@ -20,12 +20,12 @@ function NewProductPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { data: brands } = useSuspenseQuery({
+  const { data: brands, isLoading: brandsLoading, error: brandsError } = useSuspenseQuery({
     queryKey: ["catalog", "brands"],
     queryFn: () => getBrands(),
   });
 
-  const { data: categories } = useSuspenseQuery({
+  const { data: categories, isLoading: categoriesLoading, error: categoriesError } = useSuspenseQuery({
     queryKey: ["catalog", "categories"],
     queryFn: () => getCategories(),
   });
@@ -73,6 +73,18 @@ function NewProductPage() {
       [name]: type === "number" ? parseFloat(value) : value
     }));
   };
+
+    if (brandsError || categoriesError) {
+      return (
+        <div className="p-8 text-center space-y-4">
+          <h2 className="text-2xl font-serif text-destructive">Error Loading Data</h2>
+          <p className="text-muted-foreground">
+            {brandsError?.message || categoriesError?.message || "Failed to load brands or categories."}
+          </p>
+          <Button variant="outline" onClick={() => window.location.reload()}>Retry</Button>
+        </div>
+      );
+    }
 
   return (
     <div className="space-y-6">
