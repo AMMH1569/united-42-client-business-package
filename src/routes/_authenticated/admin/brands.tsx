@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getBrands } from "@/lib/catalog.functions";
+import { createBrand, updateBrand } from "@/lib/management.functions";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2, Globe } from "lucide-react";
+import { Plus, Edit, Trash2, Globe, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/admin/brands")({
@@ -11,9 +12,17 @@ export const Route = createFileRoute("/_authenticated/admin/brands")({
 });
 
 function AdminBrands() {
+  const queryClient = useQueryClient();
   const { data: brands } = useSuspenseQuery({
     queryKey: ["admin", "brands"],
     queryFn: () => getBrands(),
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (vars: any) => createBrand({ data: vars }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "brands"] });
+    }
   });
 
   return (

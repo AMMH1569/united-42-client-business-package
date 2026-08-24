@@ -1,18 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getCategories } from "@/lib/catalog.functions";
+import { createCategory, updateCategory } from "@/lib/management.functions";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2, Layers } from "lucide-react";
+import { Plus, Edit, Trash2, Layers, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/categories")({
   component: AdminCategories,
 });
 
 function AdminCategories() {
+  const queryClient = useQueryClient();
   const { data: categories } = useSuspenseQuery({
     queryKey: ["admin", "categories"],
     queryFn: () => getCategories(),
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (vars: any) => createCategory({ data: vars }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
+    }
   });
 
   return (
