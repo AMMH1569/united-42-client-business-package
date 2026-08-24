@@ -35,7 +35,7 @@ function AdminOrders() {
         status: statusFilter === "all" ? undefined : statusFilter,
         search: searchTerm || undefined
       }
-    }),
+    } as any),
   });
 
   const updateStatusMutation = useMutation({
