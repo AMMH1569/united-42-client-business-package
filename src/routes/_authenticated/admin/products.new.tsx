@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createProduct } from "@/lib/management.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
