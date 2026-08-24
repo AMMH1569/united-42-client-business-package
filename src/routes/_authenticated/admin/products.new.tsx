@@ -23,11 +23,13 @@ function NewProductPage() {
   const { data: brands, error: brandsError } = useQuery({
     queryKey: ["catalog", "brands"],
     queryFn: () => getBrands(),
+    retry: 1,
   });
 
   const { data: categories, error: categoriesError } = useQuery({
     queryKey: ["catalog", "categories"],
     queryFn: () => getCategories(),
+    retry: 1,
   });
 
   const [formData, setFormData] = useState({
@@ -127,33 +129,45 @@ function NewProductPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="brand_id">Brand</Label>
-                    <select
-                      id="brand_id"
-                      name="brand_id"
-                      className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                      value={formData.brand_id}
-                      onChange={(e) => setFormData(prev => ({ ...prev, brand_id: e.target.value }))}
-                    >
-                      <option value="">Select Brand</option>
-                      {brands?.map((b: any) => (
-                        <option key={b.id} value={b.id}>{b.name}</option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="brand_id"
+                        name="brand_id"
+                        className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring appearance-none"
+                        value={formData.brand_id}
+                        onChange={(e) => setFormData(prev => ({ ...prev, brand_id: e.target.value }))}
+                      >
+                        <option value="">Select Brand</option>
+                        {brands?.map((b: any) => (
+                          <option key={b.id} value={b.id}>{b.name}</option>
+                        ))}
+                      </select>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-muted-foreground">
+                        <ArrowLeft className="h-4 w-4 rotate-270" />
+                      </div>
+                    </div>
+                    {brandsError && <p className="text-[10px] text-red-500 italic">Failed to load brands</p>}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="category_id">Category</Label>
-                    <select
-                      id="category_id"
-                      name="category_id"
-                      className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                      value={formData.category_id}
-                      onChange={(e) => setFormData(prev => ({ ...prev, category_id: e.target.value }))}
-                    >
-                      <option value="">Select Category</option>
-                      {categories?.map((c: any) => (
-                        <option key={c.id} value={c.id}>{c.name}</option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="category_id"
+                        name="category_id"
+                        className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring appearance-none"
+                        value={formData.category_id}
+                        onChange={(e) => setFormData(prev => ({ ...prev, category_id: e.target.value }))}
+                      >
+                        <option value="">Select Category</option>
+                        {categories?.map((c: any) => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </select>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-muted-foreground">
+                        <ArrowLeft className="h-4 w-4 rotate-270" />
+                      </div>
+                    </div>
+                    {categoriesError && <p className="text-[10px] text-red-500 italic">Failed to load categories</p>}
                   </div>
                 </div>
               </CardContent>
