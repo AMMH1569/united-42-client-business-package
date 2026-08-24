@@ -27,63 +27,51 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Do not rebuild or redesign the existing UNITED 42 website.
+                                            Test the complete UNITED 42 admin authentication flow.
 
-After adding the Admin Login system, verify that all existing customer functionality remains unchanged:
+Verify:
 
-Customer Registration
+Customer login still works.
 
-Customer Login
+Customer signup still works.
 
-Customer Logout
+“Admin Login” appears under “Don't have an account? Sign Up”.
 
-Customer Profile
+Clicking “Admin Login” opens /admin/login.
 
-Saved Addresses
+Admin login contains email and password fields.
 
-Multiple Delivery Addresses
+Password show/hide works.
 
-Order History
+Invalid admin credentials stay on /admin/login.
 
-Favorites / Wishlist
+Valid admin credentials redirect to /admin.
 
-Shopping Cart
+Logged-out users cannot access /admin.
 
-Checkout
+Logged-out users cannot access any /admin/* route.
 
-KBZ Pay payment flow
+Normal customers cannot access admin routes.
 
-Payment screenshot upload
+Admin users can navigate between admin pages without repeated login.
 
-Product catalog
+Admin Logout works.
 
-Product search
+After logout, /admin requires authentication again.
 
-Product filtering
+No admin password is hardcoded.
 
-Retail purchasing
+No admin password is stored in localStorage.
 
-Wholesale purchasing
+No sensitive authentication information is exposed.
 
-Order tracking
+No console errors are introduced.
 
-AI Customer Support Assistant
+No hydration errors are introduced.
 
-The AI Customer Support Assistant must remain customer-facing.
+Existing UNITED 42 customer functionality still works.
 
-The AI assistant must never expose:
-
-admin credentials
-
-customer private information
-
-another customer's orders
-
-payment screenshots
-
-private admin settings
-
-Do not remove existing functionality.
+Do not make unrelated changes.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
