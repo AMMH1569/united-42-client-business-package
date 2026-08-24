@@ -35,7 +35,7 @@ export const createExchangeRate = createServerFn({ method: "POST" })
         from_currency: "USD",
         to_currency: "MMK",
         rate: data.rate,
-        updated_by: profile?.full_name || "Admin",
+        updated_by: context.userId,
       } as any)
       .select()
       .single();
