@@ -20,7 +20,10 @@ function AdminSettingsPage() {
     queryFn: () => getAdminSettings(),
   });
 
+  const typedSettings = settings as Record<string, any>;
+
   const updateMutation = useMutation({
+
     mutationFn: (vars: { key: string; value: any }) => updateAdminSetting({ data: vars }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "settings"] });
