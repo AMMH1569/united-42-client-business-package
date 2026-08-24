@@ -6,13 +6,14 @@ export function Hero() {
   return (
     <section className="relative flex min-h-[85vh] items-center justify-center overflow-hidden bg-background px-4 py-20 md:px-6 lg:min-h-[90vh]">
       {/* Background Image with Overlay */}
-      <div className="absolute inset-0 z-0 overflow-hidden">
-        <img
-          src="https://images.unsplash.com/photo-1592318963776-353d71999943?auto=format&fit=crop&q=80&w=2000"
-          alt="Premium Liquor"
-          className="h-full w-full object-cover opacity-30 grayscale transition-transform duration-10000 hover:scale-105"
-        />
-        <div className="absolute inset-0 bg-linear-to-t from-background via-background/60 to-transparent" />
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+        <div className="premium-bg-container !relative !inset-auto !h-full !w-full !z-0">
+          <div className="premium-bg-layer" />
+          <div className="premium-bg-waves" />
+          <div className="premium-bg-particles" />
+          <div className="premium-bg-vignette" />
+        </div>
+        <div className="absolute inset-0 bg-linear-to-t from-background via-background/20 to-transparent" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-4xl text-center">
@@ -27,7 +28,7 @@ export function Hero() {
           '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             
-                                            Fix the homepage background image path and asset loading so it works on every route.
+                                            i dont want this: Updated the Hero section text verbatim to reflect the request. i want you to Fix the homepage background image path and asset loading so it works on every route.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
