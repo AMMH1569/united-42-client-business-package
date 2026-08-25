@@ -12,11 +12,26 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const queryClient = useQueryClient();
+  const toggleWishlistFn = useServerFn(toggleWishlist);
   const { data: rate } = useQuery({
     queryKey: ["exchangeRate"],
     queryFn: () => getCurrentExchangeRate(),
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
+
+  const handleWishlist = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      const res: any = await toggleWishlistFn({ data: { product_id: product.id } });
+      queryClient.invalidateQueries({ queryKey: ["wishlist"] });
+      toast.success(res?.added === false ? "Removed from favorites" : "Added to favorites");
+    } catch {
+      toast.error("Please sign in to save favorites");
+    }
+  };
+
 
   // Use display_order or sort_order for primary image
   const primaryImage = product.images?.find((img: any) => (img.display_order || img.sort_order) === 0) || product.images?.[0];
