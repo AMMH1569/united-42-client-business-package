@@ -1,38 +1,105 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { adminGetPendingPayments, adminProcessPayment } from "@/lib/payments.functions";
+import { useState } from "react";
+import {
+  adminGetPendingPayments,
+  adminProcessPayment,
+  adminGetProofSignedUrl,
+  adminUpdatePaymentInfo,
+} from "@/lib/payments.functions";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { CheckCircle, XCircle, ExternalLink, Clock, CreditCard } from "lucide-react";
+import { CheckCircle, XCircle, ExternalLink, Clock, CreditCard, Pencil } from "lucide-react";
 import { format } from "date-fns";
 
 export const Route = createFileRoute("/_authenticated/admin/payments")({
   component: AdminPaymentsPage,
 });
 
+function ProofImage({ path }: { path: string }) {
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin", "proof-url", path],
+    queryFn: () => adminGetProofSignedUrl({ data: { path } }),
+    staleTime: 1000 * 60 * 5,
+  });
+
+  if (isLoading) {
+    return <p className="text-sm text-muted-foreground">Loading proof…</p>;
+  }
+  if (!data?.url) {
+    return <p className="text-sm text-muted-foreground">Proof unavailable</p>;
+  }
+
+  return (
+    <a
+      href={data.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="block relative aspect-video w-full max-w-sm rounded overflow-hidden border bg-black/20 hover:opacity-90 transition-opacity"
+    >
+      <img src={data.url} alt="Payment proof" className="object-contain w-full h-full" />
+    </a>
+  );
+}
+
+function statusVariant(status?: string | null) {
+  if (status === "confirmed") return "default" as const;
+  if (status === "rejected") return "destructive" as const;
+  return "secondary" as const;
+}
+
 function AdminPaymentsPage() {
   const queryClient = useQueryClient();
-  
+  const [editing, setEditing] = useState<any | null>(null);
+  const [form, setForm] = useState({ method: "", amount: "", currency: "", transaction_id: "" });
+
   const { data: payments, isLoading } = useQuery({
-    queryKey: ["admin", "payments", "pending"],
+    queryKey: ["admin", "payments", "all"],
     queryFn: () => adminGetPendingPayments(),
     refetchInterval: 15000,
   });
 
   const processMutation = useMutation({
-    mutationFn: (vars: { paymentId: string; status: 'confirmed' | 'rejected'; notes?: string }) => 
+    mutationFn: (vars: { paymentId: string; status: "confirmed" | "rejected"; notes?: string }) =>
       adminProcessPayment({ data: vars }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "payments"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
       toast.success("Payment processed successfully");
     },
-    onError: (error: any) => {
-      toast.error(error.message || "Failed to process payment");
-    }
+    onError: (error: any) => toast.error(error.message || "Failed to process payment"),
   });
+
+  const updateMutation = useMutation({
+    mutationFn: (vars: any) => adminUpdatePaymentInfo({ data: vars }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "payments"] });
+      toast.success("Payment information updated");
+      setEditing(null);
+    },
+    onError: (error: any) => toast.error(error.message || "Failed to update payment"),
+  });
+
+  const openEdit = (payment: any) => {
+    setEditing(payment);
+    setForm({
+      method: payment.method ?? "",
+      amount: String(payment.amount ?? ""),
+      currency: payment.currency ?? "",
+      transaction_id: payment.transaction_id ?? "",
+    });
+  };
 
   if (isLoading) {
     return (
@@ -52,7 +119,7 @@ function AdminPaymentsPage() {
         <Card className="bg-muted/50 border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-10 space-y-2">
             <CreditCard className="h-10 w-10 text-muted-foreground" />
-            <p className="text-muted-foreground font-medium">No pending payments for verification</p>
+            <p className="text-muted-foreground font-medium">No payments found</p>
           </CardContent>
         </Card>
       ) : (
@@ -63,63 +130,67 @@ function AdminPaymentsPage() {
                 <CardContent className="p-6">
                   <div className="flex justify-between items-start mb-4">
                     <div>
-                      <h3 className="text-lg font-bold">Order #{payment.order?.order_number || payment.order_id.slice(0, 8)}</h3>
+                      <h3 className="text-lg font-bold">
+                        Order #{payment.order?.order_number || payment.order_id.slice(0, 8)}
+                      </h3>
                       <p className="text-sm text-muted-foreground">
-                        Customer: {payment.order?.customer_name || 'N/A'}
+                        Customer: {payment.order?.customer_name || "N/A"}
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Submitted: {format(new Date(payment.created_at), "PPP p")}
+                        Submitted: {payment.created_at ? format(new Date(payment.created_at), "PPP p") : "—"}
                       </p>
                     </div>
-                    <div className="text-right">
+                    <div className="text-right space-y-1">
                       <div className="text-xl font-bold text-primary">
-                        ${payment.amount.toLocaleString()}
+                        {payment.amount?.toLocaleString()} {payment.currency}
                       </div>
-                      <Badge variant="outline" className="mt-1">
-                        {payment.payment_method?.toUpperCase()}
-                      </Badge>
+                      <div className="flex gap-2 justify-end">
+                        <Badge variant="outline">{payment.method?.toUpperCase()}</Badge>
+                        <Badge variant={statusVariant(payment.status)}>{payment.status ?? "pending"}</Badge>
+                      </div>
                     </div>
                   </div>
 
-                  {payment.payment_proofs && payment.payment_proofs.length > 0 && (
+                  {payment.payment_proofs && payment.payment_proofs.length > 0 ? (
                     <div className="mt-4 p-4 rounded-lg bg-muted/30 border border-muted">
                       <p className="text-sm font-medium mb-2 flex items-center gap-2">
                         <ExternalLink className="h-4 w-4" />
                         Payment Screenshot
                       </p>
-                      <a 
-                        href={payment.payment_proofs[0].image_url} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="block relative aspect-video w-full max-w-sm rounded overflow-hidden border bg-black/20 hover:opacity-90 transition-opacity"
-                      >
-                        <img 
-                          src={payment.payment_proofs[0].image_url} 
-                          alt="Payment Proof" 
-                          className="object-contain w-full h-full"
-                        />
-                      </a>
+                      <ProofImage path={payment.payment_proofs[0].image_url} />
                     </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground mt-4">No payment proof uploaded</p>
                   )}
                 </CardContent>
 
                 <div className="bg-muted/30 border-t md:border-t-0 md:border-l p-6 flex flex-col justify-center gap-3">
-                  <Button 
-                    className="w-full bg-green-600 hover:bg-green-700 text-white gap-2"
-                    onClick={() => processMutation.mutate({ paymentId: payment.id, status: 'confirmed' })}
-                    disabled={processMutation.isPending}
+                  <Button
+                    className="w-full gap-2"
+                    onClick={() => processMutation.mutate({ paymentId: payment.id, status: "confirmed" })}
+                    disabled={processMutation.isPending || payment.status === "confirmed"}
                   >
                     <CheckCircle className="h-4 w-4" />
                     Confirm Payment
                   </Button>
-                  <Button 
-                    variant="outline" 
-                    className="w-full border-red-500/20 text-red-500 hover:bg-red-500/10 gap-2"
-                    onClick={() => processMutation.mutate({ paymentId: payment.id, status: 'rejected', notes: 'Payment proof rejected by admin' })}
-                    disabled={processMutation.isPending}
+                  <Button
+                    variant="outline"
+                    className="w-full gap-2"
+                    onClick={() =>
+                      processMutation.mutate({
+                        paymentId: payment.id,
+                        status: "rejected",
+                        notes: "Payment proof rejected by admin",
+                      })
+                    }
+                    disabled={processMutation.isPending || payment.status === "rejected"}
                   >
                     <XCircle className="h-4 w-4" />
                     Reject
+                  </Button>
+                  <Button variant="ghost" className="w-full gap-2" onClick={() => openEdit(payment)}>
+                    <Pencil className="h-4 w-4" />
+                    Edit Payment Info
                   </Button>
                 </div>
               </div>
@@ -127,6 +198,64 @@ function AdminPaymentsPage() {
           ))}
         </div>
       )}
+
+      <Dialog open={!!editing} onOpenChange={(open) => !open && setEditing(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Payment Information</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="method">Method</Label>
+              <Input id="method" value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="amount">Amount</Label>
+              <Input
+                id="amount"
+                type="number"
+                value={form.amount}
+                onChange={(e) => setForm({ ...form, amount: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="currency">Currency</Label>
+              <Input
+                id="currency"
+                value={form.currency}
+                onChange={(e) => setForm({ ...form, currency: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="transaction_id">Transaction ID</Label>
+              <Input
+                id="transaction_id"
+                value={form.transaction_id}
+                onChange={(e) => setForm({ ...form, transaction_id: e.target.value })}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditing(null)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={updateMutation.isPending}
+              onClick={() =>
+                updateMutation.mutate({
+                  paymentId: editing.id,
+                  method: form.method || undefined,
+                  amount: form.amount === "" ? undefined : Number(form.amount),
+                  currency: form.currency || undefined,
+                  transaction_id: form.transaction_id === "" ? null : form.transaction_id,
+                })
+              }
+            >
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
