@@ -35,8 +35,16 @@ export const getProducts = createServerFn({ method: "GET" })
       `, { count: 'exact' });
 
     if (filters.searchTerm) {
-      // Search across multiple fields
-      query = query.or(`name.ilike.%${filters.searchTerm}%,sku.ilike.%${filters.searchTerm}%,origin.ilike.%${filters.searchTerm}%,search_keywords.cs.{${filters.searchTerm}}`);
+      // Sanitize: commas/parens/braces would break the PostgREST `or` filter grammar
+      const term = filters.searchTerm
+        .slice(0, 80)
+        .replace(/[,()"{}\\]/g, " ")
+        .trim();
+      if (term) {
+        query = query.or(
+          `name.ilike.%${term}%,sku.ilike.%${term}%,origin.ilike.%${term}%,search_keywords.cs.{${term}}`,
+        );
+      }
     }
     if (filters.brandId) query = query.eq('brand_id', filters.brandId);
     if (filters.categoryId) query = query.eq('category_id', filters.categoryId);
