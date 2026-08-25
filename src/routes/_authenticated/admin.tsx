@@ -54,6 +54,68 @@ function AdminLayout() {
   const navigate = useNavigate();
   const [isMobileNavOpen, setIsMobileNavOpen] = React.useState(false);
 
+  // Swipe gestures: swipe left from the right edge opens Admin Control,
+  // swiping horizontally on the panel closes it. Works with touch and mouse drag.
+  React.useEffect(() => {
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    const isTypingTarget = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null;
+      return !!el?.closest?.("input, textarea, [contenteditable=true]");
+    };
+
+    const onStart = (x: number, y: number, target: EventTarget | null) => {
+      if (isTypingTarget(target) || (target as HTMLElement | null)?.closest?.("[data-ai-panel]")) {
+        tracking = false;
+        return;
+      }
+      const insidePanel = !!(target as HTMLElement | null)?.closest?.("[data-admin-panel]");
+      tracking = isMobileNavOpen ? insidePanel : window.innerWidth - x < 60;
+      startX = x;
+      startY = y;
+    };
+
+    const onEnd = (x: number, y: number) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = x - startX;
+      const dy = y - startY;
+      if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
+      if (!isMobileNavOpen && dx < 0) setIsMobileNavOpen(true);
+      else if (isMobileNavOpen) setIsMobileNavOpen(false);
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) onStart(t.clientX, t.clientY, e.target);
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      const t = e.changedTouches[0];
+      if (t) onEnd(t.clientX, t.clientY);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      onStart(e.clientX, e.clientY, e.target);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      onEnd(e.clientX, e.clientY);
+    };
+
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointerup", onPointerUp);
+    return () => {
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+    };
+  }, [isMobileNavOpen]);
+
   const handleLogout = async () => {
     try {
       const { error } = await supabase.auth.signOut();
@@ -136,11 +198,11 @@ function AdminLayout() {
 
             <Sheet open={isMobileNavOpen} onOpenChange={setIsMobileNavOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden" title="Admin menu">
+                <Button variant="ghost" size="icon" className="md:hidden" title="Admin Control">
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[280px] border-l border-border bg-sidebar p-0">
+              <SheetContent data-admin-panel side="right" className="w-[280px] border-l border-border bg-sidebar p-0">
                 <div className="flex h-full flex-col">
                   <div className="border-b border-border/60 px-6 py-5">
                     <h2 className="text-sm font-bold uppercase tracking-widest text-primary">Admin Control</h2>
