@@ -515,7 +515,7 @@ function CheckoutPage() {
                         processed soon after the owner confirms your payment.
                       </p>
                       <button
-                        onClick={() => navigate({ to: "/checkout/success/$orderId", params: { orderId: placedOrder.orderNumber } })}
+                        onClick={() => navigate({ to: "/account/orders/$orderId", params: { orderId: placedOrder.orderNumber } })}
                         className="inline-flex items-center gap-2 rounded-xl bg-accent px-8 py-3 font-serif font-bold text-accent-foreground transition-all hover:bg-accent/90"
                       >
                         View Order
