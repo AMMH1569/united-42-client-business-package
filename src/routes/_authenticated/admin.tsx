@@ -16,12 +16,15 @@ import {
   Settings, 
   Search,
   ChevronRight,
-  LogOut
+  LogOut,
+  Menu
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import * as React from "react";
 
 const sidebarItems = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/admin/dashboard" },
@@ -49,6 +52,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [isMobileNavOpen, setIsMobileNavOpen] = React.useState(false);
 
   const handleLogout = async () => {
     try {
@@ -129,6 +133,58 @@ function AdminLayout() {
             <Button variant="ghost" size="icon" onClick={handleLogout} title="Logout" className="text-muted-foreground hover:text-red-500">
               <LogOut className="h-5 w-5" />
             </Button>
+
+            <Sheet open={isMobileNavOpen} onOpenChange={setIsMobileNavOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="md:hidden" title="Admin menu">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[280px] border-l border-border bg-sidebar p-0">
+                <div className="flex h-full flex-col">
+                  <div className="border-b border-border/60 px-6 py-5">
+                    <h2 className="text-sm font-bold uppercase tracking-widest text-primary">Admin Control</h2>
+                    <p className="mt-1 text-[10px] uppercase text-muted-foreground">United 42 Management</p>
+                  </div>
+                  <ScrollArea className="flex-1 py-4">
+                    <nav className="space-y-1 px-2">
+                      {sidebarItems.map((item) => {
+                        const isActive = location.pathname === item.href;
+                        return (
+                          <Link
+                            key={item.label}
+                            to={item.href}
+                            onClick={() => setIsMobileNavOpen(false)}
+                            className={cn(
+                              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                              isActive
+                                ? "bg-primary/12 text-primary"
+                                : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                            )}
+                          >
+                            <item.icon className="h-4 w-4" />
+                            {item.label}
+                          </Link>
+                        );
+                      })}
+                    </nav>
+                  </ScrollArea>
+                  <div className="space-y-2 border-t p-4">
+                    <Link to="/" onClick={() => setIsMobileNavOpen(false)} className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-primary">
+                      <ChevronRight className="h-3 w-3 rotate-180" />
+                      Back to Storefront
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-2 border-t border-border/50 pt-2 text-xs text-red-500 transition-colors hover:text-red-600"
+                    >
+                      <LogOut className="h-3 w-3" />
+                      Admin Logout
+                    </button>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         </header>
 
