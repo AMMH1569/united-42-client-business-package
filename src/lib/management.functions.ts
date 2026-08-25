@@ -69,7 +69,8 @@ export const getDashboardStats = createServerFn({ method: "GET" })
         id, 
         order_number, 
         status, 
-        total_amount, 
+        total_amount_usd, 
+        total_amount_mmk, 
         created_at, 
         profiles(full_name)
       `)
