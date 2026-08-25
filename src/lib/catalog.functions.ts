@@ -31,8 +31,11 @@ export const getProducts = createServerFn({ method: "GET" })
         *,
         brand:brands(name, slug),
         category:categories(name, slug),
-        product_images(*)
-      `, { count: 'exact' });
+        product_images(id, url, alt_text, is_main, sort_order)
+      `, { count: 'exact' })
+      // Grid cards only render one image: fetch the main one instead of every row
+      .order('is_main', { referencedTable: 'product_images', ascending: false, nullsFirst: false })
+      .limit(1, { referencedTable: 'product_images' });
 
     if (filters.searchTerm) {
       // Sanitize: commas/parens/braces would break the PostgREST `or` filter grammar
@@ -111,9 +114,11 @@ export const getProductBySlug = createServerFn({ method: "GET" })
     // Fetch related products (same category)
     const { data: related } = await supabase
       .from('products')
-      .select('*, brand:brands(name, slug), product_images(*)')
+      .select('*, brand:brands(name, slug), product_images(id, url, alt_text, is_main, sort_order)')
       .eq('category_id', product.category_id as any)
       .neq('id', product.id)
+      .order('is_main', { referencedTable: 'product_images', ascending: false, nullsFirst: false })
+      .limit(1, { referencedTable: 'product_images' })
       .limit(4);
 
     const mappedProduct = {
@@ -144,9 +149,12 @@ export const getBrandBySlug = createServerFn({ method: "GET" })
 
     const { data: products } = await supabase
       .from('products')
-      .select('*, brand:brands(name, slug), product_images(*)')
+      .select('*, brand:brands(name, slug), product_images(id, url, alt_text, is_main, sort_order)')
       .eq('brand_id', brand.id)
-      .order('featured', { ascending: false });
+      .order('featured', { ascending: false })
+      .order('is_main', { referencedTable: 'product_images', ascending: false, nullsFirst: false })
+      .limit(1, { referencedTable: 'product_images' })
+      .limit(48);
 
     const mappedProducts = products?.map(p => ({
       ...p,
@@ -170,9 +178,12 @@ export const getCategoryBySlug = createServerFn({ method: "GET" })
 
     const { data: products } = await supabase
       .from('products')
-      .select('*, brand:brands(name, slug), product_images(*)')
+      .select('*, brand:brands(name, slug), product_images(id, url, alt_text, is_main, sort_order)')
       .eq('category_id', category.id)
-      .order('featured', { ascending: false });
+      .order('featured', { ascending: false })
+      .order('is_main', { referencedTable: 'product_images', ascending: false, nullsFirst: false })
+      .limit(1, { referencedTable: 'product_images' })
+      .limit(48);
 
     const mappedProducts = products?.map(p => ({
       ...p,
@@ -209,9 +220,11 @@ export const getFeaturedProducts = createServerFn({ method: "GET" })
         *,
         brand:brands(name, slug),
         category:categories(name, slug),
-        product_images(*)
+        product_images(id, url, alt_text, is_main, sort_order)
       `)
       .eq('featured', true)
+      .order('is_main', { referencedTable: 'product_images', ascending: false, nullsFirst: false })
+      .limit(1, { referencedTable: 'product_images' })
       .limit(8);
     
     if (error) throw new Error(error.message);
@@ -230,9 +243,11 @@ export const getNewArrivals = createServerFn({ method: "GET" })
         *,
         brand:brands(name, slug),
         category:categories(name, slug),
-        product_images(*)
+        product_images(id, url, alt_text, is_main, sort_order)
       `)
       .order('created_at', { ascending: false })
+      .order('is_main', { referencedTable: 'product_images', ascending: false, nullsFirst: false })
+      .limit(1, { referencedTable: 'product_images' })
       .limit(8);
     
     if (error) throw new Error(error.message);
