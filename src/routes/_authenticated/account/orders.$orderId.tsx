@@ -82,26 +82,43 @@ function OrderDetailsPage() {
               <h3 className="font-serif text-lg">Order Items</h3>
             </div>
             <div className="divide-y divide-border/20">
-              {order.order_items.map((item: any) => (
+              {order.order_items.map((item: any) => {
+                const img = item.product?.images?.[0];
+                return (
                 <div key={item.id} className="p-6 flex items-center justify-between gap-4">
                   <div className="flex gap-4 items-center">
-                    <div className="h-16 w-16 rounded-xl bg-background border border-border/20 flex items-center justify-center text-[10px] font-bold text-muted-foreground uppercase text-center p-2">
-                      {item.product_name.split(' ').slice(0, 2).join('\n')}
+                    <div className="h-16 w-16 rounded-xl bg-background border border-border/20 overflow-hidden flex items-center justify-center text-[10px] font-bold text-muted-foreground uppercase text-center p-2">
+                      {img ? (
+                        <img src={img} alt={item.product_name} className="h-full w-full object-cover" loading="lazy" />
+                      ) : (
+                        item.product_name.split(' ').slice(0, 2).join(' ')
+                      )}
                     </div>
                     <div>
-                      <p className="font-bold">{item.product_name}</p>
-                      <p className="text-xs text-muted-foreground italic">{item.sku_snapshot}</p>
+                      {item.product?.slug ? (
+                        <Link to="/product/$slug" params={{ slug: item.product.slug }} className="font-bold hover:text-accent transition-colors">
+                          {item.product_name}
+                        </Link>
+                      ) : (
+                        <p className="font-bold">{item.product_name}</p>
+                      )}
+                      <p className="text-xs text-muted-foreground italic">
+                        {item.sku || item.sku_snapshot}
+                        {item.brand_name ? ` · ${item.brand_name}` : ''}
+                        {item.product?.volume_ml ? ` · ${item.product.volume_ml}ml` : ''}
+                      </p>
                       <p className="text-[10px] uppercase tracking-widest mt-1 font-bold text-accent/60">
-                        {item.purchase_mode === 'wholesale' ? 'Wholesale Price' : 'Retail Price'}
+                        {(item.purchasing_mode || item.purchase_mode) === 'wholesale' ? 'Wholesale Price' : 'Retail Price'}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold">${item.unit_price_usd.toFixed(2)} x {item.quantity}</p>
-                    <p className="text-xs text-muted-foreground font-serif">${(item.unit_price_usd * item.quantity).toFixed(2)}</p>
+                    <p className="font-bold">${Number(item.unit_price_usd).toFixed(2)} x {item.quantity}</p>
+                    <p className="text-xs text-muted-foreground font-serif">${(Number(item.unit_price_usd) * item.quantity).toFixed(2)}</p>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
             <div className="p-6 bg-accent/5 border-t border-border/40 space-y-4">
               <div className="flex justify-between items-center text-sm">
