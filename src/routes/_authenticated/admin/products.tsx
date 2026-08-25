@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { getProducts, getBrands, getCategories } from "@/lib/catalog.functions";
-import { createProduct, updateProduct, deleteProduct } from "@/lib/management.functions";
+import { createProduct, updateProduct, deleteProduct, getProductImages } from "@/lib/management.functions";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,6 +38,8 @@ function AdminProducts() {
   const createProductFn = useServerFn(createProduct);
   const updateProductFn = useServerFn(updateProduct);
   const deleteProductFn = useServerFn(deleteProduct);
+  const getProductImagesFn = useServerFn(getProductImages);
+  const [imageUrls, setImageUrls] = useState<string[]>([""]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -56,7 +58,6 @@ function AdminProducts() {
     origin: "",
     volume_ml: 750,
     abv: 40,
-    image_url: "",
   });
 
   const { data: brands } = useQuery({
@@ -76,6 +77,7 @@ function AdminProducts() {
       queryClient.invalidateQueries({ queryKey: ["catalog"] });
       toast.success("Product created successfully");
       setIsDialogOpen(false);
+      setImageUrls([""]);
       setFormData({
         name: "",
         sku: "",
@@ -90,8 +92,7 @@ function AdminProducts() {
         origin: "",
         volume_ml: 750,
         abv: 40,
-        image_url: "",
-      });
+          });
     },
     onError: (err: any) => {
       toast.error(err.message || "Failed to create product");
@@ -141,7 +142,7 @@ function AdminProducts() {
       origin: formData.origin.trim(),
       volume_ml: formData.volume_ml,
       abv: formData.abv,
-      image_url: formData.image_url.trim(),
+      image_urls: imageUrls.map((u) => u.trim()).filter(Boolean),
     };
 
     if (editingProduct) {
@@ -158,6 +159,15 @@ function AdminProducts() {
 
   const handleEdit = (product: any) => {
     setEditingProduct(product);
+    setImageUrls([""]);
+    if (product?.id) {
+      getProductImagesFn({ data: { productId: product.id } })
+        .then((rows: any[]) => {
+          const urls = (rows || []).map((r) => r.url).filter(Boolean);
+          setImageUrls(urls.length > 0 ? urls : [""]);
+        })
+        .catch(() => setImageUrls([""]));
+    }
     setFormData({
       name: product.name || "",
       sku: product.sku || "",
@@ -172,7 +182,6 @@ function AdminProducts() {
       origin: product.origin || "",
       volume_ml: product.volume_ml || 750,
       abv: product.abv || 40,
-      image_url: product.image_url || "",
     });
     setIsDialogOpen(true);
   };
@@ -181,6 +190,7 @@ function AdminProducts() {
     setIsDialogOpen(open);
     if (!open) {
       setEditingProduct(null);
+      setImageUrls([""]);
       setFormData({
         name: "",
         sku: "",
@@ -195,8 +205,7 @@ function AdminProducts() {
         origin: "",
         volume_ml: 750,
         abv: 40,
-        image_url: "",
-      });
+          });
     }
   };
 
@@ -314,9 +323,58 @@ function AdminProducts() {
                   </select>
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="image_url">Image URL</Label>
-                <Input id="image_url" name="image_url" value={formData.image_url} onChange={handleChange} />
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <Label>Product Images</Label>
+                  <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                    First image is the main one
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {imageUrls.map((url, index) => (
+                    <div key={index} className="flex items-center gap-2">
+                      <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-md border border-border/60 bg-muted">
+                        {url.trim() ? (
+                          <img src={url} alt={`Preview ${index + 1}`} className="h-full w-full object-cover" />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center">
+                            <ImageIcon className="h-4 w-4 opacity-30" />
+                          </div>
+                        )}
+                      </div>
+                      <Input
+                        placeholder={index === 0 ? "Main image URL" : `Image URL ${index + 1}`}
+                        value={url}
+                        onChange={(e) =>
+                          setImageUrls((prev) => prev.map((u, i) => (i === index ? e.target.value : u)))
+                        }
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() =>
+                          setImageUrls((prev) => {
+                            const next = prev.filter((_, i) => i !== index);
+                            return next.length > 0 ? next : [""];
+                          })
+                        }
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                  disabled={imageUrls.length >= 20}
+                  onClick={() => setImageUrls((prev) => [...prev, ""])}
+                >
+                  <Plus className="h-3.5 w-3.5" /> Add another image
+                </Button>
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
@@ -349,9 +407,9 @@ function AdminProducts() {
         {products.map((product: any) => (
           <Card key={product.id} className="bg-background/50 backdrop-blur-sm border-primary/10 overflow-hidden group">
             <div className="aspect-[4/3] relative bg-muted overflow-hidden">
-              {product.image_url ? (
+              {(product.images?.[0]?.url || product.image_url) ? (
                 <img 
-                  src={product.image_url} 
+                  src={product.images?.[0]?.url || product.image_url} 
                   alt={product.name}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
