@@ -46,24 +46,6 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur-xl">
-      {/* Announcement Bar */}
-      <div className="border-b border-border/50 bg-card/60 py-2 px-4 text-center text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase md:text-[11px]">
-        <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-center gap-2 md:gap-8">
-          <span>Yangon-wide delivery · Retail & wholesale supply</span>
-          <span aria-hidden className="hidden md:inline h-1 w-1 rounded-full bg-border" />
-          {rate && (
-            <span className="flex items-center gap-2">
-              <span className="opacity-70">Exchange Rate:</span>
-              <span className="font-semibold text-primary">$1 USD = {formatMMK(rate)} MMK</span>
-            </span>
-          )}
-          <span aria-hidden className="hidden md:inline h-1 w-1 rounded-full bg-border" />
-          <span className="flex items-center gap-2">
-            <span className="opacity-70">Manual Verification Required</span>
-          </span>
-        </div>
-      </div>
-
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-6">
         {/* Left: Logo */}
         <div className="flex flex-1 items-center">
@@ -186,6 +168,24 @@ export function Header() {
           </Sheet>
         </div>
       </nav>
+      {/* Announcement Bar */}
+      <div className="border-t border-border/50 bg-card/60 py-2 px-4 text-center text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase md:text-[11px]">
+        <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-center gap-2 md:gap-8">
+          <span>Yangon-wide delivery · Retail & wholesale supply</span>
+          <span aria-hidden className="hidden md:inline h-1 w-1 rounded-full bg-border" />
+          {rate && (
+            <span className="flex items-center gap-2">
+              <span className="opacity-70">Exchange Rate:</span>
+              <span className="font-semibold text-primary">$1 USD = {formatMMK(rate)} MMK</span>
+            </span>
+          )}
+          <span aria-hidden className="hidden md:inline h-1 w-1 rounded-full bg-border" />
+          <span className="flex items-center gap-2">
+            <span className="opacity-70">Manual Verification Required</span>
+          </span>
+        </div>
+      </div>
+
     </header>
   );
 }
