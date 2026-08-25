@@ -24,7 +24,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const wholesalePrice = product.wholesale_price_usd;
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-lg border border-border/40 bg-card/30 backdrop-blur-sm transition-all duration-300 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/5">
+    <div className="group relative flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card/60 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[var(--shadow-elegant)]">
       {/* Product Image */}
       <Link 
         to="/products/$slug" 
@@ -34,7 +34,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <img
           src={primaryImage?.url || placeholder}
           alt={primaryImage?.alt_text || product.name}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
           loading="lazy"
           decoding="async"
         />

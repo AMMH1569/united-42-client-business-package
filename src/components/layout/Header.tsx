@@ -45,19 +45,19 @@ export function Header() {
 
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur-xl">
       {/* Announcement Bar */}
-      <div className="bg-primary py-2 px-4 text-center text-[10px] font-medium tracking-[0.2em] text-primary-foreground uppercase md:text-xs">
+      <div className="border-b border-border/50 bg-card/60 py-2 px-4 text-center text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase md:text-[11px]">
         <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-center gap-2 md:gap-8">
           <span>Yangon-wide delivery · Retail & wholesale supply</span>
-          <span className="hidden md:inline text-border/40">|</span>
+          <span aria-hidden className="hidden md:inline h-1 w-1 rounded-full bg-border" />
           {rate && (
             <span className="flex items-center gap-2">
               <span className="opacity-70">Exchange Rate:</span>
-              <span className="text-accent font-bold">$1 USD = {formatMMK(rate)} MMK</span>
+              <span className="font-semibold text-primary">$1 USD = {formatMMK(rate)} MMK</span>
             </span>
           )}
-          <span className="hidden md:inline text-border/40">|</span>
+          <span aria-hidden className="hidden md:inline h-1 w-1 rounded-full bg-border" />
           <span className="flex items-center gap-2">
             <span className="opacity-70">Manual Verification Required</span>
           </span>
@@ -73,7 +73,7 @@ export function Header() {
         </div>
 
         {/* Center: Desktop Navigation */}
-        <div className="hidden lg:flex lg:items-center lg:gap-8">
+        <div className="hidden lg:flex lg:items-center lg:gap-7">
           {[
             { label: "Home", to: "/" },
             { label: "Shop", to: "/shop", search: {} },
@@ -88,7 +88,7 @@ export function Header() {
               key={item.to}
               to={item.to as any}
               search={(item as any).search}
-              className="text-[11px] font-bold uppercase tracking-widest transition-colors hover:text-accent"
+              className="relative text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
             >
               {item.label}
             </Link>
@@ -99,7 +99,7 @@ export function Header() {
         <div className="flex flex-1 items-center justify-end gap-4">
           <button 
             onClick={() => setIsSearchOpen(true)}
-            className="hidden p-2 transition-colors hover:text-primary md:block"
+            className="hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:block"
           >
             <Search className="h-5 w-5" />
           </button>
@@ -109,26 +109,26 @@ export function Header() {
               <SearchOverlay onClose={() => setIsSearchOpen(false)} />
             </Suspense>
           )}
-          <Link to="/account/favorites" className="hidden p-2 transition-colors hover:text-primary md:block">
+          <Link to="/account/favorites" className="hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:block">
             <Heart className="h-5 w-5" />
           </Link>
-          <Link to="/cart" className="relative p-2 transition-colors hover:text-primary">
+          <Link to="/cart" className="relative rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
             <ShoppingCart className="h-5 w-5" />
             {cartItemCount > 0 && (
-              <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground">
+              <span className="absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
                 {cartItemCount}
               </span>
             )}
 
           </Link>
-          <Link to={profileLink as any} className="hidden p-2 transition-colors hover:text-primary md:block">
+          <Link to={profileLink as any} className="hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:block">
             <User className="h-5 w-5" />
           </Link>
 
           {/* Mobile Menu Trigger */}
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild>
-              <button className="p-2 lg:hidden">
+              <button className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden">
                 <Menu className="h-6 w-6" />
               </button>
             </SheetTrigger>
@@ -159,7 +159,7 @@ export function Header() {
                       to={item.to as any}
                       search={(item as any).search}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center justify-between px-6 py-4 text-xs font-bold uppercase tracking-widest border-b border-border/50 transition-colors active:bg-accent/5"
+                      className="flex items-center justify-between px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] border-b border-border/40 transition-colors hover:bg-secondary/60"
                     >
                       {item.label}
                       <ChevronRight className="h-3 w-3 text-muted-foreground" />
@@ -173,7 +173,7 @@ export function Header() {
                       <input 
                         type="text" 
                         placeholder="Search collection..."
-                        className="w-full bg-accent/5 border border-border/40 rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:border-accent"
+                        className="w-full rounded-lg border border-border bg-secondary/50 py-3 pl-10 pr-4 text-sm outline-none transition-colors focus:border-primary"
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') {
                             window.location.href = `/shop?searchTerm=${encodeURIComponent(e.currentTarget.value)}`;

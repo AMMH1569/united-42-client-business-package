@@ -63,11 +63,11 @@ function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-muted/30">
+    <div className="flex min-h-screen bg-background">
       {/* Admin Sidebar */}
-      <aside className="w-64 border-r bg-background hidden md:block">
+      <aside className="hidden w-64 shrink-0 border-r border-border/60 bg-sidebar md:block">
         <div className="h-full flex flex-col">
-          <div className="p-6 border-b">
+          <div className="border-b border-border/60 px-6 py-5">
             <h2 className="text-sm font-bold tracking-widest uppercase text-primary">Admin Control</h2>
             <p className="text-[10px] text-muted-foreground uppercase mt-1">United 42 Management</p>
           </div>
@@ -81,10 +81,10 @@ function AdminLayout() {
                     key={item.label}
                     to={item.href}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                       isActive 
-                        ? "bg-primary text-primary-foreground" 
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        ? "bg-primary/12 text-primary" 
+                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                     )}
                   >
                     <item.icon className="h-4 w-4" />
@@ -113,8 +113,8 @@ function AdminLayout() {
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-16 border-b bg-background flex items-center justify-between px-6">
-          <h1 className="font-serif text-xl">
+        <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-border/60 bg-background/80 px-6 backdrop-blur-xl">
+          <h1 className="font-serif text-xl tracking-tight">
             {sidebarItems.find(i => i.href === location.pathname)?.label || "Admin Panel"}
           </h1>
           <div className="flex items-center gap-4">
@@ -123,7 +123,7 @@ function AdminLayout() {
               <input 
                 type="search" 
                 placeholder="Search..." 
-                className="pl-9 h-10 w-64 rounded-md border bg-muted/50 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                className="h-10 w-64 rounded-lg border border-border bg-secondary/50 pl-9 text-sm outline-none transition-colors focus:border-primary"
               />
             </div>
             <Button variant="ghost" size="icon" onClick={handleLogout} title="Logout" className="text-muted-foreground hover:text-red-500">
@@ -132,7 +132,7 @@ function AdminLayout() {
           </div>
         </header>
 
-        <div className="flex-1 overflow-auto p-6 md:p-8">
+        <div className="mx-auto w-full max-w-7xl flex-1 overflow-auto p-6 md:p-8">
           <Outlet />
         </div>
       </main>
