@@ -127,12 +127,59 @@ export const adminGetPendingPayments = createServerFn({ method: "GET" })
         order:orders (*),
         payment_proofs (*)
       `)
-      .eq('status', 'pending')
       .order('created_at', { ascending: false });
-      
+
     if (error) throw new Error(error.message);
     return data;
   });
+
+// Signed URL for a private payment proof (admin only)
+export const adminGetProofSignedUrl = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ path: z.string().min(1) }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data: input, context }) => {
+    // Accept either a raw storage path or a stored public/absolute URL
+    let path = input.path;
+    const marker = '/payment-proofs/';
+    const idx = path.indexOf(marker);
+    if (idx !== -1) path = path.slice(idx + marker.length);
+    path = path.replace(/^\/+/, '');
+
+    const { data, error } = await context.supabase
+      .storage
+      .from('payment-proofs')
+      .createSignedUrl(path, 60 * 10);
+
+    if (error) return { url: null as string | null, error: error.message };
+    return { url: data?.signedUrl ?? null, error: null as string | null };
+  });
+
+// Admin-only edit of legitimate payment information
+export const adminUpdatePaymentInfo = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({
+    paymentId: z.string().uuid(),
+    method: z.string().min(1).optional(),
+    amount: z.number().nonnegative().optional(),
+    currency: z.string().min(1).optional(),
+    transaction_id: z.string().nullable().optional(),
+  }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data: input, context }) => {
+    const { paymentId, ...fields } = input;
+    const patch = Object.fromEntries(
+      Object.entries(fields).filter(([, v]) => v !== undefined)
+    );
+    if (Object.keys(patch).length === 0) return { success: true };
+
+    const { error } = await context.supabase
+      .from('payments')
+      .update({ ...patch, updated_at: new Date().toISOString() } as any)
+      .eq('id', paymentId);
+
+    if (error) throw new Error(error.message);
+    return { success: true };
+  });
+
 
 export const adminProcessPayment = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({
