@@ -22,6 +22,7 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as PromotionsRouteImport } from './routes/promotions'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsOfServiceRouteImport } from './routes/terms-of-service'
 import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
 import { Route as WholesaleRouteImport } from './routes/wholesale'
@@ -36,7 +37,6 @@ import { Route as BrandsSlugRouteImport } from './routes/brands.$slug'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as CollectionsSlugRouteImport } from './routes/collections.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
-import { Route as SitemapXmlRouteImport } from './routes/sitemap.xml'
 import { Route as AuthenticatedAccountIndexRouteImport } from './routes/_authenticated/account/index'
 import { Route as AuthenticatedAccountAddressesRouteImport } from './routes/_authenticated/account/addresses'
 import { Route as AuthenticatedAccountFavoritesRouteImport } from './routes/_authenticated/account/favorites'
@@ -133,6 +133,11 @@ const ShopRoute = ShopRouteImport.update({
   path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsOfServiceRoute = TermsOfServiceRouteImport.update({
   id: '/terms-of-service',
   path: '/terms-of-service',
@@ -201,11 +206,6 @@ const CollectionsSlugRoute = CollectionsSlugRouteImport.update({
 const ProductsSlugRoute = ProductsSlugRouteImport.update({
   id: '/products/$slug',
   path: '/products/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapXmlRoute = SitemapXmlRouteImport.update({
-  id: '/sitemap/xml',
-  path: '/sitemap/xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAccountIndexRoute =
@@ -404,6 +404,7 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-of-service': typeof TermsOfServiceRoute
   '/unauthorized': typeof UnauthorizedRoute
   '/wholesale': typeof WholesaleRoute
@@ -418,7 +419,6 @@ export interface FileRoutesByFullPath {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/collections/$slug': typeof CollectionsSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
-  '/sitemap/xml': typeof SitemapXmlRoute
   '/account/addresses': typeof AuthenticatedAccountAddressesRoute
   '/account/favorites': typeof AuthenticatedAccountFavoritesRoute
   '/account/orders': typeof AuthenticatedAccountOrdersRouteWithChildren
@@ -464,6 +464,7 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-of-service': typeof TermsOfServiceRoute
   '/unauthorized': typeof UnauthorizedRoute
   '/wholesale': typeof WholesaleRoute
@@ -476,7 +477,6 @@ export interface FileRoutesByTo {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/collections/$slug': typeof CollectionsSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
-  '/sitemap/xml': typeof SitemapXmlRoute
   '/account/addresses': typeof AuthenticatedAccountAddressesRoute
   '/account/favorites': typeof AuthenticatedAccountFavoritesRoute
   '/account/orders': typeof AuthenticatedAccountOrdersRouteWithChildren
@@ -524,6 +524,7 @@ export interface FileRoutesById {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/promotions': typeof PromotionsRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-of-service': typeof TermsOfServiceRoute
   '/unauthorized': typeof UnauthorizedRoute
   '/wholesale': typeof WholesaleRoute
@@ -538,7 +539,6 @@ export interface FileRoutesById {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/collections/$slug': typeof CollectionsSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
-  '/sitemap/xml': typeof SitemapXmlRoute
   '/_authenticated/account/addresses': typeof AuthenticatedAccountAddressesRoute
   '/_authenticated/account/favorites': typeof AuthenticatedAccountFavoritesRoute
   '/_authenticated/account/orders': typeof AuthenticatedAccountOrdersRouteWithChildren
@@ -586,6 +586,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/promotions'
     | '/shop'
+    | '/sitemap.xml'
     | '/terms-of-service'
     | '/unauthorized'
     | '/wholesale'
@@ -600,7 +601,6 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/collections/$slug'
     | '/products/$slug'
-    | '/sitemap/xml'
     | '/account/addresses'
     | '/account/favorites'
     | '/account/orders'
@@ -646,6 +646,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/promotions'
     | '/shop'
+    | '/sitemap.xml'
     | '/terms-of-service'
     | '/unauthorized'
     | '/wholesale'
@@ -658,7 +659,6 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/collections/$slug'
     | '/products/$slug'
-    | '/sitemap/xml'
     | '/account/addresses'
     | '/account/favorites'
     | '/account/orders'
@@ -705,6 +705,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/promotions'
     | '/shop'
+    | '/sitemap.xml'
     | '/terms-of-service'
     | '/unauthorized'
     | '/wholesale'
@@ -719,7 +720,6 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/collections/$slug'
     | '/products/$slug'
-    | '/sitemap/xml'
     | '/_authenticated/account/addresses'
     | '/_authenticated/account/favorites'
     | '/_authenticated/account/orders'
@@ -767,6 +767,7 @@ export interface RootRouteChildren {
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   PromotionsRoute: typeof PromotionsRoute
   ShopRoute: typeof ShopRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsOfServiceRoute: typeof TermsOfServiceRoute
   UnauthorizedRoute: typeof UnauthorizedRoute
   WholesaleRoute: typeof WholesaleRoute
@@ -774,7 +775,6 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   CollectionsSlugRoute: typeof CollectionsSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
-  SitemapXmlRoute: typeof SitemapXmlRoute
   ApiPublicExchangeRateRoute: typeof ApiPublicExchangeRateRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicSetupAdminRoute: typeof ApiPublicSetupAdminRoute
@@ -873,6 +873,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms-of-service': {
       id: '/terms-of-service'
       path: '/terms-of-service'
@@ -969,13 +976,6 @@ declare module '@tanstack/react-router' {
       path: '/products/$slug'
       fullPath: '/products/$slug'
       preLoaderRoute: typeof ProductsSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap/xml': {
-      id: '/sitemap/xml'
-      path: '/sitemap/xml'
-      fullPath: '/sitemap/xml'
-      preLoaderRoute: typeof SitemapXmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/account/': {
@@ -1389,6 +1389,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   PromotionsRoute: PromotionsRoute,
   ShopRoute: ShopRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsOfServiceRoute: TermsOfServiceRoute,
   UnauthorizedRoute: UnauthorizedRoute,
   WholesaleRoute: WholesaleRoute,
@@ -1396,7 +1397,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   CollectionsSlugRoute: CollectionsSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
-  SitemapXmlRoute: SitemapXmlRoute,
   ApiPublicExchangeRateRoute: ApiPublicExchangeRateRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicSetupAdminRoute: ApiPublicSetupAdminRoute,
