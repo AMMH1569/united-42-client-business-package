@@ -39,7 +39,7 @@ function CategoryDetail() {
     queryFn: () => getCategoryBySlug({ data: slug }),
   });
 
-  const { category, products } = data;
+  const { category, products } = data as { category: any; products: any[] };
 
   return (
     <div className="container mx-auto px-4 py-12 md:py-20">

@@ -39,7 +39,7 @@ function BrandDetail() {
     queryFn: () => getBrandBySlug({ data: slug }),
   });
 
-  const { brand, products } = data;
+  const { brand, products } = data as { brand: any; products: any[] };
 
   return (
     <div className="container mx-auto px-4 py-12 md:py-20">
