@@ -249,6 +249,56 @@ export const updateCategory = createServerFn({ method: "POST" })
 
 // --- Product Management ---
 
+// Replace all images for a product with the given ordered list of URLs.
+async function syncProductImages(supabase: any, productId: string, urls: string[], altText?: string) {
+  const clean = urls.map((u) => (typeof u === "string" ? u.trim() : "")).filter(Boolean);
+
+  await supabase.from("product_images").delete().eq("product_id", productId);
+
+  if (clean.length > 0) {
+    const rows = clean.map((url, index) => ({
+      product_id: productId,
+      url,
+      alt_text: altText || null,
+      is_main: index === 0,
+      sort_order: index,
+      display_order: index,
+    }));
+    const { error } = await supabase.from("product_images").insert(rows);
+    if (error) throw new Error(`Failed to save product images: ${error.message}`);
+  }
+
+  // Keep the denormalised products.images array in sync
+  await supabase.from("products").update({ images: clean }).eq("id", productId);
+
+  return clean;
+}
+
+export const getProductImages = createServerFn({ method: "GET" })
+  .inputValidator((data: any) => z.object({ productId: z.string().uuid() }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: images, error } = await context.supabase
+      .from("product_images")
+      .select("id, url, alt_text, is_main, sort_order")
+      .eq("product_id", data.productId)
+      .order("is_main", { ascending: false })
+      .order("sort_order", { ascending: true });
+
+    if (error) throw new Error(error.message);
+    return images || [];
+  });
+
+export const setProductImages = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({
+    productId: z.string().uuid(),
+    urls: z.array(z.string()).max(20),
+  }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    return await syncProductImages(context.supabase, data.productId, data.urls);
+  });
+
 export const createProduct = createServerFn({ method: "POST" })
   .inputValidator((data: any) => z.object({
     name: z.string().min(1),
@@ -266,7 +316,9 @@ export const createProduct = createServerFn({ method: "POST" })
     origin: z.string().optional(),
     volume_ml: z.number().optional(),
     abv: z.number().optional(),
+    image_urls: z.array(z.string()).max(20).optional(),
   }).parse(data))
+
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     // Generate slug if not provided or empty
