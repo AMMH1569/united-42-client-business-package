@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Phone, Facebook, Mail, MapPin, Instagram } from "lucide-react";
+import { Phone, Facebook, Mail, MapPin } from "lucide-react";
 
 export function Footer() {
   return (
@@ -13,13 +13,22 @@ export function Footer() {
               International spirits and beverage essentials for retail and wholesale customers across Myanmar. Delivering excellence, verified manually.
             </p>
             <div className="flex gap-4">
-              <span aria-hidden="true" className="p-2 rounded-full border border-border/40 text-muted-foreground/50 cursor-default">
+              <a
+                href="https://www.facebook.com/united42liquorstore"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="UNITED 42 on Facebook"
+                className="p-2 rounded-full border border-border/40 text-muted-foreground transition-colors hover:text-accent hover:border-accent/40"
+              >
                 <Facebook className="h-4 w-4" />
-              </span>
-              <span aria-hidden="true" className="p-2 rounded-full border border-border/40 text-muted-foreground/50 cursor-default">
-                <Instagram className="h-4 w-4" />
-              </span>
-
+              </a>
+              <a
+                href="viber://chat?number=+9595092762"
+                aria-label="Chat with UNITED 42 on Viber"
+                className="p-2 rounded-full border border-border/40 text-muted-foreground transition-colors hover:text-accent hover:border-accent/40"
+              >
+                <span className="flex h-4 w-4 items-center justify-center text-[8px] font-bold">V</span>
+              </a>
             </div>
           </div>
 
@@ -53,11 +62,11 @@ export function Footer() {
             <ul className="space-y-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">
               <li className="flex items-center gap-3">
                 <Phone className="h-4 w-4 text-accent" />
-                <span>+95 9 123 456 789</span>
+                <a href="tel:+9595092762" className="hover:text-accent transition-colors">+95 9 509 2762</a>
               </li>
               <li className="flex items-center gap-3">
                 <span className="flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[8px] text-accent-foreground">V</span>
-                <span>Viber: +95 9 123 456 789</span>
+                <a href="viber://chat?number=+9595092762" className="hover:text-accent transition-colors">Viber: +95 9 509 2762</a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="h-4 w-4 text-accent" />
