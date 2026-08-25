@@ -475,7 +475,7 @@ function AdminProducts() {
                 >
                   <Edit className="h-3 w-3 mr-1" /> Edit
                 </Button>
-                <Button variant="outline" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10 border-red-500/20" onClick={() => deleteMutation.mutate({ id: product.id })}>
+                <Button variant="outline" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10 border-red-500/20" onClick={() => setProductToDelete(product)}>
                   <Trash2 className="h-3 w-3" />
                 </Button>
               </div>
