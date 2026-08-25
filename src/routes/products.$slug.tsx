@@ -7,6 +7,8 @@ import { ShoppingCart, Heart, ShieldCheck, Truck, RotateCcw, AlertCircle, CheckC
 import { useState, useTransition } from "react";
 import { addToCart } from "@/lib/cart.functions";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { toggleWishlist } from "@/lib/auth.functions";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { formatMMK, convertUsdToMmk, getCurrentExchangeRate } from "@/lib/commerce.server";
 
@@ -82,6 +84,7 @@ function ProductDetail() {
   const [purchaseMode, setPurchaseMode] = useState<"retail" | "wholesale">("retail");
   const [isAdding, startTransition] = useTransition();
   const queryClient = useQueryClient();
+  const toggleWishlistFn = useServerFn(toggleWishlist);
   const { data: rate } = useQuery({
     queryKey: ["exchangeRate"],
     queryFn: () => getCurrentExchangeRate(),
@@ -232,9 +235,21 @@ function ProductDetail() {
                 {isAdding ? "Adding..." : "Add to Cart"}
               </button>
 
-              <button className="flex h-14 w-14 items-center justify-center rounded-lg border border-border/50 bg-card/20 transition-all hover:border-accent/50 hover:text-accent">
+              <button
+                onClick={async () => {
+                  try {
+                    const res: any = await toggleWishlistFn({ data: { product_id: product.id } });
+                    queryClient.invalidateQueries({ queryKey: ["wishlist"] });
+                    toast.success(res?.added === false ? "Removed from favorites" : "Added to favorites");
+                  } catch {
+                    toast.error("Please sign in to save favorites");
+                  }
+                }}
+                className="flex h-14 w-14 items-center justify-center rounded-lg border border-border/50 bg-card/20 transition-all hover:border-accent/50 hover:text-accent"
+              >
                 <Heart className="h-6 w-6" />
               </button>
+
             </div>
           </div>
 
