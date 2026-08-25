@@ -94,9 +94,10 @@ export const getProductBySlug = createServerFn({ method: "GET" })
         product_specifications(*)
       `)
       .eq('slug', slug)
-      .single();
+      .maybeSingle();
 
     if (error) throw new Error(error.message);
+    if (!product) return { product: null, related: [] as any[] };
 
     // Fetch related products (same category)
     const { data: related } = await supabase
@@ -127,9 +128,10 @@ export const getBrandBySlug = createServerFn({ method: "GET" })
       .from('brands')
       .select('*')
       .eq('slug', slug)
-      .single();
+      .maybeSingle();
 
     if (error) throw new Error(error.message);
+    if (!brand) return { brand: null, products: [] as any[] };
 
     const { data: products } = await supabase
       .from('products')
@@ -152,9 +154,10 @@ export const getCategoryBySlug = createServerFn({ method: "GET" })
       .from('categories')
       .select('*')
       .eq('slug', slug)
-      .single();
+      .maybeSingle();
 
     if (error) throw new Error(error.message);
+    if (!category) return { category: null, products: [] as any[] };
 
     const { data: products } = await supabase
       .from('products')

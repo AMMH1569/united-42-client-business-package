@@ -1,11 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getCategoryBySlug } from "@/lib/catalog.functions";
 import { ProductCard } from "@/components/catalog/ProductCard";
 
 export const Route = createFileRoute("/categories/$slug")({
   head: ({ loaderData }) => {
-    const { category } = loaderData as any;
+    const { category } = (loaderData ?? {}) as any;
+    if (!category) return { meta: [{ title: "Not found | UNITED 42" }, { name: "robots", content: "noindex" }] };
     const title = `${category.name} | Premium Spirits Category | UNITED 42`;
     const description = category.description || `Browse our premium collection of ${category.name} at UNITED 42.`;
 
@@ -21,10 +22,12 @@ export const Route = createFileRoute("/categories/$slug")({
     };
   },
   loader: async ({ params, context }) => {
-    return await context.queryClient.ensureQueryData({
+    const result = await context.queryClient.ensureQueryData({
       queryKey: ["category", params.slug],
       queryFn: () => getCategoryBySlug({ data: params.slug }),
     });
+    if (!(result as any)?.category) throw notFound();
+    return result;
   },
   component: CategoryDetail,
 });
@@ -36,7 +39,7 @@ function CategoryDetail() {
     queryFn: () => getCategoryBySlug({ data: slug }),
   });
 
-  const { category, products } = data;
+  const { category, products } = data as { category: any; products: any[] };
 
   return (
     <div className="container mx-auto px-4 py-12 md:py-20">
