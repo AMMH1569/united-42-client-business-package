@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Search, Heart, ShoppingCart, User, Menu, X, ChevronRight } from "lucide-react";
+import { Search, Heart, ShoppingCart, User, Menu, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
