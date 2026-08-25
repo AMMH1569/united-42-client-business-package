@@ -391,11 +391,12 @@ export const updateProduct = createServerFn({ method: "POST" })
       }
     });
 
-    // Handle image separately if needed, or if there's an 'images' column
-    if (data.data['image_url']) {
-      // If the table has an 'images' array column, we can update it
-      filteredData['images'] = [data.data['image_url']];
-    }
+    // Normalise incoming images: accept a list (image_urls) or a single legacy image_url
+    const incomingImages: string[] | null = Array.isArray(data.data['image_urls'])
+      ? (data.data['image_urls'] as any[]).map((u) => String(u || "").trim()).filter(Boolean)
+      : (typeof data.data['image_url'] === "string" && data.data['image_url'].trim() !== ""
+        ? [data.data['image_url'].trim()]
+        : null);
 
     // Convert empty strings for UUID fields to null
     const updatePayload = { ...filteredData };
@@ -411,21 +412,12 @@ export const updateProduct = createServerFn({ method: "POST" })
 
     if (error) throw new Error(error.message);
     if (!product) throw new Error(`Product with ID ${data.id} not found.`);
-    
-    // Also update product_images table if it exists and we have an image_url
-    if (data.data['image_url']) {
-      try {
-        // Clear existing and insert new, or just upsert
-        await context.supabase.from('product_images').delete().eq('product_id', data.id);
-        await context.supabase.from('product_images').insert({
-          product_id: data.id,
-          image_url: data.data['image_url'],
-          is_primary: true
-        } as any);
-      } catch (e) {
-        console.error("Failed to update product_images:", e);
-      }
+
+    // Replace the product's gallery when images were supplied
+    if (incomingImages) {
+      await syncProductImages(context.supabase, data.id, incomingImages, (product as any).name);
     }
+
 
     return product;
   });
