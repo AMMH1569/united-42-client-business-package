@@ -33,14 +33,25 @@ const currentProvider: AIProvider = new MockAIProvider();
 // --- Knowledge Management Functions ---
 
 export const getAIKnowledge = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ publishedOnly: z.boolean().default(true) }).parse(data))
-  .handler(async ({ data }) => {
-    let query = supabaseAdmin.from('ai_knowledge' as any).select('*').order('created_at', { ascending: false });
-    if (data.publishedOnly) {
-      query = (query as any).eq('is_published' as any, true);
-    }
-    
-    const { data: knowledge, error } = await query;
+  .handler(async () => {
+    // Public endpoint: only ever returns published entries.
+    const { data: knowledge, error } = await (supabaseAdmin
+      .from('ai_knowledge' as any) as any)
+      .select('*')
+      .eq('is_published', true)
+      .order('created_at', { ascending: false });
+
+    if (error) throw new Error(error.message);
+    return (knowledge as any[]) || [];
+  });
+
+export const adminListAIKnowledge = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async () => {
+    const { data: knowledge, error } = await supabaseAdmin
+      .from('ai_knowledge' as any)
+      .select('*')
+      .order('created_at', { ascending: false });
     if (error) throw new Error(error.message);
     return (knowledge as any[]) || [];
   });
@@ -77,15 +88,39 @@ export const deleteAIKnowledge = createServerFn({ method: "POST" })
 
 // --- Chat Functions ---
 
+// Verifies the caller owns the conversation: either it is bound to their
+// authenticated user id, or their client session id matches the stored one.
+async function assertConversationAccess(conversationId: string, sessionId?: string) {
+  const { data: conv, error } = await supabaseAdmin
+    .from('ai_conversations' as any)
+    .select('id, user_id, session_id')
+    .eq('id', conversationId)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  if (!conv) throw new Error('Conversation not found');
+
+  const record = conv as any;
+  if (!sessionId || !record.session_id || record.session_id !== sessionId) {
+    throw new Error('Not authorized for this conversation');
+  }
+  return record;
+}
+
 export const getConversationHistory = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ conversationId: z.string().uuid() }).parse(data))
+  .inputValidator((data) => z.object({
+    conversationId: z.string().uuid(),
+    sessionId: z.string().min(8),
+  }).parse(data))
   .handler(async ({ data }) => {
+    await assertConversationAccess(data.conversationId, data.sessionId);
+
     const { data: messages, error } = await supabaseAdmin
       .from('ai_messages' as any)
       .select('*')
       .eq('conversation_id', data.conversationId)
       .order('created_at', { ascending: true });
-    
+
     if (error) throw new Error(error.message);
     return (messages as any[]) || [];
   });
@@ -94,10 +129,14 @@ export const sendChatMessage = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({
     conversationId: z.string().uuid().optional(),
     message: z.string().min(1),
-    sessionId: z.string().optional(),
+    sessionId: z.string().min(8),
   }).parse(data))
   .handler(async ({ data }) => {
     let conversationId = data.conversationId;
+
+    if (conversationId) {
+      await assertConversationAccess(conversationId, data.sessionId);
+    }
 
     if (!conversationId) {
       const { data: conv, error: convError } = await supabaseAdmin

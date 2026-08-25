@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { getAIKnowledge, upsertAIKnowledge, deleteAIKnowledge } from "@/lib/ai.functions";
+import { adminListAIKnowledge, upsertAIKnowledge, deleteAIKnowledge } from "@/lib/ai.functions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/admin/knowledge")({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["admin", "ai-knowledge"],
-      queryFn: () => getAIKnowledge({ data: { publishedOnly: false } }),
+      queryFn: () => adminListAIKnowledge(),
     });
   },
   component: AIKnowledgeAdmin,
@@ -43,7 +43,7 @@ function AIKnowledgeAdmin() {
 
   const { data: knowledge } = useSuspenseQuery({
     queryKey: ["admin", "ai-knowledge"],
-    queryFn: () => getAIKnowledge({ data: { publishedOnly: false } }),
+    queryFn: () => adminListAIKnowledge(),
   });
 
   const upsertMutation = useMutation({
