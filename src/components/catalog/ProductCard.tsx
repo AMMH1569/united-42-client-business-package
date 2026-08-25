@@ -1,9 +1,11 @@
-import { Link } from "@tanstack/react-router";
-import { Heart, Info, ShoppingCart } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Heart, Info, ShoppingCart, Zap } from "lucide-react";
+import { useState } from "react";
 import { formatMMK, convertUsdToMmk, getCurrentExchangeRate } from "@/lib/commerce.server";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toggleWishlist } from "@/lib/auth.functions";
+import { addToCart } from "@/lib/cart.functions";
 import { toast } from "sonner";
 
 
@@ -13,7 +15,10 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const toggleWishlistFn = useServerFn(toggleWishlist);
+  const addToCartFn = useServerFn(addToCart);
+  const [busy, setBusy] = useState<null | "cart" | "buy">(null);
   const { data: rate } = useQuery({
     queryKey: ["exchangeRate"],
     queryFn: () => getCurrentExchangeRate(),
@@ -29,6 +34,28 @@ export function ProductCard({ product }: ProductCardProps) {
       toast.success(res?.added === false ? "Removed from favorites" : "Added to favorites");
     } catch {
       toast.error("Please sign in to save favorites");
+    }
+  };
+
+  const addItem = async (mode: "cart" | "buy") => {
+    if (busy) return;
+    if (product.stock_quantity !== undefined && product.stock_quantity <= 0) {
+      toast.error("This product is out of stock");
+      return;
+    }
+    setBusy(mode);
+    try {
+      await addToCartFn({ data: { productId: product.id, mode: "retail", quantity: 1 } });
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      if (mode === "buy") {
+        navigate({ to: "/checkout" });
+      } else {
+        toast.success("Added to cart");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Please sign in to add items to your cart");
+    } finally {
+      setBusy(null);
     }
   };
 
