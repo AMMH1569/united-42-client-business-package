@@ -7,6 +7,8 @@ import { ShoppingCart, Heart, ShieldCheck, Truck, RotateCcw, AlertCircle, CheckC
 import { useState, useTransition } from "react";
 import { addToCart } from "@/lib/cart.functions";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { toggleWishlist } from "@/lib/auth.functions";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { formatMMK, convertUsdToMmk, getCurrentExchangeRate } from "@/lib/commerce.server";
 
@@ -82,6 +84,7 @@ function ProductDetail() {
   const [purchaseMode, setPurchaseMode] = useState<"retail" | "wholesale">("retail");
   const [isAdding, startTransition] = useTransition();
   const queryClient = useQueryClient();
+  const toggleWishlistFn = useServerFn(toggleWishlist);
   const { data: rate } = useQuery({
     queryKey: ["exchangeRate"],
     queryFn: () => getCurrentExchangeRate(),
