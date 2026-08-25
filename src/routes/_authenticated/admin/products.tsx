@@ -488,6 +488,36 @@ function AdminProducts() {
         <p className="text-sm text-muted-foreground">No products found.</p>
       )}
 
+      <AlertDialog open={!!productToDelete} onOpenChange={(open) => { if (!open) setProductToDelete(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this product?</AlertDialogTitle>
+            <AlertDialogDescription>
+              <span className="font-medium text-foreground">{productToDelete?.name}</span> will be permanently
+              removed from your catalogue, along with its images and specifications. Past orders keep their
+              recorded product name, price and quantity. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 text-white hover:bg-red-600/90"
+              disabled={deleteMutation.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                if (productToDelete) deleteMutation.mutate({ id: productToDelete.id });
+              }}
+            >
+              {deleteMutation.isPending ? (
+                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Deleting…</>
+              ) : (
+                "Delete product"
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <div className="flex items-center justify-between border-t border-primary/10 pt-4">
         <p className="text-xs uppercase tracking-widest text-muted-foreground">
           {total > 0
