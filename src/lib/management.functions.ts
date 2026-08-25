@@ -357,10 +357,16 @@ export const createProduct = createServerFn({ method: "POST" })
       } as any);
       
       if (invError) console.error("Inventory transaction error:", invError);
+
+      // Save all provided images (first one becomes the main image)
+      if (Array.isArray(image_urls) && image_urls.length > 0) {
+        await syncProductImages(context.supabase, product.id, image_urls, data.name);
+      }
     }
 
     return product;
   });
+
 
 export const updateProduct = createServerFn({ method: "POST" })
   .inputValidator((data: any) => z.object({
