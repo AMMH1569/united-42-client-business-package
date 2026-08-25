@@ -283,11 +283,16 @@ function Index() {
           <h2 className="text-[10px] font-bold uppercase tracking-[0.4em] text-muted-foreground/60 mb-4">Premium Curated Brands</h2>
           <div className="h-px w-20 bg-accent/30 mx-auto" />
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-12 items-center">
+        <div className="grid grid-cols-2 items-center gap-4 md:grid-cols-6">
            {/* @ts-ignore */}
            {brands.slice(0, 6).map(brand => (
-             <Link key={brand.id} to="/brands/$slug" params={{ slug: brand.slug }} className="grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all flex flex-col items-center gap-2">
-                <span className="font-serif font-bold text-xl">{brand.name}</span>
+             <Link
+               key={brand.id}
+               to="/brands/$slug"
+               params={{ slug: brand.slug }}
+               className="flex items-center justify-center rounded-xl border border-border/40 px-4 py-5 text-center opacity-60 transition-all hover:border-primary/40 hover:opacity-100"
+             >
+                <span className="font-serif text-lg font-medium">{brand.name}</span>
              </Link>
            ))}
         </div>
