@@ -138,7 +138,7 @@ function AdminOrders() {
                         </Badge>
                       </td>
                       <td className="px-6 py-4 font-bold">
-                        {formatCurrency(order.total_amount)}
+                        {formatCurrency(Number(order.total_amount_usd ?? order.total_amount ?? 0))}
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
