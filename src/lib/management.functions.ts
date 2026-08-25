@@ -810,3 +810,42 @@ export const deleteCategory = createServerFn({ method: "POST" })
     return { success: true };
   });
 
+
+// --- Order deletion (admin) ---
+
+async function purgeOrders(orderIds: string[]) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  if (!orderIds.length) return 0;
+  const { data: pays } = await supabaseAdmin
+    .from("payments")
+    .select("id")
+    .in("order_id", orderIds);
+  const paymentIds = (pays || []).map((p: any) => p.id);
+  if (paymentIds.length) {
+    await supabaseAdmin.from("payment_proofs").delete().in("payment_id", paymentIds);
+    await supabaseAdmin.from("payments").delete().in("id", paymentIds);
+  }
+  await supabaseAdmin.from("order_status_history").delete().in("order_id", orderIds);
+  await supabaseAdmin.from("order_items").delete().in("order_id", orderIds);
+  const { error } = await supabaseAdmin.from("orders").delete().in("id", orderIds);
+  if (error) throw new Error(error.message);
+  return orderIds.length;
+}
+
+export const deleteOrder = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({ orderId: z.string().uuid() }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data: input }) => {
+    await purgeOrders([input.orderId]);
+    return { success: true };
+  });
+
+export const deleteAllOrders = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.from("orders").select("id");
+    if (error) throw new Error(error.message);
+    const deleted = await purgeOrders((data || []).map((o: any) => o.id));
+    return { success: true, deleted };
+  });
