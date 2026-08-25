@@ -2,6 +2,10 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated")({
+  // The Supabase session lives in browser storage, so this gate must run on the
+  // client only. With SSR on, the server sees no session and bounces signed-in
+  // users to /auth on every hard refresh.
+  ssr: false,
   beforeLoad: async ({ location }) => {
     // Check session on both client and server (middleware will handle actual data protection)
     const { data: { session } } = await supabase.auth.getSession();
