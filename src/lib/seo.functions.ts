@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { createServerFn } from "@tanstack/react-start";
 import { 
-  getProducts, 
+  getProductSlugs, 
   getBrands, 
   getCategories 
 } from "./catalog.functions";
@@ -30,13 +30,13 @@ export const generateSitemap = cache(async function generateSitemap() {
 
     // Fetch dynamic content in parallel
     const [
-      { products },
+      products,
       brands,
       categories,
       articles,
       collections
     ] = await Promise.all([
-      getProducts({ data: { pageSize: 1000 } }),
+      getProductSlugs(),
       getBrands(),
       getCategories(),
       getArticles({ data: { limit: 1000 } }),

@@ -14,8 +14,9 @@ const productFilterSchema = z.object({
   isFeatured: z.boolean().optional(),
   isNewArrival: z.boolean().optional(),
   sortBy: z.enum(['featured', 'newest', 'price_low', 'price_high', 'name_asc', 'name_desc']).default('featured'),
-  page: z.number().default(1),
-  pageSize: z.number().default(20),
+  page: z.number().int().min(1).max(10000).default(1),
+  // Hard cap keeps a single request cheap even with thousands of products
+  pageSize: z.number().int().min(1).max(60).default(20),
   size: z.string().optional(),
   abv: z.number().optional(),
   availability: z.enum(['in_stock', 'out_of_stock', 'all']).optional(),
@@ -34,8 +35,16 @@ export const getProducts = createServerFn({ method: "GET" })
       `, { count: 'exact' });
 
     if (filters.searchTerm) {
-      // Search across multiple fields
-      query = query.or(`name.ilike.%${filters.searchTerm}%,sku.ilike.%${filters.searchTerm}%,origin.ilike.%${filters.searchTerm}%,search_keywords.cs.{${filters.searchTerm}}`);
+      // Sanitize: commas/parens/braces would break the PostgREST `or` filter grammar
+      const term = filters.searchTerm
+        .slice(0, 80)
+        .replace(/[,()"{}\\]/g, " ")
+        .trim();
+      if (term) {
+        query = query.or(
+          `name.ilike.%${term}%,sku.ilike.%${term}%,origin.ilike.%${term}%,search_keywords.cs.{${term}}`,
+        );
+      }
     }
     if (filters.brandId) query = query.eq('brand_id', filters.brandId);
     if (filters.categoryId) query = query.eq('category_id', filters.categoryId);
@@ -245,3 +254,18 @@ export const getActivePromotions = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     return data;
   });
+
+/**
+ * Slug-only product feed for the sitemap. Selects two columns so it stays cheap
+ * even with thousands of products, and is capped to keep the sitemap bounded.
+ */
+export const getProductSlugs = createServerFn({ method: "GET" }).handler(async () => {
+  const { data, error } = await supabase
+    .from("products")
+    .select("slug, created_at")
+    .order("created_at", { ascending: false })
+    .limit(5000);
+
+  if (error) throw new Error(error.message);
+  return (data || []) as { slug: string; created_at: string }[];
+});

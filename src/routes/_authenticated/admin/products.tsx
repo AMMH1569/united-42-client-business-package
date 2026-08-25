@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useSuspenseQuery, useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { getProducts, getBrands, getCategories } from "@/lib/catalog.functions";
 import { createProduct, updateProduct, deleteProduct } from "@/lib/management.functions";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,8 +24,10 @@ import {
   Save,
   Loader2
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+
+const PAGE_SIZE = 24;
 
 export const Route = createFileRoute("/_authenticated/admin/products")({
   component: AdminProducts,
@@ -39,6 +41,7 @@ function AdminProducts() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [page, setPage] = useState(1);
   const [formData, setFormData] = useState({
     name: "",
     sku: "",
@@ -205,17 +208,33 @@ function AdminProducts() {
     }));
   };
 
-  const { data } = useSuspenseQuery({
-    queryKey: ["admin", "products", searchTerm],
-    queryFn: () => getProducts({ 
-      data: {
-        searchTerm: searchTerm || undefined,
-        pageSize: 100
-      }
-    }),
+  // Debounce the search so typing doesn't fire a query per keystroke on a large catalog
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(searchTerm.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchTerm]);
+
+  const { data, isFetching } = useQuery({
+    queryKey: ["admin", "products", debouncedSearch, page],
+    queryFn: () =>
+      getProducts({
+        data: {
+          searchTerm: debouncedSearch || undefined,
+          page,
+          pageSize: PAGE_SIZE,
+          sortBy: "newest",
+        },
+      }),
+    placeholderData: (prev) => prev,
   });
 
   const products = data?.products || [];
+  const total = data?.total || 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <div className="space-y-6">
@@ -392,6 +411,40 @@ function AdminProducts() {
             </CardContent>
           </Card>
         ))}
+      </div>
+
+      {products.length === 0 && !isFetching && (
+        <p className="text-sm text-muted-foreground">No products found.</p>
+      )}
+
+      <div className="flex items-center justify-between border-t border-primary/10 pt-4">
+        <p className="text-xs uppercase tracking-widest text-muted-foreground">
+          {total > 0
+            ? `Showing ${(page - 1) * PAGE_SIZE + 1}-${Math.min(page * PAGE_SIZE, total)} of ${total} products`
+            : "0 products"}
+          {isFetching ? " · updating…" : ""}
+        </p>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            Previous
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            Page {page} / {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page >= totalPages}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Next
+          </Button>
+        </div>
       </div>
     </div>
   );

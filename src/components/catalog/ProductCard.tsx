@@ -117,13 +117,12 @@ export function ProductCard({ product }: ProductCardProps) {
           <button className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground shadow-lg transition-transform hover:scale-110 hover:text-accent">
             <Heart className="h-5 w-5" />
           </button>
-          <Link 
-            to="/products/$slug" 
-            params={{ slug: product.slug }}
+          <span
+            aria-hidden="true"
             className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg transition-transform hover:scale-110"
           >
             <Info className="h-5 w-5" />
-          </Link>
+          </span>
         </div>
       </Link>
 
