@@ -13,11 +13,11 @@ export const getDashboardStats = createServerFn({ method: "GET" })
     // Use coalesce to handle potential nulls in total_amount
     const { data: revenueResult, error: revError } = await context.supabase
       .from("orders")
-      .select("total_amount")
+      .select("total_amount_usd")
       .in("status", ["payment_confirmed", "processing", "shipped", "delivered"]);
     
     if (revError) console.error("Revenue fetch error:", revError);
-    const totalRevenue = revenueResult?.reduce((sum: number, order: any) => sum + (Number(order.total_amount) || 0), 0) || 0;
+    const totalRevenue = revenueResult?.reduce((sum: number, order: any) => sum + (Number(order.total_amount_usd) || 0), 0) || 0;
 
     // 2. Active Orders: Not delivered, cancelled, or rejected
     const { count: activeOrdersCount, error: activeError } = await context.supabase
@@ -69,7 +69,8 @@ export const getDashboardStats = createServerFn({ method: "GET" })
         id, 
         order_number, 
         status, 
-        total_amount, 
+        total_amount_usd, 
+        total_amount_mmk, 
         created_at, 
         profiles(full_name)
       `)
