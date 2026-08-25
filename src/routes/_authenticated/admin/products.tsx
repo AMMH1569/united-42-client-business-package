@@ -10,6 +10,16 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { formatCurrency, cn } from "@/lib/utils";
 import { 
   Plus, 
@@ -43,6 +53,7 @@ function AdminProducts() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [productToDelete, setProductToDelete] = useState<any>(null);
   const [page, setPage] = useState(1);
   const [formData, setFormData] = useState({
     name: "",
@@ -119,9 +130,11 @@ function AdminProducts() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
       toast.success("Product deleted successfully");
+      setProductToDelete(null);
     },
     onError: (error: any) => {
       toast.error(error.message || "Failed to delete product");
+      setProductToDelete(null);
     }
   });
 
@@ -462,7 +475,7 @@ function AdminProducts() {
                 >
                   <Edit className="h-3 w-3 mr-1" /> Edit
                 </Button>
-                <Button variant="outline" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10 border-red-500/20" onClick={() => deleteMutation.mutate({ id: product.id })}>
+                <Button variant="outline" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10 border-red-500/20" onClick={() => setProductToDelete(product)}>
                   <Trash2 className="h-3 w-3" />
                 </Button>
               </div>
@@ -474,6 +487,36 @@ function AdminProducts() {
       {products.length === 0 && !isFetching && (
         <p className="text-sm text-muted-foreground">No products found.</p>
       )}
+
+      <AlertDialog open={!!productToDelete} onOpenChange={(open) => { if (!open) setProductToDelete(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this product?</AlertDialogTitle>
+            <AlertDialogDescription>
+              <span className="font-medium text-foreground">{productToDelete?.name}</span> will be permanently
+              removed from your catalogue, along with its images and specifications. Past orders keep their
+              recorded product name, price and quantity. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 text-white hover:bg-red-600/90"
+              disabled={deleteMutation.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                if (productToDelete) deleteMutation.mutate({ id: productToDelete.id });
+              }}
+            >
+              {deleteMutation.isPending ? (
+                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Deleting…</>
+              ) : (
+                "Delete product"
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <div className="flex items-center justify-between border-t border-primary/10 pt-4">
         <p className="text-xs uppercase tracking-widest text-muted-foreground">
