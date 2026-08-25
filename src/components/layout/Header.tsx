@@ -134,11 +134,8 @@ export function Header() {
             </SheetTrigger>
             <SheetContent side="left" className="w-[300px] border-r border-border bg-background p-0">
               <div className="flex flex-col h-full">
-                <div className="flex items-center justify-between border-b p-4">
+                <div className="flex items-center border-b p-4">
                   <span className="font-serif text-xl font-bold">UNITED 42</span>
-                  <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(false)}>
-                    <X className="h-5 w-5" />
-                  </Button>
                 </div>
                 <div className="flex-1 overflow-y-auto py-4">
                   {[
