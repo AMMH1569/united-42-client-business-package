@@ -73,7 +73,7 @@ export function AIAssistant() {
       <Button
         onClick={() => setIsOpen(true)}
         className={cn(
-          "fixed bottom-10 right-6 z-50 h-14 w-14 rounded-full shadow-2xl transition-all duration-300 hover:scale-110",
+          "fixed bottom-16 right-4 z-50 h-14 w-14 rounded-full shadow-2xl transition-all duration-300 hover:scale-110 sm:bottom-10 sm:right-6",
           isOpen ? "scale-0 opacity-0" : "scale-100 opacity-100"
         )}
       >
@@ -82,7 +82,7 @@ export function AIAssistant() {
 
       <div
         className={cn(
-          "fixed bottom-10 right-6 z-50 flex flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl transition-all duration-500",
+          "fixed bottom-16 right-4 z-50 flex flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl transition-all duration-500 sm:bottom-10 sm:right-6",
           isOpen 
             ? "h-[600px] w-[90vw] opacity-100 sm:w-[400px]" 
             : "pointer-events-none h-0 w-0 opacity-0"
