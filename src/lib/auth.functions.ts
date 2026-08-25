@@ -159,7 +159,11 @@ export const getOrderDetails = createServerFn({ method: "GET" })
       .from('orders')
       .select(`
         *,
-        order_items (*),
+        order_items (
+          *,
+          product:products (id, slug, name, images, volume_ml)
+        ),
+        payments (*),
         order_status_history (
           *,
           changed_by_profile:profiles(full_name)

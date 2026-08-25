@@ -6,7 +6,6 @@ import {
   Clock, 
   CheckCircle2, 
   TrendingUp,
-  FileText,
   ExternalLink,
   ChevronRight
 } from "lucide-react";
@@ -105,16 +104,6 @@ function OrdersListPage() {
                     Details
                     <ChevronRight className="h-4 w-4" />
                   </Link>
-                  {order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer') && !order.payment_proof_url && (
-                    <Link 
-                      to="/checkout/success/$orderId" 
-                      params={{ orderId: order.order_number }}
-                      className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-accent text-white border border-accent hover:bg-accent/90 transition-all text-[10px] uppercase tracking-widest font-bold"
-                    >
-                      Upload Proof
-                      <FileText className="h-4 w-4" />
-                    </Link>
-                  )}
                 </div>
               </div>
             </div>
