@@ -92,7 +92,7 @@ function OrderDetailsPage() {
                     </div>
                     <div>
                       {item.product?.slug ? (
-                        <Link to="/product/$slug" params={{ slug: item.product.slug }} className="font-bold hover:text-accent transition-colors">
+                        <Link to="/products/$slug" params={{ slug: item.product.slug }} className="font-bold hover:text-accent transition-colors">
                           {item.product_name}
                         </Link>
                       ) : (
