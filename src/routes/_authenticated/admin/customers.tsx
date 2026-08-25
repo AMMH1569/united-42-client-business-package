@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { getAdminCustomers } from "@/lib/management.functions";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { User, Mail, Calendar, ShoppingBag, DollarSign, Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/utils";
 
@@ -13,19 +14,33 @@ export const Route = createFileRoute("/_authenticated/admin/customers")({
   component: AdminCustomers,
 });
 
+const PAGE_SIZE = 24;
+
 function AdminCustomers() {
   const [searchTerm, setSearchTerm] = useState("");
-  
-  const { data: customers = [] } = useSuspenseQuery({
-    queryKey: ["admin", "customers"],
-    queryFn: () => getAdminCustomers(),
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchTerm]);
+
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ["admin", "customers", page, debouncedSearch],
+    queryFn: () =>
+      getAdminCustomers({
+        data: { page, pageSize: PAGE_SIZE, search: debouncedSearch || undefined },
+      }),
+    placeholderData: keepPreviousData,
   });
 
-  const filteredCustomers = customers.filter((customer: any) => 
-    (customer.full_name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (customer.email || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (customer.phone || "").toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredCustomers = data?.customers ?? [];
+  const total = data?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <div className="space-y-6">
@@ -44,6 +59,17 @@ function AdminCustomers() {
           />
         </div>
       </div>
+
+      {isError && (
+        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-center">
+          <p className="text-sm text-destructive">{(error as Error)?.message || "Failed to load customers."}</p>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>Retry</Button>
+        </div>
+      )}
+
+      {isLoading && !data && (
+        <p className="py-20 text-center text-muted-foreground italic">Loading customers...</p>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {filteredCustomers.map((customer: any) => (
@@ -104,12 +130,29 @@ function AdminCustomers() {
             </CardContent>
           </Card>
         ))}
-        {filteredCustomers.length === 0 && (
+        {!isLoading && filteredCustomers.length === 0 && (
           <div className="col-span-full py-20 text-center border border-dashed rounded-xl border-primary/10">
             <p className="text-muted-foreground italic">No customers found matching your search.</p>
           </div>
         )}
       </div>
+
+      {total > 0 && (
+        <div className="flex items-center justify-between border-t border-primary/10 pt-4">
+          <p className="text-xs text-muted-foreground">
+            Showing {(page - 1) * PAGE_SIZE + 1}&ndash;{Math.min(page * PAGE_SIZE, total)} of {total} customers
+          </p>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              Previous
+            </Button>
+            <span className="text-xs text-muted-foreground">Page {page} of {totalPages}</span>
+            <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
