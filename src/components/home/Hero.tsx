@@ -10,7 +10,7 @@ const trustPoints = [
 
 export function Hero() {
   return (
-    <section className="relative flex min-h-[68vh] items-center justify-center overflow-hidden bg-background px-4 pt-24 pb-28 md:px-6 lg:min-h-[74vh]">
+    <section className="relative flex min-h-[560px] items-center justify-center overflow-hidden bg-background px-4 py-20 md:min-h-[620px] md:px-6">
       {/* Ambient background */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div className="premium-bg-container !relative !inset-auto !z-0 !h-full !w-full">
