@@ -1,6 +1,27 @@
 import { Link } from "@tanstack/react-router";
 import { Phone, Facebook, Mail, MapPin } from "lucide-react";
 
+function ViberIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M4.7 3.8C6.28 2.35 9.12 2 12 2s5.72.35 7.3 1.8C20.86 5.24 21.25 7.77 21.25 12s-.39 6.76-1.95 8.2C17.72 21.65 14.88 22 12 22c-.64 0-1.29-.02-1.92-.06L6.3 23.38c-.55.21-1.12-.25-1.02-.83l.58-3.33c-.45-.22-.84-.49-1.16-.78C3.14 17 2.75 14.23 2.75 12s.39-6.76 1.95-8.2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M8.45 7.25c-.42-.1-.82.18-.9.6-.46 2.6.45 5.25 2.5 7.27a8.35 8.35 0 0 0 5.87 2.42c.48 0 .95-.04 1.42-.13.42-.08.68-.49.58-.91l-.52-2.17a.78.78 0 0 0-.82-.58l-1.75.14a.78.78 0 0 0-.62.4l-.45.83a5.67 5.67 0 0 1-2.4-1.48 5.73 5.73 0 0 1-1.49-2.4l.84-.45c.21-.12.36-.34.38-.59l.14-1.75a.78.78 0 0 0-.58-.82L8.45 7.25Z"
+        fill="hsl(var(--background))"
+      />
+      <path
+        d="M14.2 6.45c1.87.35 3.01 1.54 3.26 3.33M13.77 8.4c.91.2 1.43.76 1.58 1.67M13.3 4.35c3.19.45 5.18 2.47 5.54 5.66"
+        stroke="hsl(var(--background))"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function Footer() {
   return (
     <footer className="border-t bg-background pt-20 pb-10">
@@ -27,9 +48,7 @@ export function Footer() {
                 aria-label="Chat with UNITED 42 on Viber"
                 className="p-2 rounded-full border border-border/40 text-muted-foreground transition-colors hover:text-accent hover:border-accent/40"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12.007 2c-4.33 0-8.27 1.58-9.78 3.92C1.14 7.36.61 9.2.61 11.45c0 2.36.6 4.5 1.72 6.18.3.44.48.95.48 1.5v2.25c0 .83.67 1.5 1.5 1.5h.75c.83 0 1.5-.67 1.5-1.5V18.5c0-.28.22-.5.5-.5h1.25c2.48 0 4.75-.9 6.5-2.4 1.92-1.64 3.12-3.97 3.12-6.56 0-3.86-3.64-7-8.12-7zm-2.38 4.25c.28 0 .5.22.5.5v.75c0 .28-.22.5-.5.5-.83 0-1.5.67-1.5 1.5v.75c0 .28-.22.5-.5.5h-.75c-.28 0-.5-.22-.5-.5V8.5c0-1.66 1.34-3 3-3zm4.5 0c1.66 0 3 1.34 3 3v1.25c0 .28-.22.5-.5.5h-.75c-.28 0-.5-.22-.5-.5V8.5c0-.83-.67-1.5-1.5-1.5-.28 0-.5-.22-.5-.5v-.75c0-.28.22-.5.5-.5zm-6 4.5c.28 0 .5.22.5.5v.75c0 .28-.22.5-.5.5-.28 0-.5.22-.5.5v.75c0 .28.22.5.5.5h.75c.28 0 .5.22.5.5v.75c0 .28-.22.5-.5.5h-.75c-1.24 0-2.25-1.01-2.25-2.25V11.5c0-.97.79-1.75 1.75-1.75zm7.5 0c.97 0 1.75.78 1.75 1.75v1.25c0 1.24-1.01 2.25-2.25 2.25h-.75c-.28 0-.5-.22-.5-.5v-.75c0-.28.22-.5.5-.5h.75c.28 0 .5-.22.5-.5v-.75c0-.28-.22-.5-.5-.5-.28 0-.5-.22-.5-.5v-.75c0-.28.22-.5.5-.5z"/>
-                </svg>
+                <ViberIcon className="h-4 w-4" />
               </a>
             </div>
           </div>
@@ -67,7 +86,7 @@ export function Footer() {
                 <a href="tel:+9595092762" className="hover:text-accent transition-colors">+95 9 509 2762</a>
               </li>
               <li className="flex items-center gap-3">
-                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[8px] text-accent-foreground">V</span>
+                <ViberIcon className="h-4 w-4 text-accent" />
                 <a href="viber://chat?number=+9595092762" className="hover:text-accent transition-colors">Viber: +95 9 509 2762</a>
               </li>
               <li className="flex items-center gap-3">
