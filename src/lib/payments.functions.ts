@@ -278,3 +278,16 @@ export const ensureOrderPayment = createServerFn({ method: "POST" })
     if (createError) throw new Error(createError.message);
     return { paymentId: created.id };
   });
+
+// --- Admin deletion ---
+
+export const adminDeletePayment = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ paymentId: z.string().uuid() }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data: input }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("payment_proofs").delete().eq("payment_id", input.paymentId);
+    const { error } = await supabaseAdmin.from("payments").delete().eq("id", input.paymentId);
+    if (error) throw new Error(error.message);
+    return { success: true };
+  });

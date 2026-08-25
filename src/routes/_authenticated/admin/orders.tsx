@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getAdminOrders, updateOrderStatus } from "@/lib/management.functions";
+import { getAdminOrders, updateOrderStatus, deleteOrder, deleteAllOrders } from "@/lib/management.functions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,8 +14,20 @@ import {
   XCircle, 
   Clock, 
   Package,
-  Truck
+  Truck,
+  Trash2
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -48,6 +60,24 @@ function AdminOrders() {
     onError: (error: any) => {
       toast.error(error.message || "Failed to update status");
     }
+  });
+
+  const deleteOrderMutation = useMutation({
+    mutationFn: (orderId: string) => deleteOrder({ data: { orderId } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin"] });
+      toast.success("Order removed");
+    },
+    onError: (error: any) => toast.error(error.message || "Failed to remove order"),
+  });
+
+  const clearAllMutation = useMutation({
+    mutationFn: () => deleteAllOrders({}),
+    onSuccess: (res: any) => {
+      queryClient.invalidateQueries({ queryKey: ["admin"] });
+      toast.success(`Cleared ${res?.deleted ?? 0} orders`);
+    },
+    onError: (error: any) => toast.error(error.message || "Failed to clear orders"),
   });
 
   const getStatusBadge = (status: string) => {
@@ -91,6 +121,31 @@ function AdminOrders() {
             <option value="delivered">Delivered</option>
             <option value="cancelled">Cancelled</option>
           </select>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline" className="h-10 gap-2 text-destructive hover:text-destructive">
+                <Trash2 className="h-4 w-4" />
+                Clear All
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete every order?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This permanently removes all orders, their items, status history, payments and payment proofs. This cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  disabled={clearAllMutation.isPending}
+                  onClick={() => clearAllMutation.mutate()}
+                >
+                  Delete all orders
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </div>
 
@@ -180,6 +235,30 @@ function AdminOrders() {
                               <Eye className="h-4 w-4" />
                             </a>
                           </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive">
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Remove order {order.order_number}?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  The order, its items, payments and uploaded proofs will be permanently deleted.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction
+                                  disabled={deleteOrderMutation.isPending}
+                                  onClick={() => deleteOrderMutation.mutate(order.id)}
+                                >
+                                  Remove
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                         </div>
                       </td>
                     </tr>

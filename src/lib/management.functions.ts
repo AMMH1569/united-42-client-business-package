@@ -810,3 +810,22 @@ export const deleteCategory = createServerFn({ method: "POST" })
     return { success: true };
   });
 
+
+// --- Order deletion (admin) ---
+
+export const deleteOrder = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({ orderId: z.string().uuid() }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data: input }) => {
+    const { purgeOrders } = await import("./orders-admin.server");
+    await purgeOrders([input.orderId]);
+    return { success: true };
+  });
+
+export const deleteAllOrders = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async () => {
+    const { purgeOrders, listAllOrderIds } = await import("./orders-admin.server");
+    const deleted = await purgeOrders(await listAllOrderIds());
+    return { success: true, deleted };
+  });
