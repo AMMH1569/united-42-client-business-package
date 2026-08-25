@@ -53,6 +53,7 @@ function AdminProducts() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [productToDelete, setProductToDelete] = useState<any>(null);
   const [page, setPage] = useState(1);
   const [formData, setFormData] = useState({
     name: "",
