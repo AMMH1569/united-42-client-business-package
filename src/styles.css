@@ -155,7 +155,22 @@
   }
 
   .premium-gradient-gold {
-    background: linear-gradient(135deg, oklch(75% 0.12 85), oklch(85% 0.15 90));
+    background: linear-gradient(135deg, oklch(78% 0.09 88), oklch(88% 0.1 92));
+  }
+
+  .surface-card {
+    background-color: color-mix(in oklab, var(--color-card) 85%, transparent);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-elegant);
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-primary) 30%, transparent);
+  }
+
+  * {
+    scrollbar-color: var(--color-border) transparent;
   }
 
   /* Premium Animated Background */
@@ -163,7 +178,7 @@
     position: fixed;
     inset: 0;
     z-index: -1;
-    background-color: oklch(0.12 0.01 260); /* Graphite base */
+    background-color: oklch(0.16 0.008 250); /* Graphite base */
     overflow: hidden;
   }
 
@@ -173,9 +188,9 @@
     width: 200%;
     height: 200%;
     background-image: 
-      radial-gradient(circle at 50% 50%, oklch(0.75 0.12 85 / 0.03), transparent 60%),
-      radial-gradient(circle at 20% 30%, oklch(0.75 0.12 85 / 0.02), transparent 40%),
-      radial-gradient(circle at 80% 70%, oklch(0.75 0.12 85 / 0.02), transparent 40%);
+      radial-gradient(circle at 50% 50%, oklch(0.78 0.09 88 / 0.025), transparent 60%),
+      radial-gradient(circle at 20% 30%, oklch(0.78 0.09 88 / 0.015), transparent 40%),
+      radial-gradient(circle at 80% 70%, oklch(0.78 0.09 88 / 0.015), transparent 40%);
     filter: blur(80px);
     opacity: 0.6;
     animation: atmospheric-drift 25s ease-in-out infinite alternate;
@@ -187,9 +202,9 @@
     background: linear-gradient(
       115deg,
       transparent 20%,
-      oklch(0.75 0.12 85 / 0.03) 40%,
+      oklch(0.78 0.09 88 / 0.025) 40%,
       transparent 50%,
-      oklch(0.75 0.12 85 / 0.02) 60%,
+      oklch(0.78 0.09 88 / 0.015) 60%,
       transparent 80%
     );
     background-size: 200% 200%;
@@ -199,7 +214,7 @@
   .premium-bg-particles {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(oklch(0.75 0.12 85 / 0.15) 1px, transparent 1px);
+    background-image: radial-gradient(oklch(0.78 0.09 88 / 0.10) 1px, transparent 1px);
     background-size: 80px 80px;
     opacity: 0.2;
     animation: particle-drift 30s linear infinite;
@@ -208,7 +223,7 @@
   .premium-bg-vignette {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 50% 50%, transparent 20%, oklch(0.1 0.01 260 / 0.4) 100%);
+    background: radial-gradient(circle at 50% 50%, transparent 20%, oklch(0.1 0.008 250 / 0.45) 100%);
     pointer-events: none;
   }
 
