@@ -132,7 +132,7 @@ export function Header() {
                 <Menu className="h-6 w-6" />
               </button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[300px] border-r border-border bg-background p-0">
+            <SheetContent side="right" className="w-[300px] border-l border-border bg-background p-0">
               <div className="flex flex-col h-full">
                 <div className="flex items-center border-b p-4">
                   <span className="font-serif text-xl font-bold">UNITED 42</span>
