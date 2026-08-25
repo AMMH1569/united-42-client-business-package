@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Save, Loader2, Globe, Truck, DollarSign, AlertCircle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ChangePasswordCard } from "@/components/account/ChangePasswordCard";
 
 export const Route = createFileRoute("/_authenticated/admin/settings/")({
   component: AdminSettingsPage,
@@ -155,8 +156,8 @@ function AdminSettingsPage() {
             </div>
           </CardContent>
         </Card>
+        <ChangePasswordCard title="Admin Password" />
       </div>
     </div>
   );
 }
-
