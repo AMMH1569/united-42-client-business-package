@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.process_order_inventory(uuid, uuid) FROM PUBLIC, anon;
