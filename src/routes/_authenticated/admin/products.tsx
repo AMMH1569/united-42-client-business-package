@@ -130,9 +130,11 @@ function AdminProducts() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
       toast.success("Product deleted successfully");
+      setProductToDelete(null);
     },
     onError: (error: any) => {
       toast.error(error.message || "Failed to delete product");
+      setProductToDelete(null);
     }
   });
 
