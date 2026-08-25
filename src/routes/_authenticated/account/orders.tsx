@@ -6,7 +6,6 @@ import {
   Clock, 
   CheckCircle2, 
   TrendingUp,
-  FileText,
   ExternalLink,
   ChevronRight
 } from "lucide-react";

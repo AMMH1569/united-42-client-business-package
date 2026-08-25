@@ -2,16 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getOrderDetails } from "@/lib/auth.functions";
 import { 
-  Package, 
   ChevronLeft, 
   Clock, 
   CheckCircle2, 
   CreditCard,
   MapPin,
-  TrendingUp,
-  FileText,
-  AlertCircle,
-  Truck
+  TrendingUp
 } from "lucide-react";
 import { formatMMK } from "@/lib/commerce.server";
 
