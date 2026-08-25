@@ -249,6 +249,56 @@ export const updateCategory = createServerFn({ method: "POST" })
 
 // --- Product Management ---
 
+// Replace all images for a product with the given ordered list of URLs.
+async function syncProductImages(supabase: any, productId: string, urls: string[], altText?: string) {
+  const clean = urls.map((u) => (typeof u === "string" ? u.trim() : "")).filter(Boolean);
+
+  await supabase.from("product_images").delete().eq("product_id", productId);
+
+  if (clean.length > 0) {
+    const rows = clean.map((url, index) => ({
+      product_id: productId,
+      url,
+      alt_text: altText || null,
+      is_main: index === 0,
+      sort_order: index,
+      display_order: index,
+    }));
+    const { error } = await supabase.from("product_images").insert(rows);
+    if (error) throw new Error(`Failed to save product images: ${error.message}`);
+  }
+
+  // Keep the denormalised products.images array in sync
+  await supabase.from("products").update({ images: clean }).eq("id", productId);
+
+  return clean;
+}
+
+export const getProductImages = createServerFn({ method: "GET" })
+  .inputValidator((data: any) => z.object({ productId: z.string().uuid() }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: images, error } = await context.supabase
+      .from("product_images")
+      .select("id, url, alt_text, is_main, sort_order")
+      .eq("product_id", data.productId)
+      .order("is_main", { ascending: false })
+      .order("sort_order", { ascending: true });
+
+    if (error) throw new Error(error.message);
+    return images || [];
+  });
+
+export const setProductImages = createServerFn({ method: "POST" })
+  .inputValidator((data: any) => z.object({
+    productId: z.string().uuid(),
+    urls: z.array(z.string()).max(20),
+  }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    return await syncProductImages(context.supabase, data.productId, data.urls);
+  });
+
 export const createProduct = createServerFn({ method: "POST" })
   .inputValidator((data: any) => z.object({
     name: z.string().min(1),
@@ -266,7 +316,9 @@ export const createProduct = createServerFn({ method: "POST" })
     origin: z.string().optional(),
     volume_ml: z.number().optional(),
     abv: z.number().optional(),
+    image_urls: z.array(z.string()).max(20).optional(),
   }).parse(data))
+
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     // Generate slug if not provided or empty
@@ -276,12 +328,14 @@ export const createProduct = createServerFn({ method: "POST" })
       .replace(/^-+|-+$/g, '');
 
     // Convert empty strings for UUID fields to null to avoid "invalid input syntax for type uuid"
+    const { image_urls, ...rest } = data as any;
     const productData = {
-      ...data,
+      ...rest,
       slug,
       brand_id: data.brand_id && data.brand_id.trim() !== "" ? data.brand_id : null,
       category_id: data.category_id && data.category_id.trim() !== "" ? data.category_id : null,
     };
+
 
     const { data: product, error } = await context.supabase
       .from("products")
@@ -303,10 +357,16 @@ export const createProduct = createServerFn({ method: "POST" })
       } as any);
       
       if (invError) console.error("Inventory transaction error:", invError);
+
+      // Save all provided images (first one becomes the main image)
+      if (Array.isArray(image_urls) && image_urls.length > 0) {
+        await syncProductImages(context.supabase, product.id, image_urls, data.name);
+      }
     }
 
     return product;
   });
+
 
 export const updateProduct = createServerFn({ method: "POST" })
   .inputValidator((data: any) => z.object({
@@ -331,11 +391,12 @@ export const updateProduct = createServerFn({ method: "POST" })
       }
     });
 
-    // Handle image separately if needed, or if there's an 'images' column
-    if (data.data['image_url']) {
-      // If the table has an 'images' array column, we can update it
-      filteredData['images'] = [data.data['image_url']];
-    }
+    // Normalise incoming images: accept a list (image_urls) or a single legacy image_url
+    const incomingImages: string[] | null = Array.isArray(data.data['image_urls'])
+      ? (data.data['image_urls'] as any[]).map((u) => String(u || "").trim()).filter(Boolean)
+      : (typeof data.data['image_url'] === "string" && data.data['image_url'].trim() !== ""
+        ? [data.data['image_url'].trim()]
+        : null);
 
     // Convert empty strings for UUID fields to null
     const updatePayload = { ...filteredData };
@@ -351,21 +412,12 @@ export const updateProduct = createServerFn({ method: "POST" })
 
     if (error) throw new Error(error.message);
     if (!product) throw new Error(`Product with ID ${data.id} not found.`);
-    
-    // Also update product_images table if it exists and we have an image_url
-    if (data.data['image_url']) {
-      try {
-        // Clear existing and insert new, or just upsert
-        await context.supabase.from('product_images').delete().eq('product_id', data.id);
-        await context.supabase.from('product_images').insert({
-          product_id: data.id,
-          image_url: data.data['image_url'],
-          is_primary: true
-        } as any);
-      } catch (e) {
-        console.error("Failed to update product_images:", e);
-      }
+
+    // Replace the product's gallery when images were supplied
+    if (incomingImages) {
+      await syncProductImages(context.supabase, data.id, incomingImages, (product as any).name);
     }
+
 
     return product;
   });
