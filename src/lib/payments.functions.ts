@@ -240,3 +240,41 @@ export const adminProcessPayment = createServerFn({ method: "POST" })
 
     return { success: true };
   });
+
+// Ensure a payment record exists for an order (customer, after placing order)
+export const ensureOrderPayment = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ orderId: z.string().uuid() }).parse(data))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data: input, context }) => {
+    const { data: order, error: orderError } = await context.supabase
+      .from('orders')
+      .select('id, total_amount_usd, payment_method, user_id')
+      .eq('id', input.orderId)
+      .maybeSingle();
+
+    if (orderError) throw new Error(orderError.message);
+    if (!order) throw new Error("Order not found");
+
+    const { data: existing } = await context.supabase
+      .from('payments')
+      .select('id')
+      .eq('order_id', order.id)
+      .maybeSingle();
+
+    if (existing) return { paymentId: existing.id };
+
+    const { data: created, error: createError } = await context.supabase
+      .from('payments')
+      .insert({
+        order_id: order.id,
+        amount: order.total_amount_usd,
+        currency: 'USD',
+        method: order.payment_method,
+        status: 'pending',
+      } as any)
+      .select('id')
+      .single();
+
+    if (createError) throw new Error(createError.message);
+    return { paymentId: created.id };
+  });

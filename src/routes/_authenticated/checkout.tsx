@@ -21,6 +21,9 @@ import {
 import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { AddAddressDialog } from "@/components/account/AddAddressDialog";
+import { LocationMap } from "@/components/checkout/LocationMap";
+import { PaymentProofUpload } from "@/components/commerce/PaymentProofUpload";
+import { ensureOrderPayment } from "@/lib/payments.functions";
 
 export const Route = createFileRoute("/_authenticated/checkout")({
   loader: async ({ context }) => {
@@ -61,7 +64,7 @@ export const Route = createFileRoute("/_authenticated/checkout")({
   component: CheckoutPage,
 });
 
-type CheckoutStep = "info" | "address" | "map" | "payment" | "review";
+type CheckoutStep = "info" | "address" | "map" | "payment" | "review" | "proof";
 
 function CheckoutPage() {
   const navigate = useNavigate();
@@ -70,6 +73,10 @@ function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<"kbz_pay" | "bank_transfer">("kbz_pay");
+  const [coords, setCoords] = useState<{ lat: number; lng: number }>({ lat: 16.8661, lng: 96.1951 });
+  const [placedOrder, setPlacedOrder] = useState<{ orderId: string; orderNumber: string; paymentId: string } | null>(null);
+  const [proofUploaded, setProofUploaded] = useState(false);
+  const [orderConfirmed, setOrderConfirmed] = useState(false);
 
   const { data: cart } = useSuspenseQuery({
     queryKey: ["cart"],
@@ -99,25 +106,36 @@ function CheckoutPage() {
 
     setIsSubmitting(true);
     try {
-      const result = await createOrder({ 
-        data: { 
-          addressId: selectedAddressId, 
+      const result = await createOrder({
+        data: {
+          addressId: selectedAddressId,
           paymentMethod,
-          latitude: 16.8661, // Mock coordinates from placeholder UI
-          longitude: 96.1951
-        } 
+          latitude: coords.lat,
+          longitude: coords.lng,
+        },
       });
-      toast.success("Order placed successfully!");
+      const payment = await ensureOrderPayment({ data: { orderId: result.orderId } });
+      setPlacedOrder({
+        orderId: result.orderId,
+        orderNumber: result.orderNumber,
+        paymentId: payment.paymentId,
+      });
       queryClient.invalidateQueries({ queryKey: ["cart"] });
-      navigate({ 
-        to: "/checkout/success/$orderId", 
-        params: { orderId: result.orderNumber } 
-      });
+      setStep("proof");
+      toast.success("Order created. Please upload your payment proof.");
     } catch (e: any) {
       toast.error(e.message || "Failed to create order");
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleConfirmPayment = () => {
+    if (!proofUploaded) {
+      toast.error("Please upload your payment proof first");
+      return;
+    }
+    setOrderConfirmed(true);
   };
 
   const steps: { key: CheckoutStep; label: string }[] = [
@@ -126,6 +144,7 @@ function CheckoutPage() {
     { key: "map", label: "Location" },
     { key: "payment", label: "Payment" },
     { key: "review", label: "Review" },
+    { key: "proof", label: "Payment Proof" },
   ];
 
   return (
@@ -289,26 +308,24 @@ function CheckoutPage() {
                     Precise Location
                   </h2>
                   
-                  <div className="w-full aspect-video rounded-xl border border-border/50 bg-background/50 flex flex-col items-center justify-center space-y-4 relative overflow-hidden">
-                    <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?q=80&w=2066&auto=format&fit=crop')] bg-cover bg-center grayscale" />
-                    <MapPin className="h-12 w-12 text-accent relative z-10 animate-bounce" />
-                    <div className="text-center relative z-10 p-6 bg-background/80 backdrop-blur-sm rounded-xl border border-border/50 max-w-sm">
-                      <p className="text-sm font-bold mb-2">Map Integration Placeholder</p>
-                      <p className="text-xs text-muted-foreground">
-                        Clean configuration state: Map API credentials are not set. 
-                        In production, a real Google Maps or Mapbox interface will appear here.
-                      </p>
-                    </div>
-                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Click on the map or drag the pin to mark your exact delivery point. This helps our riders find you.
+                  </p>
+
+                  <LocationMap
+                    lat={coords.lat}
+                    lng={coords.lng}
+                    onChange={(lat, lng) => setCoords({ lat, lng })}
+                  />
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <label className="text-xs uppercase tracking-widest text-muted-foreground">Latitude</label>
-                      <input type="text" readOnly placeholder="16.8661" className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 text-muted-foreground" />
+                      <input type="text" readOnly value={coords.lat.toFixed(6)} className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 text-muted-foreground" />
                     </div>
                     <div className="space-y-2">
                       <label className="text-xs uppercase tracking-widest text-muted-foreground">Longitude</label>
-                      <input type="text" readOnly placeholder="96.1951" className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 text-muted-foreground" />
+                      <input type="text" readOnly value={coords.lng.toFixed(6)} className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 text-muted-foreground" />
                     </div>
                   </div>
 
@@ -475,12 +492,66 @@ function CheckoutPage() {
                         <Loader2 className="h-6 w-6 animate-spin" />
                       ) : (
                         <>
-                          Complete Purchase
+                          Place Order
                           <ArrowRight className="h-6 w-6 group-hover:translate-x-1 transition-transform" />
                         </>
                       )}
                     </button>
                   </div>
+                </div>
+              )}
+
+              {/* Step: Payment Proof */}
+              {step === "proof" && placedOrder && (
+                <div className="space-y-8 animate-in fade-in duration-500">
+                  {orderConfirmed ? (
+                    <div className="text-center space-y-6 py-10">
+                      <div className="mx-auto h-20 w-20 rounded-full bg-accent/10 flex items-center justify-center">
+                        <CheckCircle2 className="h-10 w-10 text-accent" />
+                      </div>
+                      <h2 className="text-3xl font-serif">Your order has been placed</h2>
+                      <p className="text-muted-foreground max-w-md mx-auto">
+                        Your order <span className="text-accent font-bold">{placedOrder.orderNumber}</span> will be
+                        processed soon after the owner confirms your payment.
+                      </p>
+                      <button
+                        onClick={() => navigate({ to: "/checkout/success/$orderId", params: { orderId: placedOrder.orderNumber } })}
+                        className="inline-flex items-center gap-2 rounded-xl bg-accent px-8 py-3 font-serif font-bold text-accent-foreground transition-all hover:bg-accent/90"
+                      >
+                        View Order
+                        <ArrowRight className="h-5 w-5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <h2 className="text-3xl font-serif flex items-center gap-3">
+                        <CreditCard className="h-8 w-8 text-accent" />
+                        Upload Payment Proof
+                      </h2>
+                      <p className="text-sm text-muted-foreground">
+                        Order <span className="text-accent font-bold">{placedOrder.orderNumber}</span> — transfer the
+                        total amount via {paymentMethod === "kbz_pay" ? "KBZ Pay" : "Bank Transfer"}, then upload your
+                        screenshot below.
+                      </p>
+
+                      <PaymentProofUpload
+                        paymentId={placedOrder.paymentId}
+                        orderId={placedOrder.orderId}
+                        onSuccess={() => setProofUploaded(true)}
+                      />
+
+                      <div className="flex justify-end pt-4">
+                        <button
+                          onClick={handleConfirmPayment}
+                          disabled={!proofUploaded}
+                          className="flex items-center gap-2 rounded-xl bg-accent px-10 py-4 font-serif text-lg font-bold text-accent-foreground transition-all hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          Confirm Payment
+                          <ArrowRight className="h-5 w-5" />
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
             </div>
