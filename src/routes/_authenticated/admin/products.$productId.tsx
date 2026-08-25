@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Save, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Plus, Trash2, Image as ImageIcon } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
@@ -48,9 +48,15 @@ function EditProductPage() {
     abv: product.abv || 40,
     featured: product.featured || false,
     is_new_arrival: product.is_new_arrival || false,
-    image_url: product.image_url || "",
   });
 
+  const existingImages: string[] = (product.images || [])
+    .slice()
+    .sort((a: any, b: any) => (b.is_main ? 1 : 0) - (a.is_main ? 1 : 0) || (a.sort_order || 0) - (b.sort_order || 0))
+    .map((img: any) => img.url)
+    .filter(Boolean);
+
+  const [imageUrls, setImageUrls] = useState<string[]>(existingImages.length > 0 ? existingImages : [""]);
 
   const mutation = useMutation({
     mutationFn: updateProduct,
@@ -70,7 +76,7 @@ function EditProductPage() {
     mutation.mutate({ 
       data: { 
         id: product.id, 
-        data: formData 
+        data: { ...formData, image_urls: imageUrls.map((u) => u.trim()).filter(Boolean) }
       } 
     });
   };
@@ -169,27 +175,50 @@ function EditProductPage() {
                 <CardTitle>Media</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-2">
-                  <Label htmlFor="image_url">Product Image URL</Label>
-                  <Input 
-                    id="image_url" 
-                    name="image_url" 
-                    placeholder="https://..." 
-                    value={formData.image_url} 
-                    onChange={handleChange} 
-                  />
-                  {formData.image_url && (
-                    <div className="mt-4 aspect-square rounded-lg border border-dashed border-primary/20 overflow-hidden flex items-center justify-center bg-muted/30">
-                      <img 
-                        src={formData.image_url} 
-                        alt="Preview" 
-                        className="max-h-full max-w-full object-contain"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = 'https://placehold.co/400x400?text=Invalid+URL';
-                        }}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label>Product Images</Label>
+                    <span className="text-[10px] uppercase tracking-widest text-muted-foreground">First is main</span>
+                  </div>
+                  {imageUrls.map((url, index) => (
+                    <div key={index} className="flex items-center gap-2">
+                      <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-md border border-border/60 bg-muted">
+                        {url.trim() ? (
+                          <img src={url} alt={`Preview ${index + 1}`} className="h-full w-full object-cover" />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center">
+                            <ImageIcon className="h-4 w-4 opacity-30" />
+                          </div>
+                        )}
+                      </div>
+                      <Input
+                        placeholder={index === 0 ? "Main image URL" : `Image URL ${index + 1}`}
+                        value={url}
+                        onChange={(e) => setImageUrls((prev) => prev.map((u, i) => (i === index ? e.target.value : u)))}
                       />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setImageUrls((prev) => {
+                          const next = prev.filter((_, i) => i !== index);
+                          return next.length > 0 ? next : [""];
+                        })}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
-                  )}
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="gap-2"
+                    disabled={imageUrls.length >= 20}
+                    onClick={() => setImageUrls((prev) => [...prev, ""])}
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add another image
+                  </Button>
                 </div>
               </CardContent>
             </Card>
