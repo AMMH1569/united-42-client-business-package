@@ -1,11 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getBrandBySlug } from "@/lib/catalog.functions";
 import { ProductCard } from "@/components/catalog/ProductCard";
 
 export const Route = createFileRoute("/brands/$slug")({
   head: ({ loaderData }) => {
-    const { brand } = loaderData as any;
+    const { brand } = (loaderData ?? {}) as any;
+    if (!brand) return { meta: [{ title: "Not found | UNITED 42" }, { name: "robots", content: "noindex" }] };
     const title = `${brand.name} - Premium Spirits | UNITED 42`;
     const description = brand.description || `Explore the finest selection of spirits from ${brand.name} at UNITED 42.`;
 
@@ -21,10 +22,12 @@ export const Route = createFileRoute("/brands/$slug")({
     };
   },
   loader: async ({ params, context }) => {
-    return await context.queryClient.ensureQueryData({
+    const result = await context.queryClient.ensureQueryData({
       queryKey: ["brand", params.slug],
       queryFn: () => getBrandBySlug({ data: params.slug }),
     });
+    if (!(result as any)?.brand) throw notFound();
+    return result;
   },
   component: BrandDetail,
 });

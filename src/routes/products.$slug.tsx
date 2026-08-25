@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getProductBySlug } from "@/lib/catalog.functions";
 import { ProductGallery } from "@/components/catalog/ProductGallery";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -13,7 +13,8 @@ import { formatMMK, convertUsdToMmk, getCurrentExchangeRate } from "@/lib/commer
 
 export const Route = createFileRoute("/products/$slug")({
   head: ({ loaderData }) => {
-    const { product } = loaderData as any;
+    const { product } = (loaderData ?? {}) as any;
+    if (!product) return { meta: [{ title: "Not found | UNITED 42" }, { name: "robots", content: "noindex" }] };
     const title = `${product.name} | ${product.brand?.name || 'United 42'}`;
     const description = product.description?.substring(0, 160);
     const price = product.retail_price_usd || product.base_price_usd;
@@ -59,10 +60,12 @@ export const Route = createFileRoute("/products/$slug")({
     };
   },
   loader: async ({ params, context }) => {
-    return await context.queryClient.ensureQueryData({
+    const result = await context.queryClient.ensureQueryData({
       queryKey: ["product", params.slug],
       queryFn: () => getProductBySlug({ data: params.slug }),
     });
+    if (!(result as any)?.product) throw notFound();
+    return result;
   },
   component: ProductDetail,
 });
