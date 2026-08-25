@@ -34,6 +34,69 @@ export function AIAssistant() {
     }
   }, [messages, isOpen]);
 
+  // Swipe gestures (touch + pointer drag) to open/close the assistant.
+  // Swipe left near the right edge -> open. Swipe right on the panel -> close.
+  React.useEffect(() => {
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    const isTypingTarget = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null;
+      return !!el?.closest?.("input, textarea, [contenteditable=true]");
+    };
+
+    const onStart = (x: number, y: number, target: EventTarget | null) => {
+      if (isTypingTarget(target)) {
+        tracking = false;
+        return;
+      }
+      const fromRightEdge = window.innerWidth - x < 60;
+      const insidePanel = !!(target as HTMLElement | null)?.closest?.("[data-ai-panel]");
+      tracking = isOpen ? insidePanel : fromRightEdge;
+      startX = x;
+      startY = y;
+    };
+
+    const onEnd = (x: number, y: number) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = x - startX;
+      const dy = y - startY;
+      if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
+      if (dx < 0 && !isOpen) setIsOpen(true);
+      if (dx > 0 && isOpen) setIsOpen(false);
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) onStart(t.clientX, t.clientY, e.target);
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      const t = e.changedTouches[0];
+      if (t) onEnd(t.clientX, t.clientY);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      onStart(e.clientX, e.clientY, e.target);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      onEnd(e.clientX, e.clientY);
+    };
+
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointerup", onPointerUp);
+    return () => {
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+    };
+  }, [isOpen]);
+
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim() || isLoading) return;
@@ -81,6 +144,7 @@ export function AIAssistant() {
       </Button>
 
       <div
+        data-ai-panel
         className={cn(
           "fixed bottom-16 right-4 z-50 flex flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl transition-all duration-500 sm:bottom-10 sm:right-6",
           isOpen 
