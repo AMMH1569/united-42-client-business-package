@@ -515,22 +515,43 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
 // --- Customer Management ---
 
 export const getAdminCustomers = createServerFn({ method: "GET" })
+  .inputValidator((data: any) =>
+    z
+      .object({
+        page: z.number().int().min(1).max(100000).default(1),
+        pageSize: z.number().int().min(1).max(50).default(25),
+        search: z.string().max(80).optional(),
+      })
+      .parse(data ?? {}),
+  )
   .middleware([requireSupabaseAuth, adminOnly])
-  .handler(async ({ context }) => {
-    // Get profiles with role and order aggregates
-    const { data, error } = await context.supabase
+  .handler(async ({ data: params, context }) => {
+    // Paginated: the customer base can grow to tens of thousands of accounts
+    let query = context.supabase
       .from("profiles")
-      .select(`
+      .select(
+        `
         *,
         user_roles(role),
         orders(total_amount_usd, status)
-      `)
+      `,
+        { count: "exact" },
+      )
       .order("created_at", { ascending: false });
-      
+
+    const term = (params.search || "").replace(/[,()"{}\\]/g, " ").trim();
+    if (term) {
+      query = query.or(
+        `full_name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%`,
+      );
+    }
+
+    const from = (params.page - 1) * params.pageSize;
+    const { data, count, error } = await query.range(from, from + params.pageSize - 1);
+
     if (error) throw new Error(error.message);
-    
-    // Calculate spent totals and order counts
-    return (data || []).map((profile: any) => {
+
+    const customers = (data || []).map((profile: any) => {
       const orders = profile.orders || [];
       const confirmedOrders = orders.filter((o: any) => o.status === 'delivered' || o.status === 'payment_confirmed');
       const totalSpent = confirmedOrders.reduce((sum: number, o: any) => sum + (o.total_amount_usd || 0), 0);
