@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getDashboardStats } from "@/lib/management.functions";
 import { 
   TrendingUp, 
@@ -23,11 +23,36 @@ export const Route = createFileRoute("/_authenticated/admin/dashboard")({
 });
 
 function AdminDashboard() {
-  const { data: stats } = useSuspenseQuery({
+  const { data: stats, isLoading, error, refetch } = useQuery({
     queryKey: ["admin", "stats"],
     queryFn: () => getDashboardStats(),
     refetchInterval: 30000, // Auto-refresh every 30 seconds for "live" feel
+    retry: 1,
   });
+
+  if (isLoading) {
+    return (
+      <div className="p-8 text-sm uppercase tracking-widest text-muted-foreground">
+        Loading overview…
+      </div>
+    );
+  }
+
+  if (error || !stats) {
+    return (
+      <div className="space-y-4 p-8">
+        <h2 className="text-2xl font-serif">Executive Overview</h2>
+        <p className="text-sm text-destructive">
+          {error instanceof Error ? error.message : "Could not load dashboard metrics."}
+        </p>
+        <Button variant="outline" size="sm" onClick={() => refetch()}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
+
 
 
   const cards = [
