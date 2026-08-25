@@ -14,8 +14,9 @@ const productFilterSchema = z.object({
   isFeatured: z.boolean().optional(),
   isNewArrival: z.boolean().optional(),
   sortBy: z.enum(['featured', 'newest', 'price_low', 'price_high', 'name_asc', 'name_desc']).default('featured'),
-  page: z.number().default(1),
-  pageSize: z.number().default(20),
+  page: z.number().int().min(1).max(10000).default(1),
+  // Hard cap keeps a single request cheap even with thousands of products
+  pageSize: z.number().int().min(1).max(60).default(20),
   size: z.string().optional(),
   abv: z.number().optional(),
   availability: z.enum(['in_stock', 'out_of_stock', 'all']).optional(),
