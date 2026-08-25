@@ -214,8 +214,18 @@ function Index() {
                params={{ slug: cat.slug }}
                className="group relative aspect-4/5 overflow-hidden rounded-2xl border border-border/60 bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[var(--shadow-elegant)]"
              >
+               {cat.image_url ? (
+                 <img
+                   src={cat.image_url}
+                   alt={cat.name}
+                   loading="lazy"
+                   className="absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-500 group-hover:scale-105"
+                 />
+               ) : null}
+               <div className="absolute inset-0 bg-linear-to-t from-background via-background/60 to-transparent" />
                <div className="absolute inset-0 bg-linear-to-br from-primary/12 via-transparent to-transparent transition-opacity duration-300 group-hover:opacity-100 sm:opacity-70" />
                <div className="relative z-10 flex h-full flex-col justify-end gap-2 p-5">
+
                   <h3 className="font-serif text-base font-medium md:text-lg">{cat.name}</h3>
                   <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-primary/90">
                     Browse <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
