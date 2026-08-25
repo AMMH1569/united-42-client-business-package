@@ -6,6 +6,7 @@ import {
   adminProcessPayment,
   adminGetProofSignedUrl,
   adminUpdatePaymentInfo,
+  adminDeletePayment,
 } from "@/lib/payments.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -20,7 +21,18 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { CheckCircle, XCircle, ExternalLink, Clock, CreditCard, Pencil } from "lucide-react";
+import { CheckCircle, XCircle, ExternalLink, Clock, CreditCard, Pencil, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { format } from "date-fns";
 
 export const Route = createFileRoute("/_authenticated/admin/payments")({
@@ -89,6 +101,16 @@ function AdminPaymentsPage() {
       setEditing(null);
     },
     onError: (error: any) => toast.error(error.message || "Failed to update payment"),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (paymentId: string) => adminDeletePayment({ data: { paymentId } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "payments"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+      toast.success("Payment record removed");
+    },
+    onError: (error: any) => toast.error(error.message || "Failed to remove payment"),
   });
 
   const openEdit = (payment: any) => {
@@ -192,6 +214,31 @@ function AdminPaymentsPage() {
                     <Pencil className="h-4 w-4" />
                     Edit Payment Info
                   </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="ghost" className="w-full gap-2 text-destructive hover:text-destructive">
+                        <Trash2 className="h-4 w-4" />
+                        Remove
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Remove this payment record?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          The payment and its uploaded proof will be permanently deleted. The order itself is kept.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          disabled={deleteMutation.isPending}
+                          onClick={() => deleteMutation.mutate(payment.id)}
+                        >
+                          Remove
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </div>
             </Card>
