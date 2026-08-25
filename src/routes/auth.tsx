@@ -16,6 +16,7 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [mode, setMode] = useState<"login" | "signup">("login");
+  const [needsVerification, setNeedsVerification] = useState(false);
   const navigate = useNavigate();
   const search = Route.useSearch() as { redirect?: string };
 
@@ -30,6 +31,7 @@ function AuthPage() {
           password,
         });
         if (error) throw error;
+        setNeedsVerification(false);
         toast.success("Sign in successful");
       } else {
         const { error } = await supabase.auth.signUp({
@@ -47,10 +49,29 @@ function AuthPage() {
       const redirectTo = search.redirect || "/account";
       navigate({ to: redirectTo });
     } catch (error: any) {
-      toast.error(error.message);
+      const message: string = error?.message ?? "Authentication failed";
+      setNeedsVerification(/email not confirmed/i.test(message));
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleResendVerification = async () => {
+    if (!email) {
+      toast.error("Enter your email first");
+      return;
+    }
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    });
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Verification email sent again. Check your inbox.");
   };
 
   const handleGoogleLogin = async () => {
@@ -110,6 +131,15 @@ function AuthPage() {
             </Button>
           </form>
           
+          {needsVerification && mode === "login" && (
+            <div className="rounded-lg border border-border bg-secondary/40 p-3 text-sm text-muted-foreground">
+              This email isn't verified yet.{" "}
+              <button type="button" onClick={handleResendVerification} className="font-semibold text-primary hover:underline">
+                Resend verification email
+              </button>
+            </div>
+          )}
+
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t border-border/40"></span>
