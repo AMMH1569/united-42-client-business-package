@@ -185,10 +185,26 @@ export function ProductCard({ product }: ProductCardProps) {
           )}
         </div>
         
-        <button className="mt-4 flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2.5 text-xs font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:shadow-lg hover:shadow-accent/20">
-          <ShoppingCart className="h-4 w-4" />
-          ADD TO CART
-        </button>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => addItem("cart")}
+            disabled={busy !== null}
+            className="flex items-center justify-center gap-2 rounded-md border border-accent/40 bg-accent/10 px-3 py-2.5 text-[11px] font-bold text-accent transition-all hover:bg-accent/20 disabled:opacity-50"
+          >
+            <ShoppingCart className="h-4 w-4" />
+            {busy === "cart" ? "ADDING..." : "ADD TO CART"}
+          </button>
+          <button
+            type="button"
+            onClick={() => addItem("buy")}
+            disabled={busy !== null}
+            className="flex items-center justify-center gap-2 rounded-md bg-accent px-3 py-2.5 text-[11px] font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:shadow-lg hover:shadow-accent/20 disabled:opacity-50"
+          >
+            <Zap className="h-4 w-4" />
+            {busy === "buy" ? "..." : "BUY NOW"}
+          </button>
+        </div>
       </div>
     </div>
   );
