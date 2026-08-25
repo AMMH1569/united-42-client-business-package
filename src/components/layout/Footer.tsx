@@ -13,12 +13,13 @@ export function Footer() {
               International spirits and beverage essentials for retail and wholesale customers across Myanmar. Delivering excellence, verified manually.
             </p>
             <div className="flex gap-4">
-              <a href="#" className="p-2 rounded-full border border-border/40 hover:border-accent hover:text-accent transition-all">
+              <span aria-hidden="true" className="p-2 rounded-full border border-border/40 text-muted-foreground/50 cursor-default">
                 <Facebook className="h-4 w-4" />
-              </a>
-              <a href="#" className="p-2 rounded-full border border-border/40 hover:border-accent hover:text-accent transition-all">
+              </span>
+              <span aria-hidden="true" className="p-2 rounded-full border border-border/40 text-muted-foreground/50 cursor-default">
                 <Instagram className="h-4 w-4" />
-              </a>
+              </span>
+
             </div>
           </div>
 
