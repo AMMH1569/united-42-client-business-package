@@ -128,18 +128,20 @@ export const deleteAddress = createServerFn({ method: "POST" })
 export const getOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    if (!context.claims.email) {
-      throw new Error('Unauthorized: No email associated with account');
-    }
+    const email = context.claims.email;
+    const filter = email
+      ? `user_id.eq.${context.userId},customer_email.eq.${email}`
+      : `user_id.eq.${context.userId}`;
+
     const { data, error } = await context.supabase
       .from('orders')
       .select(`
         *,
         order_items (*)
       `)
-      .eq('customer_email', context.claims.email)
+      .or(filter)
       .order('created_at', { ascending: false });
-      
+
     if (error) throw new Error(error.message);
     return data;
   });
@@ -148,9 +150,11 @@ export const getOrderDetails = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ orderNumber: z.string() }).parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: input, context }) => {
-    if (!context.claims.email) {
-      throw new Error('Unauthorized');
-    }
+    const email = context.claims.email;
+    const filter = email
+      ? `user_id.eq.${context.userId},customer_email.eq.${email}`
+      : `user_id.eq.${context.userId}`;
+
     const { data, error } = await context.supabase
       .from('orders')
       .select(`
@@ -162,10 +166,11 @@ export const getOrderDetails = createServerFn({ method: "GET" })
         )
       `)
       .eq('order_number', input.orderNumber)
-      .eq('customer_email', context.claims.email)
-      .single();
-      
+      .or(filter)
+      .maybeSingle();
+
     if (error) throw new Error(error.message);
+    if (!data) throw new Error('Order not found');
     return data;
   });
 

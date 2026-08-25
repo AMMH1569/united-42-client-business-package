@@ -1,9 +1,11 @@
-import { Link } from "@tanstack/react-router";
-import { Heart, Info, ShoppingCart } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Heart, Info, ShoppingCart, Zap } from "lucide-react";
+import { useState } from "react";
 import { formatMMK, convertUsdToMmk, getCurrentExchangeRate } from "@/lib/commerce.server";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toggleWishlist } from "@/lib/auth.functions";
+import { addToCart } from "@/lib/cart.functions";
 import { toast } from "sonner";
 
 
@@ -13,7 +15,10 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const toggleWishlistFn = useServerFn(toggleWishlist);
+  const addToCartFn = useServerFn(addToCart);
+  const [busy, setBusy] = useState<null | "cart" | "buy">(null);
   const { data: rate } = useQuery({
     queryKey: ["exchangeRate"],
     queryFn: () => getCurrentExchangeRate(),
@@ -29,6 +34,28 @@ export function ProductCard({ product }: ProductCardProps) {
       toast.success(res?.added === false ? "Removed from favorites" : "Added to favorites");
     } catch {
       toast.error("Please sign in to save favorites");
+    }
+  };
+
+  const addItem = async (mode: "cart" | "buy") => {
+    if (busy) return;
+    if (product.stock_quantity !== undefined && product.stock_quantity <= 0) {
+      toast.error("This product is out of stock");
+      return;
+    }
+    setBusy(mode);
+    try {
+      await addToCartFn({ data: { productId: product.id, mode: "retail", quantity: 1 } });
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      if (mode === "buy") {
+        navigate({ to: "/checkout" });
+      } else {
+        toast.success("Added to cart");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Please sign in to add items to your cart");
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -158,10 +185,26 @@ export function ProductCard({ product }: ProductCardProps) {
           )}
         </div>
         
-        <button className="mt-4 flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2.5 text-xs font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:shadow-lg hover:shadow-accent/20">
-          <ShoppingCart className="h-4 w-4" />
-          ADD TO CART
-        </button>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => addItem("cart")}
+            disabled={busy !== null}
+            className="flex items-center justify-center gap-2 rounded-md border border-accent/40 bg-accent/10 px-3 py-2.5 text-[11px] font-bold text-accent transition-all hover:bg-accent/20 disabled:opacity-50"
+          >
+            <ShoppingCart className="h-4 w-4" />
+            {busy === "cart" ? "ADDING..." : "ADD TO CART"}
+          </button>
+          <button
+            type="button"
+            onClick={() => addItem("buy")}
+            disabled={busy !== null}
+            className="flex items-center justify-center gap-2 rounded-md bg-accent px-3 py-2.5 text-[11px] font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:shadow-lg hover:shadow-accent/20 disabled:opacity-50"
+          >
+            <Zap className="h-4 w-4" />
+            {busy === "buy" ? "..." : "BUY NOW"}
+          </button>
+        </div>
       </div>
     </div>
   );
