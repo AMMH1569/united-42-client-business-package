@@ -584,7 +584,6 @@ export const getAdminCustomers = createServerFn({ method: "GET" })
       .select(
         `
         *,
-        user_roles(role),
         orders(total_amount_usd, status)
       `,
         { count: "exact" },
@@ -603,19 +602,34 @@ export const getAdminCustomers = createServerFn({ method: "GET" })
 
     if (error) throw new Error(error.message);
 
+    // user_roles references auth.users (not profiles), so PostgREST cannot embed it.
+    const ids = (data || []).map((p: any) => p.id);
+    const rolesByUser: Record<string, { role: string }[]> = {};
+    if (ids.length) {
+      const { data: roleRows } = await context.supabase
+        .from("user_roles")
+        .select("user_id, role")
+        .in("user_id", ids);
+      for (const r of roleRows || []) {
+        (rolesByUser[r.user_id] ||= []).push({ role: r.role });
+      }
+    }
+
     const customers = (data || []).map((profile: any) => {
       const orders = profile.orders || [];
       const confirmedOrders = orders.filter((o: any) => o.status === 'delivered' || o.status === 'payment_confirmed');
       const totalSpent = confirmedOrders.reduce((sum: number, o: any) => sum + (o.total_amount_usd || 0), 0);
-      
+
       return {
         ...profile,
+        user_roles: rolesByUser[profile.id] || [],
         total_orders: orders.length,
         total_spent: totalSpent
       };
     });
 
     return { customers, total: count || 0 };
+
   });
 
 
