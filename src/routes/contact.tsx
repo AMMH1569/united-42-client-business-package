@@ -35,10 +35,30 @@ export const Route = createFileRoute("/contact")({
               </div>
               <div>
                 <h3 className="font-serif text-xl mb-1">Concierge Line</h3>
-                <p className="text-sm text-muted-foreground">+95 9 123 456 789</p>
+                <a href="tel:+9595092762" className="text-sm text-muted-foreground hover:text-accent transition-colors">+95 9 509 2762</a>
               </div>
             </div>
-            
+
+            <div className="flex gap-6">
+              <div className="h-12 w-12 rounded-full border border-accent/30 flex items-center justify-center shrink-0">
+                <span className="text-accent font-serif text-xl">V</span>
+              </div>
+              <div>
+                <h3 className="font-serif text-xl mb-1">Viber</h3>
+                <a href="viber://chat?number=+9595092762" className="text-sm text-muted-foreground hover:text-accent transition-colors">+95 9 509 2762</a>
+              </div>
+            </div>
+
+            <div className="flex gap-6">
+              <div className="h-12 w-12 rounded-full border border-accent/30 flex items-center justify-center shrink-0">
+                <span className="text-accent font-serif text-xl">F</span>
+              </div>
+              <div>
+                <h3 className="font-serif text-xl mb-1">Facebook</h3>
+                <a href="https://www.facebook.com/united42liquorstore" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-accent transition-colors">facebook.com/united42liquorstore</a>
+              </div>
+            </div>
+
             <div className="flex gap-6">
               <div className="h-12 w-12 rounded-full border border-accent/30 flex items-center justify-center shrink-0">
                 <span className="text-accent font-serif text-xl">E</span>
