@@ -562,6 +562,8 @@ export const getAdminCustomers = createServerFn({ method: "GET" })
         total_spent: totalSpent
       };
     });
+
+    return { customers, total: count || 0 };
   });
 
 
