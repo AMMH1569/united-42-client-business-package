@@ -35,11 +35,12 @@ const currentProvider: AIProvider = new MockAIProvider();
 export const getAIKnowledge = createServerFn({ method: "GET" })
   .handler(async () => {
     // Public endpoint: only ever returns published entries.
-    const { data: knowledge, error } = await supabaseAdmin
-      .from('ai_knowledge' as any)
+    const { data: knowledge, error } = await (supabaseAdmin
+      .from('ai_knowledge' as any) as any)
       .select('*')
-      .eq('is_published' as any, true)
+      .eq('is_published', true)
       .order('created_at', { ascending: false });
+
     if (error) throw new Error(error.message);
     return (knowledge as any[]) || [];
   });
