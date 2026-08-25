@@ -187,7 +187,20 @@ function OrderDetailsPage() {
               <div className="space-y-1">
                 <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Address</p>
                 <p className="text-sm leading-relaxed">{order.delivery_address}</p>
+                {order.delivery_city && <p className="text-sm text-muted-foreground">{order.delivery_city}</p>}
               </div>
+              {order.delivery_notes && (
+                <div className="space-y-1">
+                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Delivery Notes</p>
+                  <p className="text-sm italic text-muted-foreground">"{order.delivery_notes}"</p>
+                </div>
+              )}
+              {order.customer_email && (
+                <div className="space-y-1">
+                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Email</p>
+                  <p className="text-sm">{order.customer_email}</p>
+                </div>
+              )}
               {order.latitude && order.longitude && (
                 <a 
                   href={`https://www.google.com/maps?q=${order.latitude},${order.longitude}`} 
@@ -220,32 +233,44 @@ function OrderDetailsPage() {
                   {order.payment_status || 'pending'}
                 </span>
               </div>
-              
-              {order.status === 'pending' && (order.payment_method === 'kbz_pay' || order.payment_method === 'bank_transfer') && (
-                <div className="pt-4 border-t border-border/20">
-                  {order.payment_proof_url ? (
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2 text-emerald-500">
-                        <CheckCircle2 className="h-4 w-4" />
-                        <span className="text-[10px] font-bold uppercase tracking-widest">Proof Uploaded</span>
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-muted-foreground italic">Amount (USD)</span>
+                <span className="font-serif font-bold">${Number(order.total_amount_usd || 0).toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-muted-foreground italic">Amount (MMK)</span>
+                <span className="font-serif font-bold text-accent">{formatMMK(Number(order.total_amount_mmk || 0))}</span>
+              </div>
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-muted-foreground italic">Exchange Rate</span>
+                <span className="font-bold">$1 = {formatMMK(Number(order.usd_mmk_rate || 0))} MMK</span>
+              </div>
+
+              {order.payments?.length > 0 && (
+                <div className="pt-4 border-t border-border/20 space-y-3">
+                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Payment Records</p>
+                  {order.payments.map((payment: any) => (
+                    <div key={payment.id} className="rounded-xl border border-border/20 p-3 space-y-1 text-xs">
+                      <div className="flex justify-between">
+                        <span className="uppercase tracking-tighter font-bold">{String(payment.method || '').replace('_', ' ')}</span>
+                        <span className="font-bold">{payment.currency === 'MMK' ? formatMMK(Number(payment.amount || 0)) : `$${Number(payment.amount || 0).toFixed(2)}`}</span>
                       </div>
-                      <Link 
-                        to="/checkout/success/$orderId" 
-                        params={{ orderId: order.order_number }}
-                        className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-accent transition-colors"
-                      >
-                        <FileText className="h-3 w-3" /> View Receipt
-                      </Link>
+                      <div className="flex justify-between text-muted-foreground">
+                        <span className="italic">{payment.status || 'pending'}</span>
+                        <span>{payment.created_at ? new Date(payment.created_at).toLocaleDateString() : ''}</span>
+                      </div>
+                      {payment.transaction_id && (
+                        <p className="text-[10px] font-mono text-muted-foreground">Txn: {payment.transaction_id}</p>
+                      )}
                     </div>
-                  ) : (
-                    <Link 
-                      to="/checkout/success/$orderId" 
-                      params={{ orderId: order.order_number }}
-                      className="flex items-center justify-center gap-2 w-full py-4 rounded-xl bg-accent text-white font-bold text-xs uppercase tracking-widest hover:bg-accent/90 transition-all"
-                    >
-                      Upload Payment Proof
-                    </Link>
-                  )}
+                  ))}
+                </div>
+              )}
+
+              {order.payment_proof_url && (
+                <div className="pt-4 border-t border-border/20 flex items-center gap-2 text-emerald-500">
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest">Payment proof received</span>
                 </div>
               )}
             </div>
