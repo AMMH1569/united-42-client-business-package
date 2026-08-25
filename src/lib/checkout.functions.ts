@@ -107,11 +107,13 @@ export const createOrder = createServerFn({ method: "POST" })
       } as any);
     }
 
-    // 5. Process Inventory Atomically via RPC
-    const { error: stockError } = await (context.supabase.rpc as any)('process_order_inventory', {
+    // 5. Process Inventory Atomically via RPC (privileged; not callable by clients)
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: stockError } = await (supabaseAdmin.rpc as any)('process_order_inventory', {
       p_order_id: order.id,
       p_user_id: context.userId
     });
+
 
     if (stockError) {
       // If stock fails, we should ideally mark order as cancelled or use a DB transaction
