@@ -254,3 +254,18 @@ export const getActivePromotions = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     return data;
   });
+
+/**
+ * Slug-only product feed for the sitemap. Selects two columns so it stays cheap
+ * even with thousands of products, and is capped to keep the sitemap bounded.
+ */
+export const getProductSlugs = createServerFn({ method: "GET" }).handler(async () => {
+  const { data, error } = await supabase
+    .from("products")
+    .select("slug, created_at")
+    .order("created_at", { ascending: false })
+    .limit(5000);
+
+  if (error) throw new Error(error.message);
+  return (data || []) as { slug: string; created_at: string }[];
+});
