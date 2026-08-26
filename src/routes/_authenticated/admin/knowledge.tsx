@@ -98,7 +98,7 @@ function AIKnowledgeAdmin() {
               <Plus className="h-4 w-4" /> Add Knowledge
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl bg-[#0F0F0F] border-accent/20 text-white">
+          <DialogContent className="max-w-2xl border-accent/20">
             <form onSubmit={handleSubmit}>
               <DialogHeader>
                 <DialogTitle className="font-serif text-2xl">
