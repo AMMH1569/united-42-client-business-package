@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Users can view own order history" ON public.order_status_history;
