@@ -3,6 +3,7 @@
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 const SITE_URL = "https://united42.shop";
+const EMAIL_REQUEST_TIMEOUT_MS = 5_000;
 
 type SendResult = { sent: boolean; id?: string; reason?: string };
 
@@ -44,8 +45,11 @@ async function sendEmail(params: {
   if (!isValidEmail(params.to)) return { sent: false, reason: "invalid recipient" };
 
   try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), EMAIL_REQUEST_TIMEOUT_MS);
     const res = await fetch(RESEND_ENDPOINT, {
       method: "POST",
+      signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
@@ -57,7 +61,7 @@ async function sendEmail(params: {
         html: params.html,
         text: params.text,
       }),
-    });
+    }).finally(() => clearTimeout(timeout));
 
     if (!res.ok) {
       const body = await res.text();
@@ -68,6 +72,10 @@ async function sendEmail(params: {
     const json = (await res.json().catch(() => ({}))) as { id?: string };
     return { sent: true, ...(json.id ? { id: json.id } : {}) };
   } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      console.error(`[email] Resend request timed out after ${EMAIL_REQUEST_TIMEOUT_MS}ms`);
+      return { sent: false, reason: "timeout" };
+    }
     console.error("[email] Resend request threw:", err);
     return { sent: false, reason: "network_error" };
   }

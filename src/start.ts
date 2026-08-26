@@ -6,6 +6,15 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
     return await next();
   } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.name === "AbortError" || error.message.toLowerCase() === "aborted")
+    ) {
+      return new Response(null, { status: 499 });
+    }
+    if (error instanceof Response) {
+      throw error;
+    }
     if (error != null && typeof error === "object" && "statusCode" in error) {
       throw error;
     }
