@@ -41,6 +41,7 @@ function SuccessPage() {
     queryKey: ["kbz-settings"],
     queryFn: () => getKBZPaySettings(),
   });
+  const payment = order.payments?.[0];
 
   return (
     <div className="container mx-auto px-4 py-32 text-center max-w-2xl">
@@ -85,10 +86,10 @@ function SuccessPage() {
              <li>Go to <Link to="/account" className="text-accent underline decoration-accent/30 hover:decoration-accent transition-all">Order History</Link> to upload your proof of payment</li>
            </ol>
            {/* Add Payment Proof Component placeholder here or in a dedicated payment tab in account */}
-           {order.payments && order.payments.length > 0 ? (
+            {payment ? (
              <div className="mt-8">
                <h4 className="text-sm font-bold uppercase tracking-widest mb-4">Submit Payment Proof</h4>
-               <PaymentProofUpload paymentId={order.payments[0].id} orderId={order.id} />
+                <PaymentProofUpload paymentId={payment.id} orderId={order.id} />
              </div>
            ) : (
              <div className="mt-8 p-4 bg-destructive/5 border border-destructive/20 rounded-xl">
