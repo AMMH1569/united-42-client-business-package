@@ -1,15 +1,32 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { getOrderDetails } from "@/lib/auth.functions";
+import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { getOrderDetails, cancelOwnOrder } from "@/lib/auth.functions";
 import { 
   ChevronLeft, 
   Clock, 
   CheckCircle2, 
   CreditCard,
   MapPin,
-  TrendingUp
+  TrendingUp,
+  XCircle
 } from "lucide-react";
 import { formatMMK } from "@/lib/commerce.server";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+
+const CANCELLABLE = ["pending", "placed", "payment_review", "payment_confirmed", "preparing", "verified"];
 
 export const Route = createFileRoute("/_authenticated/account/orders/$orderId")({
   loader: async ({ context, params }) => {
@@ -23,10 +40,24 @@ export const Route = createFileRoute("/_authenticated/account/orders/$orderId")(
 
 function OrderDetailsPage() {
   const { orderId } = Route.useParams();
+  const queryClient = useQueryClient();
+  const [reason, setReason] = useState("");
   const { data: order } = useSuspenseQuery({
     queryKey: ["order", orderId],
     queryFn: () => getOrderDetails({ data: { orderNumber: orderId } }),
   });
+
+  const cancelMutation = useMutation({
+    mutationFn: () => cancelOwnOrder({ data: { orderId: order.id, reason: reason.trim() || undefined } }),
+    onSuccess: async () => {
+      toast.success("Your order has been cancelled.");
+      setReason("");
+      await queryClient.invalidateQueries({ queryKey: ["order", orderId] });
+      await queryClient.invalidateQueries({ queryKey: ["orders"] });
+    },
+    onError: (err: any) => toast.error(err?.message || "Could not cancel this order."),
+  });
+
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -71,6 +102,62 @@ function OrderDetailsPage() {
               <p className="font-bold">{new Date(order.created_at || "").toLocaleDateString()}</p>
             </div>
           </div>
+
+          {CANCELLABLE.includes(order.status) && (
+            <div className="rounded-2xl border border-border/40 bg-background/20 p-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 className="font-serif text-lg">Need to cancel this order?</h3>
+                <p className="text-sm text-muted-foreground italic">
+                  You can cancel while the order has not been dispatched. Reserved stock will be released.
+                </p>
+              </div>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-destructive/40 text-destructive hover:bg-destructive/10 transition-all text-[10px] uppercase tracking-widest font-bold"
+                  >
+                    <XCircle className="h-4 w-4" />
+                    Cancel Order
+                  </button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Cancel order #{order.order_number}?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This cannot be undone. Our team will be notified in the admin dashboard.
+                      If you already paid, we will contact you about a refund.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                      Reason (optional)
+                    </label>
+                    <Textarea
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      placeholder="Let us know why you're cancelling"
+                      maxLength={500}
+                    />
+                  </div>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Keep Order</AlertDialogCancel>
+                    <AlertDialogAction
+                      disabled={cancelMutation.isPending}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        cancelMutation.mutate();
+                      }}
+                    >
+                      {cancelMutation.isPending ? "Cancelling..." : "Confirm Cancellation"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          )}
+
+
 
           {/* Items Table */}
           <div className="rounded-2xl border border-border/40 bg-background/20 overflow-hidden">

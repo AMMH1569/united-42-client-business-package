@@ -486,7 +486,7 @@ export const getAdminOrders = createServerFn({ method: "GET" })
   }).optional().parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
-    let query = context.supabase.from("orders").select("*, order_items(*), profiles(full_name, phone, email), payments(*, payment_proofs(*))");
+    let query = context.supabase.from("orders").select("*, order_items(*), profiles(full_name, phone, email), payments(*, payment_proofs(*)), order_status_history(status, previous_status, notes, created_by, created_at)");
     
     if (data?.status) query = query.eq("status", data.status);
     if (data?.search) query = query.or(`order_number.ilike.%${data.search}%,customer_email.ilike.%${data.search}%`);

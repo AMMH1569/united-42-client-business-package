@@ -1526,6 +1526,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_own_order: {
+        Args: { p_order_id: string; p_reason?: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

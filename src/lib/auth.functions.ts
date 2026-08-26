@@ -178,6 +178,22 @@ export const getOrderDetails = createServerFn({ method: "GET" })
     return data;
   });
 
+export const cancelOwnOrder = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({
+    orderId: z.string().uuid(),
+    reason: z.string().max(500).optional(),
+  }).parse(data))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data: input, context }) => {
+    const { error } = await context.supabase.rpc('cancel_own_order' as any, {
+      p_order_id: input.orderId,
+      p_reason: input.reason ?? null,
+    } as any);
+
+    if (error) throw new Error(error.message);
+    return { success: true };
+  });
+
 // --- Wishlist ---
 
 export const getWishlist = createServerFn({ method: "GET" })
