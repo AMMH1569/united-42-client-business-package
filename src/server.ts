@@ -1,3 +1,4 @@
+import "./lib/process-abort-guard";
 import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";

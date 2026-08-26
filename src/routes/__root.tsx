@@ -17,7 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AIAssistant } from "@/components/AIAssistant";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { isClientAbortError, reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
@@ -42,11 +42,19 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
-  console.error(error);
   const router = useRouter();
+  const isClientAbort = isClientAbortError(error);
+
   useEffect(() => {
+    if (isClientAbort) {
+      reset();
+      return;
+    }
+    console.error(error);
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
+  }, [error, isClientAbort, reset]);
+
+  if (isClientAbort) return null;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
