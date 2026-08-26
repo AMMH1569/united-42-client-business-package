@@ -78,7 +78,78 @@ export const updateKBZPaySettings = createServerFn({ method: "POST" })
     return result.data;
   });
 
+const bankSchema = z.object({
+  bank_name: z.string().nullable().optional(),
+  account_name: z.string().nullable().optional(),
+  account_number: z.string().nullable().optional(),
+  branch: z.string().nullable().optional(),
+  instructions: z.string().nullable().optional(),
+  is_active: z.boolean().default(true),
+});
+
+export const getBankTransferSettings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("admin_settings" as any)
+      .select("value")
+      .eq("key", "bank_transfer")
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    return ((data as any)?.value ?? null) as z.infer<typeof bankSchema> | null;
+  });
+
+export const updateBankTransferSettings = createServerFn({ method: "POST" })
+  .inputValidator((data) => bankSchema.parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data: input, context }) => {
+    const { error } = await context.supabase
+      .from("admin_settings" as any)
+      .upsert({
+        key: "bank_transfer",
+        value: input,
+        updated_at: new Date().toISOString(),
+        updated_by: context.userId,
+      } as any);
+
+    if (error) throw new Error(error.message);
+    return input;
+  });
+
+/**
+ * Payment details the store owner wants customers to pay into.
+ * Only returned to admins or to customers who actually have an order.
+ */
+export const getOwnerPaymentDetails = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { count } = await context.supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", context.userId);
+
+    const { data: isAdminRows } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId)
+      .eq("role", "admin");
+
+    const isAdmin = (isAdminRows?.length ?? 0) > 0;
+    if (!isAdmin && !count) return { kbz: null, bank: null };
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const [{ data: kbz }, { data: bankRow }] = await Promise.all([
+      supabaseAdmin.from("kbz_pay_settings").select("*").eq("is_active", true).maybeSingle(),
+      supabaseAdmin.from("admin_settings" as any).select("value").eq("key", "bank_transfer").maybeSingle(),
+    ]);
+
+    return { kbz: kbz ?? null, bank: ((bankRow as any)?.value ?? null) };
+  });
+
 // --- Payments ---
+
 
 export const getPaymentDetails = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ orderId: z.string() }).parse(data))
