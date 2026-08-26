@@ -77,8 +77,11 @@ function AuthPage() {
 
   const handleGoogleLogin = async () => {
     try {
+      try {
+        sessionStorage.setItem("post_auth_redirect", search.redirect || "/account");
+      } catch {}
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: `${window.location.origin}/auth/callback`,
+        redirect_uri: window.location.origin,
       });
       if (result.error) throw result.error;
       if (!("redirected" in result) || !result.redirected) {
