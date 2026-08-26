@@ -186,6 +186,22 @@ function AdminOrders() {
                       </td>
                       <td className="px-6 py-4">
                         {getStatusBadge(order.status)}
+                        {order.status === "cancelled" && (() => {
+                          const entry = (order.order_status_history || [])
+                            .filter((h: any) => h.status === "cancelled")
+                            .sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0];
+                          const byCustomer = entry && order.user_id && entry.created_by === order.user_id;
+                          return (
+                            <div className="mt-1 space-y-0.5">
+                              <p className="text-[10px] font-bold uppercase tracking-wider text-destructive">
+                                {byCustomer ? "Cancelled by customer" : "Cancelled by admin"}
+                              </p>
+                              {entry?.notes && (
+                                <p className="text-[10px] text-muted-foreground italic max-w-[200px]">"{entry.notes}"</p>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="px-6 py-4">
                         <Badge variant="secondary" className="capitalize text-[10px] px-2 py-0">
