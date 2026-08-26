@@ -42,6 +42,7 @@ const sidebarItems = [
   { label: "AI Knowledge", icon: DbIcon, href: "/admin/knowledge" },
 
   { label: "Profile", icon: Users, href: "/admin/profile" },
+  { label: "Payment Details", icon: CreditCard, href: "/admin/settings/kbz-pay" },
   { label: "Settings", icon: Settings, href: "/admin/settings" },
 ];
 
