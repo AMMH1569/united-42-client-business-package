@@ -1,6 +1,6 @@
 import { useSuspenseQuery, useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { getKBZPaySettings, updateKBZPaySettings } from "@/lib/payments.functions";
+import { getKBZPaySettings, updateKBZPaySettings, getBankTransferSettings, updateBankTransferSettings } from "@/lib/payments.functions";
 import { 
   Save, 
   Settings, 
@@ -27,6 +27,10 @@ export const Route = createFileRoute("/_authenticated/admin/settings/kbz-pay")({
       queryKey: ["admin-kbz-settings"],
       queryFn: () => getKBZPaySettings(),
     });
+    await context.queryClient.ensureQueryData({
+      queryKey: ["admin-bank-settings"],
+      queryFn: () => getBankTransferSettings(),
+    });
   },
   head: () => ({
     meta: [{ title: "KBZ Pay Settings | Admin | UNITED 42" }],
@@ -39,6 +43,34 @@ function KBZPaySettingsPage() {
     queryKey: ["admin-kbz-settings"],
     queryFn: () => getKBZPaySettings(),
   });
+
+  const { data: initialBank, refetch: refetchBank } = useSuspenseQuery({
+    queryKey: ["admin-bank-settings"],
+    queryFn: () => getBankTransferSettings(),
+  });
+
+  const [bankData, setBankData] = useState({
+    bank_name: initialBank?.bank_name || "",
+    account_name: initialBank?.account_name || "",
+    account_number: initialBank?.account_number || "",
+    branch: initialBank?.branch || "",
+    instructions: initialBank?.instructions || "",
+    is_active: initialBank?.is_active ?? true,
+  });
+
+  const bankMutation = useMutation({
+    mutationFn: (data: any) => updateBankTransferSettings({ data }),
+    onSuccess: () => {
+      toast.success("Bank transfer details updated");
+      refetchBank();
+    },
+    onError: (error: any) => toast.error(error.message || "Failed to update bank details"),
+  });
+
+  const handleBankChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setBankData((prev) => ({ ...prev, [name]: value }));
+  };
 
   const [formData, setFormData] = useState({
     merchant_name: initialData?.merchant_name || "",
@@ -204,6 +236,58 @@ function KBZPaySettingsPage() {
                   />
                 </div>
               </div>
+            </div>
+          </div>
+
+          <div className="p-8 rounded-2xl border border-border/40 bg-card/20 backdrop-blur-sm space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-serif text-xl">Bank Transfer Details</h3>
+                <p className="text-xs text-muted-foreground italic">Shown to customers on the final checkout step</p>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="bank_active"
+                  checked={bankData.is_active}
+                  onCheckedChange={(checked) => setBankData((prev) => ({ ...prev, is_active: checked }))}
+                />
+                <Label htmlFor="bank_active" className="text-xs font-bold uppercase tracking-widest cursor-pointer">
+                  {bankData.is_active ? "Active" : "Inactive"}
+                </Label>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Bank Name</label>
+                <Input name="bank_name" value={bankData.bank_name} onChange={handleBankChange} placeholder="e.g., KBZ Bank" className="h-12 bg-background/50 border-border/40" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Account Name</label>
+                <Input name="account_name" value={bankData.account_name} onChange={handleBankChange} className="h-12 bg-background/50 border-border/40" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Account Number</label>
+                <Input name="account_number" value={bankData.account_number} onChange={handleBankChange} className="h-12 bg-background/50 border-border/40" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Branch</label>
+                <Input name="branch" value={bankData.branch} onChange={handleBankChange} className="h-12 bg-background/50 border-border/40" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Instructions</label>
+              <Textarea name="instructions" value={bankData.instructions} onChange={handleBankChange} placeholder="Transfer steps for the customer..." className="min-h-[100px] bg-background/50 border-border/40" />
+            </div>
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                onClick={() => bankMutation.mutate(bankData)}
+                disabled={bankMutation.isPending}
+                className="h-12 min-w-[180px] text-xs font-bold uppercase tracking-widest rounded-xl"
+              >
+                {bankMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                Save Bank Details
+              </Button>
             </div>
           </div>
 
