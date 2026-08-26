@@ -80,7 +80,7 @@ function OrdersListPage() {
                 <div className="flex-1 min-w-[200px] space-y-2">
                   <div className="flex items-center gap-2 text-accent/60">
                     <TrendingUp className="h-3 w-3" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">Rate: $1 = {formatMMK(Number(order.usd_mmk_rate || 0))} MMK</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest">Rate: $1 = {formatMMK(Number(order.usd_mmk_rate || 0))}</span>
                   </div>
                   <div className="flex items-center gap-4">
                     <div>

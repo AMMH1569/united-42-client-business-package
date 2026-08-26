@@ -78,12 +78,12 @@ function SuccessPage() {
         </div>
         <div className="flex justify-between items-center text-sm">
           <span className="text-muted-foreground">Exchange Rate Snapshot</span>
-          <span className="text-accent font-bold">$1 = {formatMMK(order.usd_mmk_rate)} MMK</span>
+          <span className="text-accent font-bold">$1 = {formatMMK(order.usd_mmk_rate)}</span>
         </div>
         <div className="flex justify-between items-center p-4 bg-accent/5 rounded-lg border border-accent/20">
           <div>
             <span className="block font-bold text-accent uppercase tracking-widest text-[10px] mb-1">MMK Total to Pay</span>
-            <span className="font-serif text-3xl text-accent font-bold">{formatMMK(order.total_amount_mmk)} MMK</span>
+            <span className="font-serif text-3xl text-accent font-bold">{formatMMK(order.total_amount_mmk)}</span>
           </div>
         </div>
       </div>
@@ -94,7 +94,7 @@ function SuccessPage() {
           <p className="text-sm">To complete your purchase, please follow these steps:</p>
           <ol className="list-decimal list-inside text-sm space-y-3 text-muted-foreground">
             <li>Open your <span className="text-primary font-bold">KBZ Pay</span> app</li>
-            <li>Transfer <span className="text-accent font-bold">{formatMMK(order.total_amount_mmk)} MMK</span> to our merchant account</li>
+            <li>Transfer <span className="text-accent font-bold">{formatMMK(order.total_amount_mmk)}</span> to our merchant account</li>
             <li>Take a <span className="text-primary">screenshot</span> of the successful transaction</li>
              {/* Placeholder until order history or a dedicated payment page exists */}
              <li>Go to <Link to="/account" className="text-accent underline decoration-accent/30 hover:decoration-accent transition-all">Order History</Link> to upload your proof of payment</li>

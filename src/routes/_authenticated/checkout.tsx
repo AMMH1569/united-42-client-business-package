@@ -569,12 +569,12 @@ function CheckoutPage() {
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Exchange Rate</span>
-                  <span>$1 = {formatMMK(rate)} MMK</span>
+                  <span>$1 = {formatMMK(rate)}</span>
                 </div>
                 <div className="flex justify-between items-center p-4 bg-accent/5 rounded-xl border border-accent/20 my-4">
                   <div>
                     <span className="block text-[10px] font-bold text-accent uppercase tracking-[0.2em] mb-1">MMK Equivalent</span>
-                    <span className="text-2xl font-serif text-accent font-bold">{formatMMK((cart?.total ?? 0) * rate)} MMK</span>
+                    <span className="text-2xl font-serif text-accent font-bold">{formatMMK((cart?.total ?? 0) * rate)}</span>
                   </div>
                 </div>
                 

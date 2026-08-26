@@ -125,7 +125,7 @@ function OrderDetailsPage() {
                 <div>
                   <div className="flex items-center gap-2 text-accent">
                     <TrendingUp className="h-3 w-3" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">Rate: $1 = {formatMMK(Number(order.usd_mmk_rate || 0))} MMK</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest">Rate: $1 = {formatMMK(Number(order.usd_mmk_rate || 0))}</span>
                   </div>
                   <span className="text-lg font-serif">Total Amount Paid</span>
                 </div>
@@ -239,7 +239,7 @@ function OrderDetailsPage() {
               </div>
               <div className="flex justify-between items-center text-sm">
                 <span className="text-muted-foreground italic">Exchange Rate</span>
-                <span className="font-bold">$1 = {formatMMK(Number(order.usd_mmk_rate || 0))} MMK</span>
+                <span className="font-bold">$1 = {formatMMK(Number(order.usd_mmk_rate || 0))}</span>
               </div>
 
               {order.payments?.length > 0 && (
