@@ -1,25 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { PaymentProofUpload } from "@/components/commerce/PaymentProofUpload";
-import { createServerFn } from "@tanstack/react-start";
-import { supabase } from "@/integrations/supabase/client";
 import { formatMMK } from "@/lib/commerce.server";
 import { getKBZPaySettings } from "@/lib/payments.functions";
-import { z } from "zod";
+import { getOrderById } from "@/lib/order-lookup.functions";
 import { ArrowRight, ShoppingBag } from "lucide-react";
-
-const getOrderById = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.string().parse(data))
-  .handler(async ({ data: orderNumber }) => {
-    const { data, error } = await supabase
-      .from("orders")
-      .select("*, payments(*)")
-      .eq("order_number", orderNumber)
-      .single();
-    
-    if (error) throw new Error(error.message);
-    return data as any; // Cast to any because the relationship might not be fully typed in types.ts for auto-select
-  });
 
 export const Route = createFileRoute("/_authenticated/checkout/success/$orderId")({
   head: ({ params }) => ({
