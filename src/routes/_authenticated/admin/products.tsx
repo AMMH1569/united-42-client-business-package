@@ -355,13 +355,17 @@ function AdminProducts() {
                           </div>
                         )}
                       </div>
-                      <Input
-                        placeholder={index === 0 ? "Main image URL" : `Image URL ${index + 1}`}
-                        value={url}
-                        onChange={(e) =>
-                          setImageUrls((prev) => prev.map((u, i) => (i === index ? e.target.value : u)))
+                      <ImageUploadButton
+                        folder="products"
+                        onUploaded={(newUrl) =>
+                          setImageUrls((prev) => prev.map((u, i) => (i === index ? newUrl : u)))
                         }
                       />
+                      {index === 0 && (
+                        <span className="w-12 flex-shrink-0 text-center text-[9px] uppercase tracking-widest text-muted-foreground">
+                          Main
+                        </span>
+                      )}
                       <Button
                         type="button"
                         variant="ghost"
