@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCart } from "@/lib/cart.functions";
 import { getCurrentExchangeRate, formatMMK } from "@/lib/commerce.server";
 import { getProfile } from "@/lib/auth.functions";
@@ -23,7 +23,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { AddAddressDialog } from "@/components/account/AddAddressDialog";
 import { LocationMap } from "@/components/checkout/LocationMap";
 import { PaymentProofUpload } from "@/components/commerce/PaymentProofUpload";
-import { ensureOrderPayment } from "@/lib/payments.functions";
+import { ensureOrderPayment, getOwnerPaymentDetails } from "@/lib/payments.functions";
 
 export const Route = createFileRoute("/_authenticated/checkout")({
   loader: async ({ context }) => {
@@ -540,6 +540,97 @@ function CheckoutPage() {
                         total amount via {paymentMethod === "kbz_pay" ? "KBZ Pay" : "Bank Transfer"}, then upload your
                         screenshot below.
                       </p>
+
+                      <div className="rounded-2xl border border-accent/30 bg-accent/5 p-6 space-y-4">
+                        <h3 className="font-serif text-xl text-accent">
+                          {paymentMethod === "kbz_pay" ? "KBZ Pay Details" : "Bank Transfer Details"}
+                        </h3>
+                        {paymentMethod === "kbz_pay" ? (
+                          ownerPayment?.kbz ? (
+                            <div className="grid gap-6 md:grid-cols-[1fr_auto] items-start">
+                              <dl className="space-y-3 text-sm">
+                                {(ownerPayment.kbz as any).account_name && (
+                                  <div className="flex justify-between gap-6">
+                                    <dt className="text-muted-foreground uppercase text-[10px] tracking-widest">Account Name</dt>
+                                    <dd className="font-bold">{(ownerPayment.kbz as any).account_name}</dd>
+                                  </div>
+                                )}
+                                {(ownerPayment.kbz as any).phone_number && (
+                                  <div className="flex justify-between gap-6">
+                                    <dt className="text-muted-foreground uppercase text-[10px] tracking-widest">KBZ Pay Number</dt>
+                                    <dd className="font-bold">{(ownerPayment.kbz as any).phone_number}</dd>
+                                  </div>
+                                )}
+                                {(ownerPayment.kbz as any).account_number && (
+                                  <div className="flex justify-between gap-6">
+                                    <dt className="text-muted-foreground uppercase text-[10px] tracking-widest">Account Number</dt>
+                                    <dd className="font-bold">{(ownerPayment.kbz as any).account_number}</dd>
+                                  </div>
+                                )}
+                                {(ownerPayment.kbz as any).merchant_name && (
+                                  <div className="flex justify-between gap-6">
+                                    <dt className="text-muted-foreground uppercase text-[10px] tracking-widest">Merchant</dt>
+                                    <dd className="font-bold">{(ownerPayment.kbz as any).merchant_name}</dd>
+                                  </div>
+                                )}
+                                {(ownerPayment.kbz as any).instructions && (
+                                  <p className="text-xs text-muted-foreground whitespace-pre-line pt-2">
+                                    {(ownerPayment.kbz as any).instructions}
+                                  </p>
+                                )}
+                              </dl>
+                              {(ownerPayment.kbz as any).qr_code_url && (
+                                <img
+                                  src={(ownerPayment.kbz as any).qr_code_url}
+                                  alt="KBZ Pay QR code for UNITED 42"
+                                  loading="lazy"
+                                  className="h-40 w-40 rounded-xl border border-border/40 object-contain bg-background p-2"
+                                />
+                              )}
+                            </div>
+                          ) : (
+                            <p className="text-sm text-muted-foreground italic">
+                              Payment details are not configured yet. Please contact us for payment instructions.
+                            </p>
+                          )
+                        ) : ownerPayment?.bank ? (
+                          <dl className="space-y-3 text-sm">
+                            {(ownerPayment.bank as any).bank_name && (
+                              <div className="flex justify-between gap-6">
+                                <dt className="text-muted-foreground uppercase text-[10px] tracking-widest">Bank</dt>
+                                <dd className="font-bold">{(ownerPayment.bank as any).bank_name}</dd>
+                              </div>
+                            )}
+                            {(ownerPayment.bank as any).account_name && (
+                              <div className="flex justify-between gap-6">
+                                <dt className="text-muted-foreground uppercase text-[10px] tracking-widest">Account Name</dt>
+                                <dd className="font-bold">{(ownerPayment.bank as any).account_name}</dd>
+                              </div>
+                            )}
+                            {(ownerPayment.bank as any).account_number && (
+                              <div className="flex justify-between gap-6">
+                                <dt className="text-muted-foreground uppercase text-[10px] tracking-widest">Account Number</dt>
+                                <dd className="font-bold">{(ownerPayment.bank as any).account_number}</dd>
+                              </div>
+                            )}
+                            {(ownerPayment.bank as any).branch && (
+                              <div className="flex justify-between gap-6">
+                                <dt className="text-muted-foreground uppercase text-[10px] tracking-widest">Branch</dt>
+                                <dd className="font-bold">{(ownerPayment.bank as any).branch}</dd>
+                              </div>
+                            )}
+                            {(ownerPayment.bank as any).instructions && (
+                              <p className="text-xs text-muted-foreground whitespace-pre-line pt-2">
+                                {(ownerPayment.bank as any).instructions}
+                              </p>
+                            )}
+                          </dl>
+                        ) : (
+                          <p className="text-sm text-muted-foreground italic">
+                            Bank transfer details are not configured yet. Please contact us for payment instructions.
+                          </p>
+                        )}
+                      </div>
 
                       <PaymentProofUpload
                         paymentId={placedOrder.paymentId}
