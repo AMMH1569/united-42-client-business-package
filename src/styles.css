@@ -178,7 +178,7 @@
     position: fixed;
     inset: 0;
     z-index: -1;
-    background-color: oklch(0.16 0.008 250); /* Graphite base */
+    background-color: oklch(0.985 0.002 90); /* Warm white base */
     overflow: hidden;
   }
 
@@ -188,9 +188,9 @@
     width: 200%;
     height: 200%;
     background-image: 
-      radial-gradient(circle at 50% 50%, oklch(0.78 0.09 88 / 0.025), transparent 60%),
-      radial-gradient(circle at 20% 30%, oklch(0.78 0.09 88 / 0.015), transparent 40%),
-      radial-gradient(circle at 80% 70%, oklch(0.78 0.09 88 / 0.015), transparent 40%);
+      radial-gradient(circle at 50% 50%, oklch(0.78 0.09 88 / 0.06), transparent 60%),
+      radial-gradient(circle at 20% 30%, oklch(0.78 0.09 88 / 0.04), transparent 40%),
+      radial-gradient(circle at 80% 70%, oklch(0.78 0.09 88 / 0.04), transparent 40%);
     filter: blur(80px);
     opacity: 0.6;
     animation: atmospheric-drift 25s ease-in-out infinite alternate;
@@ -202,9 +202,9 @@
     background: linear-gradient(
       115deg,
       transparent 20%,
-      oklch(0.78 0.09 88 / 0.025) 40%,
+      oklch(0.78 0.09 88 / 0.05) 40%,
       transparent 50%,
-      oklch(0.78 0.09 88 / 0.015) 60%,
+      oklch(0.78 0.09 88 / 0.03) 60%,
       transparent 80%
     );
     background-size: 200% 200%;
@@ -214,16 +214,16 @@
   .premium-bg-particles {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(oklch(0.78 0.09 88 / 0.10) 1px, transparent 1px);
+    background-image: radial-gradient(oklch(0.64 0.11 85 / 0.14) 1px, transparent 1px);
     background-size: 80px 80px;
-    opacity: 0.2;
+    opacity: 0.25;
     animation: particle-drift 30s linear infinite;
   }
 
   .premium-bg-vignette {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 50% 50%, transparent 20%, oklch(0.1 0.008 250 / 0.45) 100%);
+    background: radial-gradient(circle at 50% 50%, transparent 30%, oklch(1 0 0 / 0.5) 100%);
     pointer-events: none;
   }
 
