@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { adminPasswordLogin } from "@/lib/admin-login.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,46 +15,32 @@ export const Route = createFileRoute("/admin/login")({
 });
 
 function AdminLoginPage() {
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const login = useServerFn(adminPasswordLogin);
 
   const handleAdminAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
+      const result = await login({ data: { password } });
+
+      if (!result.ok) {
+        throw new Error("Invalid admin password.");
+      }
+
+      const { error } = await supabase.auth.setSession({
+        access_token: result.access_token,
+        refresh_token: result.refresh_token,
       });
-      
+
       if (error) {
-        throw new Error("Invalid admin credentials. Please check your email and password.");
+        throw new Error("Could not start the admin session. Please try again.");
       }
 
-      // Check for admin role using the user_roles table
-      const { data: roles, error: rolesError } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", data.user.id);
-
-      if (rolesError) {
-        await supabase.auth.signOut();
-        throw new Error("Invalid admin credentials. Please check your email and password.");
-      }
-
-      const isAdmin = roles?.some(r => r.role === "admin");
-
-      if (!isAdmin) {
-        // Sign out if not admin to prevent regular users from accessing admin routes
-        await supabase.auth.signOut();
-        throw new Error("Invalid admin credentials. Please check your email and password.");
-      }
-      
-      console.log("Admin auth successful, navigating to /admin/dashboard");
       toast.success("Admin access granted");
       navigate({ to: "/admin/dashboard" });
     } catch (error: any) {
@@ -78,18 +66,7 @@ function AdminLoginPage() {
         </CardHeader>
         <CardContent className="space-y-4 font-sans">
           <form onSubmit={handleAdminAuth} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="admin-email">Admin Email</Label>
-              <Input
-                id="admin-email"
-                type="email"
-                autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="bg-background/50 border-border/40"
-              />
-            </div>
+
             <div className="space-y-2">
               <Label htmlFor="password">Admin Password</Label>
               <div className="relative">
