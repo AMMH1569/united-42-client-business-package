@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ChangePasswordCard } from "@/components/account/ChangePasswordCard";
+import { TwoFactorCard } from "@/components/account/TwoFactorCard";
 
 export const Route = createFileRoute("/_authenticated/account/settings")({
   component: AccountSettingsPage,
