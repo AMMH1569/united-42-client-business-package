@@ -1,4 +1,4 @@
-import "./lib/process-abort-guard";
+import { isClientDisconnect } from "./lib/process-abort-guard";
 import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
@@ -52,6 +52,12 @@ export default {
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
+      // Node raises `Error: aborted` when a browser closes its request socket
+      // during SSR. It is expected transport cancellation, not an application
+      // failure, so do not log it as a 500 or replace the page with an error UI.
+      if (isClientDisconnect(error) || request.signal.aborted) {
+        return new Response(null, { status: 499 });
+      }
       console.error(error);
       return new Response(renderErrorPage(), {
         status: 500,
