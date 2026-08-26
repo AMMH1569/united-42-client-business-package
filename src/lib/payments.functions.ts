@@ -259,8 +259,32 @@ export const adminProcessPayment = createServerFn({ method: "POST" })
 
     if (historyError) throw new Error(historyError.message);
 
+    // 5. Notify the customer (never fails the verification)
+    try {
+      const { data: order } = await context.supabase
+        .from('orders')
+        .select('order_number, customer_email, customer_name')
+        .eq('id', payment.order_id)
+        .maybeSingle();
+
+      if (order?.customer_email) {
+        const { sendPaymentResultEmail } = await import("./email.server");
+        await sendPaymentResultEmail({
+          to: order.customer_email,
+          customerName: order.customer_name,
+          orderNumber: order.order_number,
+          orderId: payment.order_id,
+          confirmed: input.status === 'confirmed',
+          notes: input.notes ?? null,
+        });
+      }
+    } catch (err) {
+      console.error("[email] payment result notification failed:", err);
+    }
+
     return { success: true };
   });
+
 
 // Ensure a payment record exists for an order (customer, after placing order)
 export const ensureOrderPayment = createServerFn({ method: "POST" })

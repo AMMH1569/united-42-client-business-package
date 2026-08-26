@@ -135,5 +135,30 @@ export const createOrder = createServerFn({ method: "POST" })
     // 6. Clear Cart
     await context.supabase.from("cart_items").delete().eq("cart_id", cart.id);
 
+    // 7. Order confirmation email (never fails the order)
+    try {
+      const recipient = context.claims.email as string | undefined;
+      if (recipient) {
+        const { sendOrderConfirmationEmail } = await import("./email.server");
+        await sendOrderConfirmationEmail({
+          to: recipient,
+          customerName: userProfile?.full_name ?? null,
+          orderNumber,
+          orderId: order.id,
+          totalUsd: totalUsd,
+          totalMmk: totalUsd * rate,
+          paymentMethod: data.paymentMethod === "kbz_pay" ? "KBZ Pay" : "Bank Transfer",
+          items: validatedItems.map((i: any) => ({
+            product_name: i.name,
+            quantity: i.quantity,
+            total_price_usd: i.subtotal,
+          })),
+        });
+      }
+    } catch (err) {
+      console.error("[email] order confirmation failed:", err);
+    }
+
     return { orderId: order.id, orderNumber, id: order.id };
   });
+
