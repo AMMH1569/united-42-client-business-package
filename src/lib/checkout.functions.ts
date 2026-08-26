@@ -19,7 +19,7 @@ export const getAddresses = createServerFn({ method: "GET" })
   });
 
 export const createOrder = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
+  .validator(z.object({
     addressId: z.string(),
     paymentMethod: z.enum(["kbz_pay", "bank_transfer"]),
     latitude: z.number().optional(),

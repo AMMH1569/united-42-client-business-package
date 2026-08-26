@@ -20,7 +20,7 @@ export const getExchangeRateHistory = createServerFn({ method: "GET" })
   });
 
 export const createExchangeRate = createServerFn({ method: "POST" })
-  .inputValidator((data) => rateSchema.parse(data))
+  .validator((data) => rateSchema.parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { data: newRate, error } = await context.supabase

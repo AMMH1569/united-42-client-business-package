@@ -47,12 +47,12 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
   useEffect(() => {
     if (isClientAbort) {
-      reset();
+      void router.invalidate().finally(reset);
       return;
     }
     console.error(error);
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error, isClientAbort, reset]);
+  }, [error, isClientAbort, reset, router]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">

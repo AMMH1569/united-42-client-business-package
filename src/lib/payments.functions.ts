@@ -40,7 +40,7 @@ export const getKBZPaySettings = createServerFn({ method: "GET" })
 
 
 export const updateKBZPaySettings = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({
+  .validator((data) => z.object({
     merchant_name: z.string().nullable().optional(),
     merchant_id: z.string().nullable().optional(),
     account_name: z.string().nullable().optional(),
@@ -101,7 +101,7 @@ export const getBankTransferSettings = createServerFn({ method: "GET" })
   });
 
 export const updateBankTransferSettings = createServerFn({ method: "POST" })
-  .inputValidator((data) => bankSchema.parse(data))
+  .validator((data) => bankSchema.parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data: input, context }) => {
     const { error } = await context.supabase
@@ -152,7 +152,7 @@ export const getOwnerPaymentDetails = createServerFn({ method: "GET" })
 
 
 export const getPaymentDetails = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ orderId: z.string() }).parse(data))
+  .validator((data) => z.object({ orderId: z.string() }).parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: input, context }) => {
     const { data, error } = await context.supabase
@@ -169,7 +169,7 @@ export const getPaymentDetails = createServerFn({ method: "GET" })
   });
 
 export const submitPaymentProof = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({
+  .validator((data) => z.object({
     paymentId: z.string(),
     orderId: z.string(),
     fileUrl: z.string(),
@@ -227,7 +227,7 @@ export const adminGetPendingPayments = createServerFn({ method: "GET" })
 
 // Signed URL for a private payment proof (admin only)
 export const adminGetProofSignedUrl = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({ path: z.string().min(1) }).parse(data))
+  .validator((data) => z.object({ path: z.string().min(1) }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data: input, context }) => {
     // Accept either a raw storage path or a stored public/absolute URL
@@ -248,7 +248,7 @@ export const adminGetProofSignedUrl = createServerFn({ method: "POST" })
 
 // Admin-only edit of legitimate payment information
 export const adminUpdatePaymentInfo = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({
+  .validator((data) => z.object({
     paymentId: z.string().uuid(),
     method: z.string().min(1).optional(),
     amount: z.number().nonnegative().optional(),
@@ -274,7 +274,7 @@ export const adminUpdatePaymentInfo = createServerFn({ method: "POST" })
 
 
 export const adminProcessPayment = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({
+  .validator((data) => z.object({
     paymentId: z.string(),
     status: z.enum(['confirmed', 'rejected']),
     notes: z.string().optional(),
@@ -359,7 +359,7 @@ export const adminProcessPayment = createServerFn({ method: "POST" })
 
 // Ensure a payment record exists for an order (customer, after placing order)
 export const ensureOrderPayment = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({ orderId: z.string().uuid() }).parse(data))
+  .validator((data) => z.object({ orderId: z.string().uuid() }).parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: input, context }) => {
     const { data: order, error: orderError } = await context.supabase
@@ -398,7 +398,7 @@ export const ensureOrderPayment = createServerFn({ method: "POST" })
 // --- Admin deletion ---
 
 export const adminDeletePayment = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({ paymentId: z.string().uuid() }).parse(data))
+  .validator((data) => z.object({ paymentId: z.string().uuid() }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data: input }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

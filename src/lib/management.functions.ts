@@ -97,7 +97,7 @@ export const getDashboardStats = createServerFn({ method: "GET" })
   });
 
 export const deleteArticle = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({ id: z.string() }).parse(data))
+  .validator((data: any) => z.object({ id: z.string() }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
@@ -110,7 +110,7 @@ export const deleteArticle = createServerFn({ method: "POST" })
   });
 
 export const deleteCollection = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({ id: z.string() }).parse(data))
+  .validator((data: any) => z.object({ id: z.string() }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
@@ -123,7 +123,7 @@ export const deleteCollection = createServerFn({ method: "POST" })
   });
 
 export const deletePromotion = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({ id: z.string() }).parse(data))
+  .validator((data: any) => z.object({ id: z.string() }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
@@ -137,7 +137,7 @@ export const deletePromotion = createServerFn({ method: "POST" })
 
 
 export const deleteProduct = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({ id: z.string() }).parse(data))
+  .validator((data: any) => z.object({ id: z.string() }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
@@ -150,7 +150,7 @@ export const deleteProduct = createServerFn({ method: "POST" })
   });
 
 export const createBrand = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     name: z.string().min(1),
     slug: z.string().min(1),
     description: z.string().optional(),
@@ -171,7 +171,7 @@ export const createBrand = createServerFn({ method: "POST" })
   });
 
 export const updateBrand = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     id: z.string().uuid(),
     data: z.record(z.any()),
   }).parse(data))
@@ -200,7 +200,7 @@ export const updateBrand = createServerFn({ method: "POST" })
   });
 
 export const createCategory = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     name: z.string().min(1),
     slug: z.string().min(1),
     description: z.string().optional(),
@@ -219,7 +219,7 @@ export const createCategory = createServerFn({ method: "POST" })
   });
 
 export const updateCategory = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     id: z.string().uuid(),
     data: z.record(z.any()),
   }).parse(data))
@@ -275,7 +275,7 @@ async function syncProductImages(supabase: any, productId: string, urls: string[
 }
 
 export const getProductImages = createServerFn({ method: "GET" })
-  .inputValidator((data: any) => z.object({ productId: z.string().uuid() }).parse(data))
+  .validator((data: any) => z.object({ productId: z.string().uuid() }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { data: images, error } = await context.supabase
@@ -290,7 +290,7 @@ export const getProductImages = createServerFn({ method: "GET" })
   });
 
 export const setProductImages = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     productId: z.string().uuid(),
     urls: z.array(z.string()).max(20),
   }).parse(data))
@@ -300,7 +300,7 @@ export const setProductImages = createServerFn({ method: "POST" })
   });
 
 export const createProduct = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     name: z.string().min(1),
     sku: z.string().min(1),
     description: z.string().optional(),
@@ -369,7 +369,7 @@ export const createProduct = createServerFn({ method: "POST" })
 
 
 export const updateProduct = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     id: z.string().uuid(),
     data: z.record(z.any()),
   }).parse(data))
@@ -437,7 +437,7 @@ export const getInventoryHistory = createServerFn({ method: "GET" })
   });
 
 export const adjustStock = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     productId: z.string(),
     quantity: z.number(),
     type: z.enum(["in", "out", "adjustment"]),
@@ -480,7 +480,7 @@ export const adjustStock = createServerFn({ method: "POST" })
 // --- Order Management ---
 
 export const getAdminOrders = createServerFn({ method: "GET" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     status: z.string().optional(),
     search: z.string().optional(),
   }).optional().parse(data))
@@ -497,7 +497,7 @@ export const getAdminOrders = createServerFn({ method: "GET" })
   });
 
 export const updateOrderStatus = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     orderId: z.string(),
     status: z.string(),
     notes: z.string().optional(),
@@ -587,7 +587,7 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
 // --- Customer Management ---
 
 export const getAdminCustomers = createServerFn({ method: "GET" })
-  .inputValidator((data: any) =>
+  .validator((data: any) =>
     z
       .object({
         page: z.number().int().min(1).max(100000).default(1),
@@ -656,7 +656,7 @@ export const getAdminCustomers = createServerFn({ method: "GET" })
 // --- Promotions Management ---
 
 export const createPromotion = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     title: z.string().min(1),
     description: z.string().optional(),
     image_url: z.string().optional(),
@@ -679,7 +679,7 @@ export const createPromotion = createServerFn({ method: "POST" })
   });
 
 export const updatePromotion = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     id: z.string(),
     data: z.record(z.any()),
   }).parse(data))
@@ -699,7 +699,7 @@ export const updatePromotion = createServerFn({ method: "POST" })
 // --- Collections Management ---
 
 export const createCollection = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     name: z.string().min(1),
     slug: z.string().min(1),
     description: z.string().optional(),
@@ -720,7 +720,7 @@ export const createCollection = createServerFn({ method: "POST" })
   });
 
 export const updateCollectionProducts = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     collectionId: z.string(),
     productIds: z.array(z.string()),
   }).parse(data))
@@ -753,7 +753,7 @@ export const updateCollectionProducts = createServerFn({ method: "POST" })
 // --- Articles Management ---
 
 export const createArticle = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     title: z.string().min(1),
     slug: z.string().min(1),
     content: z.string().optional(),
@@ -782,7 +782,7 @@ export const createArticle = createServerFn({ method: "POST" })
   });
 
 export const updateArticle = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     id: z.string(),
     data: z.record(z.any()),
   }).parse(data))
@@ -805,7 +805,7 @@ export const updateArticle = createServerFn({ method: "POST" })
   });
 
 export const deleteBrand = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({ id: z.string() }).parse(data))
+  .validator((data: any) => z.object({ id: z.string() }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
@@ -818,7 +818,7 @@ export const deleteBrand = createServerFn({ method: "POST" })
   });
 
 export const deleteCategory = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({ id: z.string() }).parse(data))
+  .validator((data: any) => z.object({ id: z.string() }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
@@ -834,7 +834,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
 // --- Order deletion (admin) ---
 
 export const deleteOrder = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({ orderId: z.string().uuid() }).parse(data))
+  .validator((data: any) => z.object({ orderId: z.string().uuid() }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data: input }) => {
     const { purgeOrders } = await import("./orders-admin.server");

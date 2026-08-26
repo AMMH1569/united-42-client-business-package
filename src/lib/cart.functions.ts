@@ -56,7 +56,7 @@ export const getOrCreateCart = createServerFn({ method: "GET" })
   });
 
 export const addToCart = createServerFn({ method: "POST" })
-  .inputValidator((data) => addToCartSchema.parse(data))
+  .validator((data) => addToCartSchema.parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const supabase = context.supabase;
@@ -175,7 +175,7 @@ export const getCart = createServerFn({ method: "GET" })
   });
 
 export const updateCartItem = createServerFn({ method: "POST" })
-  .inputValidator((data) => updateCartSchema.parse(data))
+  .validator((data) => updateCartSchema.parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const supabase = context.supabase;
@@ -205,7 +205,7 @@ export const updateCartItem = createServerFn({ method: "POST" })
   });
 
 export const removeFromCart = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.string().parse(data))
+  .validator((data) => z.string().parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: cartItemId, context }) => {
     const supabase = context.supabase;
