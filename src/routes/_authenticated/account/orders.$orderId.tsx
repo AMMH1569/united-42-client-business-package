@@ -72,6 +72,62 @@ function OrderDetailsPage() {
             </div>
           </div>
 
+          {CANCELLABLE.includes(order.status) && (
+            <div className="rounded-2xl border border-border/40 bg-background/20 p-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 className="font-serif text-lg">Need to cancel this order?</h3>
+                <p className="text-sm text-muted-foreground italic">
+                  You can cancel while the order has not been dispatched. Reserved stock will be released.
+                </p>
+              </div>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-destructive/40 text-destructive hover:bg-destructive/10 transition-all text-[10px] uppercase tracking-widest font-bold"
+                  >
+                    <XCircle className="h-4 w-4" />
+                    Cancel Order
+                  </button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Cancel order #{order.order_number}?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This cannot be undone. Our team will be notified in the admin dashboard.
+                      If you already paid, we will contact you about a refund.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                      Reason (optional)
+                    </label>
+                    <Textarea
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      placeholder="Let us know why you're cancelling"
+                      maxLength={500}
+                    />
+                  </div>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Keep Order</AlertDialogCancel>
+                    <AlertDialogAction
+                      disabled={cancelMutation.isPending}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        cancelMutation.mutate();
+                      }}
+                    >
+                      {cancelMutation.isPending ? "Cancelling..." : "Confirm Cancellation"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          )}
+
+
+
           {/* Items Table */}
           <div className="rounded-2xl border border-border/40 bg-background/20 overflow-hidden">
             <div className="p-6 border-b border-border/40 bg-background/40">
