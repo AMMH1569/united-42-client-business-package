@@ -108,6 +108,45 @@ function KBZPaySettingsPage() {
     setFormData(prev => ({ ...prev, is_active: checked }));
   };
 
+  const [isUploadingQr, setIsUploadingQr] = useState(false);
+
+  const handleQrUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please choose an image file");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be smaller than 5MB");
+      return;
+    }
+
+    setIsUploadingQr(true);
+    try {
+      const ext = file.name.split(".").pop() || "png";
+      const path = `kbz-qr/${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from("payment-assets")
+        .upload(path, file, { upsert: true, contentType: file.type });
+      if (uploadError) throw uploadError;
+
+      // Long-lived signed URL so customers can see the QR at checkout.
+      const { data: signed, error: signError } = await supabase.storage
+        .from("payment-assets")
+        .createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
+      if (signError || !signed?.signedUrl) throw signError || new Error("Could not create image link");
+
+      setFormData((prev) => ({ ...prev, qr_code_url: signed.signedUrl }));
+      toast.success("QR image uploaded — press Save Settings to publish");
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to upload image");
+    } finally {
+      setIsUploadingQr(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background pt-32 pb-20 px-4 md:px-8">
       <div className="max-w-4xl mx-auto">
