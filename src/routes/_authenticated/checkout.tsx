@@ -98,6 +98,13 @@ function CheckoutPage() {
     queryFn: () => getProfile(),
   });
 
+  const { data: ownerPayment } = useQuery({
+    queryKey: ["owner-payment-details"],
+    queryFn: () => getOwnerPaymentDetails(),
+    enabled: !!placedOrder,
+  });
+
+
   const handleCreateOrder = async () => {
     if (!selectedAddressId) {
       toast.error("Please select a delivery address");
