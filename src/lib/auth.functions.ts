@@ -206,7 +206,7 @@ export const getWishlist = createServerFn({ method: "GET" })
       .from('wishlist_items')
       .select(`
         *,
-        product:products (*, brands(*))
+        product:products (*, brands(*), images:product_images(*))
       `)
       .eq('wishlist_id', wishlist.id);
       
