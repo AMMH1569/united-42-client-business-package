@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogT
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ImageUploadField } from "@/components/admin/ImageUploadField";
 
 export const Route = createFileRoute("/_authenticated/admin/categories")({
   component: AdminCategories,
@@ -21,6 +22,7 @@ function AdminCategories() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<any>(null);
+  const [imageUrl, setImageUrl] = useState("");
 
   const { data: categories = [] } = useSuspenseQuery({
     queryKey: ["admin", "categories"],
@@ -69,7 +71,7 @@ function AdminCategories() {
       name: formData.get("name") as string,
       slug: (formData.get("slug") as string) || (formData.get("name") as string).toLowerCase().replace(/ /g, "-"),
       description: formData.get("description") as string,
-      image_url: formData.get("image_url") as string,
+      image_url: imageUrl,
     };
 
     if (editingCategory) {
@@ -88,10 +90,13 @@ function AdminCategories() {
         </div>
         <Dialog open={isDialogOpen} onOpenChange={(open) => {
           setIsDialogOpen(open);
-          if (!open) setEditingCategory(null);
+          if (!open) {
+            setEditingCategory(null);
+            setImageUrl("");
+          }
         }}>
           <DialogTrigger asChild>
-            <Button className="gap-2">
+            <Button className="gap-2" onClick={() => { setEditingCategory(null); setImageUrl(""); }}>
               <Plus className="h-4 w-4" /> Add Category
             </Button>
           </DialogTrigger>
@@ -110,10 +115,13 @@ function AdminCategories() {
                   <Input id="slug" name="slug" defaultValue={editingCategory?.slug} placeholder="auto-generated" />
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="image_url">Image URL</Label>
-                <Input id="image_url" name="image_url" defaultValue={editingCategory?.image_url} placeholder="https://..." />
-              </div>
+              <ImageUploadField
+                name="image_url"
+                label="Category Image"
+                folder="categories"
+                value={imageUrl}
+                onChange={setImageUrl}
+              />
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
                 <Textarea id="description" name="description" defaultValue={editingCategory?.description} className="min-h-[100px]" />
@@ -160,6 +168,7 @@ function AdminCategories() {
                       className="h-8 w-8"
                       onClick={() => {
                         setEditingCategory(category);
+                        setImageUrl(category.image_url || "");
                         setIsDialogOpen(true);
                       }}
                     >

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
+import { ImageUploadButton } from "@/components/admin/ImageUploadField";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -355,13 +356,17 @@ function AdminProducts() {
                           </div>
                         )}
                       </div>
-                      <Input
-                        placeholder={index === 0 ? "Main image URL" : `Image URL ${index + 1}`}
-                        value={url}
-                        onChange={(e) =>
-                          setImageUrls((prev) => prev.map((u, i) => (i === index ? e.target.value : u)))
+                      <ImageUploadButton
+                        folder="products"
+                        onUploaded={(newUrl) =>
+                          setImageUrls((prev) => prev.map((u, i) => (i === index ? newUrl : u)))
                         }
                       />
+                      {index === 0 && (
+                        <span className="w-12 flex-shrink-0 text-center text-[9px] uppercase tracking-widest text-muted-foreground">
+                          Main
+                        </span>
+                      )}
                       <Button
                         type="button"
                         variant="ghost"
