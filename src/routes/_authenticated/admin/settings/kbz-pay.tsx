@@ -211,17 +211,43 @@ function KBZPaySettingsPage() {
             <div className="p-8 rounded-2xl border border-border/40 bg-card/20 backdrop-blur-sm space-y-6">
               <h3 className="font-serif text-xl mb-4">Visuals & Guide</h3>
               <div className="space-y-4">
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                    <ImageIcon className="h-3 w-3" /> QR Code URL
+                    <ImageIcon className="h-3 w-3" /> QR Code Image
                   </label>
-                  <Input 
-                    name="qr_code_url"
-                    value={formData.qr_code_url}
-                    onChange={handleChange}
-                    placeholder="https://..."
-                    className="h-12 bg-background/50 border-border/40"
-                  />
+                  {formData.qr_code_url && (
+                    <img
+                      src={formData.qr_code_url}
+                      alt="KBZ Pay QR code"
+                      className="h-32 w-32 rounded-xl border border-border/40 object-cover"
+                    />
+                  )}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="relative inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl border border-border/40 bg-background/50 px-4 text-xs font-bold uppercase tracking-widest">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleQrUpload}
+                        disabled={isUploadingQr}
+                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                      />
+                      {isUploadingQr ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}
+                      {isUploadingQr ? "Uploading..." : formData.qr_code_url ? "Replace image" : "Choose image"}
+                    </label>
+                    {formData.qr_code_url && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => setFormData((prev) => ({ ...prev, qr_code_url: "" }))}
+                        className="h-12 text-xs font-bold uppercase tracking-widest"
+                      >
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-[11px] italic text-muted-foreground">
+                    Pick a photo or screenshot from your phone or computer. Remember to press Save Settings.
+                  </p>
                 </div>
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
