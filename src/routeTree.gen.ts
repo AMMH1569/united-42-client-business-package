@@ -33,6 +33,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated/cart'
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as ApiMediaRouteImport } from './routes/api/media'
 import { Route as ArticlesSlugRouteImport } from './routes/articles.$slug'
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
 import { Route as BrandsSlugRouteImport } from './routes/brands.$slug'
@@ -187,6 +188,11 @@ const AuthenticatedCheckoutRoute = AuthenticatedCheckoutRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/admin/login',
   path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMediaRoute = ApiMediaRouteImport.update({
+  id: '/api/media',
+  path: '/api/media',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
@@ -421,6 +427,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof AuthenticatedCartRoute
   '/checkout': typeof AuthenticatedCheckoutRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
+  '/api/media': typeof ApiMediaRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/brands/$slug': typeof BrandsSlugRoute
@@ -480,6 +487,7 @@ export interface FileRoutesByTo {
   '/cart': typeof AuthenticatedCartRoute
   '/checkout': typeof AuthenticatedCheckoutRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
+  '/api/media': typeof ApiMediaRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/brands/$slug': typeof BrandsSlugRoute
@@ -543,6 +551,7 @@ export interface FileRoutesById {
   '/_authenticated/cart': typeof AuthenticatedCartRoute
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
+  '/api/media': typeof ApiMediaRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/auth_/callback': typeof AuthCallbackRoute
   '/brands/$slug': typeof BrandsSlugRoute
@@ -606,6 +615,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/admin/login'
+    | '/api/media'
     | '/articles/$slug'
     | '/auth/callback'
     | '/brands/$slug'
@@ -665,6 +675,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/admin/login'
+    | '/api/media'
     | '/articles/$slug'
     | '/auth/callback'
     | '/brands/$slug'
@@ -727,6 +738,7 @@ export interface FileRouteTypes {
     | '/_authenticated/cart'
     | '/_authenticated/checkout'
     | '/admin/login'
+    | '/api/media'
     | '/articles/$slug'
     | '/auth_/callback'
     | '/brands/$slug'
@@ -786,6 +798,7 @@ export interface RootRouteChildren {
   UnauthorizedRoute: typeof UnauthorizedRoute
   WholesaleRoute: typeof WholesaleRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  ApiMediaRoute: typeof ApiMediaRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   CollectionsSlugRoute: typeof CollectionsSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
@@ -961,6 +974,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/media': {
+      id: '/api/media'
+      path: '/api/media'
+      fullPath: '/api/media'
+      preLoaderRoute: typeof ApiMediaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/articles/$slug': {
@@ -1416,6 +1436,7 @@ const rootRouteChildren: RootRouteChildren = {
   UnauthorizedRoute: UnauthorizedRoute,
   WholesaleRoute: WholesaleRoute,
   AdminLoginRoute: AdminLoginRoute,
+  ApiMediaRoute: ApiMediaRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   CollectionsSlugRoute: CollectionsSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
