@@ -99,7 +99,7 @@ function ProductDetail() {
   const minWholesaleQty = product.min_wholesale_qty || 24;
 
   const size = product.volume_ml ? `${product.volume_ml}ml` : product.size;
-  const isInStock = product.in_stock !== false && (product.inventory_count === null || product.inventory_count > 0);
+  const isInStock = product.in_stock !== false && (product.stock_quantity ?? 0) > 0;
 
   return (
     <div className="container mx-auto px-4 py-12 md:py-20">
