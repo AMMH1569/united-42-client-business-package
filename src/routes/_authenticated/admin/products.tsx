@@ -453,7 +453,7 @@ function AdminProducts() {
               <div className="flex justify-between items-end mt-4">
                 <div>
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Retail Price</p>
-                  <p className="font-bold text-lg">{formatCurrency(product.retail_price || product.retail_price_usd)}</p>
+                  <p className="font-bold text-lg">{formatCurrency(product.retail_price || product.retail_price_usd || product.base_price_usd || 0)}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Stock</p>

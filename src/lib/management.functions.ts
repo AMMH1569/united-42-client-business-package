@@ -332,6 +332,7 @@ export const createProduct = createServerFn({ method: "POST" })
     const productData = {
       ...rest,
       slug,
+      retail_price_usd: rest.retail_price_usd && rest.retail_price_usd > 0 ? rest.retail_price_usd : data.base_price_usd,
       brand_id: data.brand_id && data.brand_id.trim() !== "" ? data.brand_id : null,
       category_id: data.category_id && data.category_id.trim() !== "" ? data.category_id : null,
     };
