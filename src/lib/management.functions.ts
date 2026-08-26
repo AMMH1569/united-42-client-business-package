@@ -562,8 +562,27 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
       }
     }
 
+    // Notify the customer of the new status (never fails the update)
+    if (order.status !== data.status) {
+      try {
+        if (order.customer_email) {
+          const { sendOrderStatusEmail } = await import("./email.server");
+          await sendOrderStatusEmail({
+            to: order.customer_email,
+            customerName: order.customer_name,
+            orderNumber: order.order_number,
+            status: data.status,
+            notes: data.notes ?? null,
+          });
+        }
+      } catch (err) {
+        console.error("[email] order status notification failed:", err);
+      }
+    }
+
     return { success: true };
   });
+
 
 // --- Customer Management ---
 
