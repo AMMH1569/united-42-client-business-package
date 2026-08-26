@@ -1,15 +1,32 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { getOrderDetails } from "@/lib/auth.functions";
+import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { getOrderDetails, cancelOwnOrder } from "@/lib/auth.functions";
 import { 
   ChevronLeft, 
   Clock, 
   CheckCircle2, 
   CreditCard,
   MapPin,
-  TrendingUp
+  TrendingUp,
+  XCircle
 } from "lucide-react";
 import { formatMMK } from "@/lib/commerce.server";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+
+const CANCELLABLE = ["pending", "placed", "payment_review", "payment_confirmed", "preparing", "verified"];
 
 export const Route = createFileRoute("/_authenticated/account/orders/$orderId")({
   loader: async ({ context, params }) => {
@@ -23,10 +40,24 @@ export const Route = createFileRoute("/_authenticated/account/orders/$orderId")(
 
 function OrderDetailsPage() {
   const { orderId } = Route.useParams();
+  const queryClient = useQueryClient();
+  const [reason, setReason] = useState("");
   const { data: order } = useSuspenseQuery({
     queryKey: ["order", orderId],
     queryFn: () => getOrderDetails({ data: { orderNumber: orderId } }),
   });
+
+  const cancelMutation = useMutation({
+    mutationFn: () => cancelOwnOrder({ data: { orderId: order.id, reason: reason.trim() || undefined } }),
+    onSuccess: async () => {
+      toast.success("Your order has been cancelled.");
+      setReason("");
+      await queryClient.invalidateQueries({ queryKey: ["order", orderId] });
+      await queryClient.invalidateQueries({ queryKey: ["orders"] });
+    },
+    onError: (err: any) => toast.error(err?.message || "Could not cancel this order."),
+  });
+
 
   const getStatusColor = (status: string) => {
     switch (status) {
