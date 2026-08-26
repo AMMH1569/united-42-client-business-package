@@ -506,11 +506,12 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: order, error: oError } = await context.supabase
       .from("orders")
-      .select("status")
+      .select("status, order_number, customer_email, customer_name")
       .eq("id", data.orderId)
       .single();
 
     if (oError || !order) throw new Error("Order not found");
+
 
     await context.supabase
       .from("orders")
