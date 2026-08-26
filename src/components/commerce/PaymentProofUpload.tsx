@@ -40,9 +40,9 @@ export function PaymentProofUpload({ paymentId, orderId, onSuccess }: PaymentPro
       if (userError || !userData.user) throw new Error("You must be signed in to upload a payment proof");
 
       const fileExt = file.name.split(".").pop();
-      const fileName = `${orderId}_${Date.now()}.${fileExt}`;
-      // Object path is scoped to the owner so storage policies can enforce ownership.
-      const filePath = `${userData.user.id}/${fileName}`;
+      const fileName = `${Date.now()}.${fileExt}`;
+      // Object path is scoped to the owner and the order so storage policies can enforce ownership.
+      const filePath = `${userData.user.id}/${orderId}/${fileName}`;
 
       // 1. Upload to Supabase Storage
       const { data: uploadData, error: uploadError } = await supabase.storage
