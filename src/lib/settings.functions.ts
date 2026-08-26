@@ -20,7 +20,7 @@ export const getAdminSettings = createServerFn({ method: "GET" })
   });
 
 export const updateAdminSetting = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     key: z.string(),
     value: z.any(),
   }).parse(data))

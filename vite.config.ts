@@ -12,20 +12,4 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
-  vite: {
-    server: {
-      // The editor opens the preview as soon as Vite starts. Pre-transform the
-      // route and server-function graphs so that first request does not time
-      // out and close its Node socket while SSR is still compiling.
-      warmup: {
-        clientFiles: ["./src/routes/**/*.tsx", "./src/components/**/*.tsx"],
-        ssrFiles: [
-          "./src/server.ts",
-          "./src/start.ts",
-          "./src/routes/**/*.tsx",
-          "./src/lib/**/*.functions.ts",
-        ],
-      },
-    },
-  },
 });

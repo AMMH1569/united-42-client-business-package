@@ -23,7 +23,7 @@ const productFilterSchema = z.object({
 });
 
 export const getProducts = createServerFn({ method: "GET" })
-  .inputValidator((data) => productFilterSchema.parse(data))
+  .validator((data) => productFilterSchema.parse(data))
   .handler(async ({ data: filters }) => {
     let query = supabase
       .from('products')
@@ -94,7 +94,7 @@ export const getProducts = createServerFn({ method: "GET" })
   });
 
 export const getProductBySlug = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.string().parse(data))
+  .validator((data) => z.string().parse(data))
   .handler(async ({ data: slug }) => {
     const { data: product, error } = await supabase
       .from('products')
@@ -136,7 +136,7 @@ export const getProductBySlug = createServerFn({ method: "GET" })
   });
 
 export const getBrandBySlug = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.string().parse(data))
+  .validator((data) => z.string().parse(data))
   .handler(async ({ data: slug }) => {
     const { data: brand, error } = await supabase
       .from('brands')
@@ -165,7 +165,7 @@ export const getBrandBySlug = createServerFn({ method: "GET" })
   });
 
 export const getCategoryBySlug = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.string().parse(data))
+  .validator((data) => z.string().parse(data))
   .handler(async ({ data: slug }) => {
     const { data: category, error } = await supabase
       .from('categories')

@@ -7,7 +7,7 @@ import { createServerFn } from "@tanstack/react-start";
  * server-side and hand the resulting session back to the browser.
  */
 export const adminPasswordLogin = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string }) => {
+  .validator((data: { password: string }) => {
     const password = typeof data?.password === "string" ? data.password : "";
     if (!password) throw new Error("Password is required");
     return { password };

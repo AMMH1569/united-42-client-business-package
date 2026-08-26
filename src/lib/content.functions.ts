@@ -22,7 +22,7 @@ export const getPromotions = createServerFn({ method: "GET" })
   });
 
 export const getPromotionBySlug = createServerFn({ method: "GET" })
-  .inputValidator(z.string().parse)
+  .validator(z.string().parse)
   .handler(async ({ data: slug }) => {
     const { data, error } = await supabase
       .from("promotions" as any)
@@ -53,7 +53,7 @@ export const getCollections = createServerFn({ method: "GET" })
   });
 
 export const getCollectionBySlug = createServerFn({ method: "GET" })
-  .inputValidator(z.string().parse)
+  .validator(z.string().parse)
   .handler(async ({ data: slug }) => {
     const { data, error } = await supabase
       .from("collections" as any)
@@ -86,7 +86,7 @@ export const getCollectionBySlug = createServerFn({ method: "GET" })
 // --- Articles ---
 
 export const getArticles = createServerFn({ method: "GET" })
-  .inputValidator(z.object({
+  .validator(z.object({
     type: z.string().optional(),
     limit: z.number().optional().default(10)
   }).parse)
@@ -108,7 +108,7 @@ export const getArticles = createServerFn({ method: "GET" })
   });
 
 export const getArticleBySlug = createServerFn({ method: "GET" })
-  .inputValidator(z.string().parse)
+  .validator(z.string().parse)
   .handler(async ({ data: slug }) => {
     const { data, error } = await supabase
       .from("articles" as any)

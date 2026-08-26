@@ -58,7 +58,7 @@ export const adminListAIKnowledge = createServerFn({ method: "GET" })
 
 export const upsertAIKnowledge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, adminOnly])
-  .inputValidator((data) => z.object({
+  .validator((data) => z.object({
     id: z.string().uuid().optional(),
     title: z.string().min(1),
     content: z.string().min(1),
@@ -79,7 +79,7 @@ export const upsertAIKnowledge = createServerFn({ method: "POST" })
 
 export const deleteAIKnowledge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, adminOnly])
-  .inputValidator((data) => z.string().uuid().parse(data))
+  .validator((data) => z.string().uuid().parse(data))
   .handler(async ({ data: id }) => {
     const { error } = await supabaseAdmin.from('ai_knowledge' as any).delete().eq('id', id);
     if (error) throw new Error(error.message);
@@ -108,7 +108,7 @@ async function assertConversationAccess(conversationId: string, sessionId?: stri
 }
 
 export const getConversationHistory = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({
+  .validator((data) => z.object({
     conversationId: z.string().uuid(),
     sessionId: z.string().min(8),
   }).parse(data))
@@ -126,7 +126,7 @@ export const getConversationHistory = createServerFn({ method: "GET" })
   });
 
 export const sendChatMessage = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({
+  .validator((data) => z.object({
     conversationId: z.string().uuid().optional(),
     message: z.string().min(1),
     sessionId: z.string().min(8),

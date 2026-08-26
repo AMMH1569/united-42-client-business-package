@@ -37,7 +37,7 @@ export const getProfile = createServerFn({ method: "GET" })
   });
 
 export const updateProfile = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({
+  .validator((data) => z.object({
     full_name: z.string().nullable().optional(),
     avatar_url: z.string().nullable().optional(),
     phone: z.string().nullable().optional(),
@@ -87,7 +87,7 @@ const addressSchema = z.object({
 });
 
 export const addAddress = createServerFn({ method: "POST" })
-  .inputValidator((data) => addressSchema.parse(data))
+  .validator((data) => addressSchema.parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: input, context }) => {
     // If setting as default, unset others first
@@ -110,7 +110,7 @@ export const addAddress = createServerFn({ method: "POST" })
   });
 
 export const deleteAddress = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({ id: z.string() }).parse(data))
+  .validator((data) => z.object({ id: z.string() }).parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: input, context }) => {
     const { error } = await context.supabase
@@ -147,7 +147,7 @@ export const getOrders = createServerFn({ method: "GET" })
   });
 
 export const getOrderDetails = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ orderNumber: z.string() }).parse(data))
+  .validator((data) => z.object({ orderNumber: z.string() }).parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: input, context }) => {
     const email = context.claims.email;
@@ -179,7 +179,7 @@ export const getOrderDetails = createServerFn({ method: "GET" })
   });
 
 export const cancelOwnOrder = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({
+  .validator((data) => z.object({
     orderId: z.string().uuid(),
     reason: z.string().max(500).optional(),
   }).parse(data))
@@ -231,7 +231,7 @@ export const getWishlist = createServerFn({ method: "GET" })
   });
 
 export const toggleWishlist = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({ product_id: z.string() }).parse(data))
+  .validator((data) => z.object({ product_id: z.string() }).parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: input, context }) => {
     const supabase = context.supabase as any;
@@ -280,7 +280,7 @@ export const toggleWishlist = createServerFn({ method: "POST" })
 // --- Additional Account Actions ---
 
 export const setDefaultAddress = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({ id: z.string() }).parse(data))
+  .validator((data) => z.object({ id: z.string() }).parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: input, context }) => {
     // Unset current default
