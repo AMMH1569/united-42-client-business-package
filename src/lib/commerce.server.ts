@@ -42,7 +42,9 @@ export async function calculateAndValidateItem(
   const isAvailable = product.in_stock !== false && inventoryCount >= quantity;
 
   if (!isAvailable) {
-    throw new Error(`Insufficient stock for ${product.name}. Available: ${inventoryCount}`);
+    const unitLabel = inventoryCount === 1 ? "unit" : "units";
+    const verb = inventoryCount === 1 ? "is" : "are";
+    throw new Error(`Only ${inventoryCount} ${unitLabel} of ${product.name} ${verb} currently available in stock.`);
   }
 
   // 3. Validate purchasing mode and quantity thresholds
