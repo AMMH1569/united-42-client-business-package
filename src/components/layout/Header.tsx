@@ -176,7 +176,7 @@ export function Header() {
           {rate && (
             <span className="flex items-center gap-2">
               <span className="opacity-70">Exchange Rate:</span>
-              <span className="font-semibold text-primary">$1 USD = {formatMMK(rate)} MMK</span>
+              <span className="font-semibold text-primary">$1 USD = {formatMMK(rate)}</span>
             </span>
           )}
           <span aria-hidden className="hidden md:inline h-1 w-1 rounded-full bg-border" />
