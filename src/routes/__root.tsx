@@ -149,13 +149,24 @@ function RootComponent() {
 
   // Keep route guards and cached data in sync with the auth session.
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+      if (event === "SIGNED_IN" && session) {
+        let dest: string | null = null;
+        try {
+          dest = sessionStorage.getItem("post_auth_redirect");
+          if (dest) sessionStorage.removeItem("post_auth_redirect");
+        } catch {}
+        if (dest && dest.startsWith("/") && !dest.startsWith("//")) {
+          router.navigate({ to: dest });
+        }
+      }
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
+
 
   return (
     <QueryClientProvider client={queryClient}>
