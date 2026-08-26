@@ -23,6 +23,7 @@ function AdminBrands() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingBrand, setEditingBrand] = useState<any>(null);
+  const [logoUrl, setLogoUrl] = useState("");
 
   const { data: brands = [] } = useSuspenseQuery({
     queryKey: ["admin", "brands"],
@@ -71,7 +72,7 @@ function AdminBrands() {
       name: formData.get("name") as string,
       slug: (formData.get("slug") as string) || (formData.get("name") as string).toLowerCase().replace(/ /g, "-"),
       description: formData.get("description") as string,
-      logo_url: formData.get("logo_url") as string,
+      logo_url: logoUrl,
       origin: formData.get("origin") as string,
       featured: formData.get("featured") === "on",
     };
@@ -92,10 +93,13 @@ function AdminBrands() {
         </div>
         <Dialog open={isDialogOpen} onOpenChange={(open) => {
           setIsDialogOpen(open);
-          if (!open) setEditingBrand(null);
+          if (!open) {
+            setEditingBrand(null);
+            setLogoUrl("");
+          }
         }}>
           <DialogTrigger asChild>
-            <Button className="gap-2">
+            <Button className="gap-2" onClick={() => { setEditingBrand(null); setLogoUrl(""); }}>
               <Plus className="h-4 w-4" /> Add Brand
             </Button>
           </DialogTrigger>
@@ -118,10 +122,13 @@ function AdminBrands() {
                 <Label htmlFor="origin">Origin / Country</Label>
                 <Input id="origin" name="origin" defaultValue={editingBrand?.origin} placeholder="e.g. Scotland" />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="logo_url">Logo URL</Label>
-                <Input id="logo_url" name="logo_url" defaultValue={editingBrand?.logo_url} placeholder="https://..." />
-              </div>
+              <ImageUploadField
+                name="logo_url"
+                label="Brand Logo"
+                folder="brands"
+                value={logoUrl}
+                onChange={setLogoUrl}
+              />
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
                 <Textarea id="description" name="description" defaultValue={editingBrand?.description} className="min-h-[100px]" />
@@ -186,10 +193,11 @@ function AdminBrands() {
                   variant="ghost" 
                   size="sm" 
                   className="h-8 text-[10px] font-bold uppercase tracking-widest"
-                  onClick={() => {
-                    setEditingBrand(brand);
-                    setIsDialogOpen(true);
-                  }}
+                    onClick={() => {
+                      setEditingBrand(brand);
+                      setLogoUrl(brand.logo_url || "");
+                      setIsDialogOpen(true);
+                    }}
                 >
                   <Edit className="h-3 w-3 mr-1" /> Edit
                 </Button>
