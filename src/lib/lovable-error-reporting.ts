@@ -23,12 +23,27 @@ declare global {
   }
 }
 
-export function isClientAbortError(error: unknown): boolean {
+export function isClientAbortError(error: unknown, depth = 0): boolean {
   if (error instanceof Response) return error.status === 499;
   if (!(error instanceof Error)) return false;
 
   const message = error.message.trim().toLowerCase();
-  return error.name === "AbortError" || message === "aborted";
+  if (
+    error.name === "AbortError" ||
+    message === "aborted" ||
+    message === "terminated" ||
+    message.includes("socket hang up") ||
+    message.includes("aborted while")
+  ) {
+    return true;
+  }
+  if (depth >= 3) return false;
+
+  const cause = (error as Error & { cause?: unknown }).cause;
+  if (cause !== undefined && isClientAbortError(cause, depth + 1)) return true;
+
+  const errors = (error as Error & { errors?: unknown[] }).errors;
+  return Array.isArray(errors) && errors.some((item) => isClientAbortError(item, depth + 1));
 }
 
 export function reportLovableError(error: unknown, context: Record<string, unknown> = {}) {
