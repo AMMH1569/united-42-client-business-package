@@ -322,10 +322,30 @@ export const createProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
     // Generate slug if not provided or empty
-    const slug = data.name.toLowerCase().trim()
+    const baseSlug = data.name.toLowerCase().trim()
       .replace(/[^\w\s-]/g, '')
       .replace(/[\s_-]+/g, '-')
       .replace(/^-+|-+$/g, '');
+
+    // Ensure SKU is unique before inserting (friendly error instead of a raw DB constraint failure)
+    const { data: existingSku } = await context.supabase
+      .from("products")
+      .select("id, name")
+      .eq("sku", data.sku)
+      .maybeSingle();
+
+    if (existingSku) {
+      throw new Error(`SKU "${data.sku}" is already used by another product${(existingSku as any).name ? ` (${(existingSku as any).name})` : ""}. Please enter a unique SKU.`);
+    }
+
+    // Ensure slug is unique
+    let slug = baseSlug || `product-${Date.now()}`;
+    const { data: existingSlug } = await context.supabase
+      .from("products")
+      .select("id")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (existingSlug) slug = `${slug}-${Date.now().toString(36)}`;
 
     // Convert empty strings for UUID fields to null to avoid "invalid input syntax for type uuid"
     const { image_urls, ...rest } = data as any;
@@ -345,7 +365,14 @@ export const createProduct = createServerFn({ method: "POST" })
       .maybeSingle();
 
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      if ((error as any).code === "23505") {
+        if (error.message.includes("sku")) throw new Error(`SKU "${data.sku}" already exists. Please use a unique SKU.`);
+        if (error.message.includes("slug")) throw new Error(`A product with a similar name already exists. Please rename it slightly.`);
+      }
+      throw new Error(error.message);
+    }
+
 
     // Record initial inventory
     if (product?.id) {
