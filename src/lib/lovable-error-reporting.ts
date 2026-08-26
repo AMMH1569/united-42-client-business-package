@@ -23,8 +23,20 @@ declare global {
   }
 }
 
+export function isClientAbortError(error: unknown): boolean {
+  if (error instanceof Response) return error.status === 499;
+  if (!(error instanceof Error)) return false;
+
+  const message = error.message.trim().toLowerCase();
+  return error.name === "AbortError" || message === "aborted";
+}
+
 export function reportLovableError(error: unknown, context: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
+  // A route navigation can close the previous HTTP request before the server
+  // finishes reading it. That is expected cancellation, not an app failure.
+  if (isClientAbortError(error)) return;
+
   window.__lovableEvents?.captureException?.(
     error,
     {
