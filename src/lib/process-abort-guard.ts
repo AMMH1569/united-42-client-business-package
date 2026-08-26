@@ -13,7 +13,7 @@ type ErrorWithCode = Error & { code?: unknown };
 const guardedProcess = (globalThis as typeof globalThis & { process?: ProcessErrorEvents }).process;
 const disconnectCodes = new Set(["ECONNRESET", "ERR_STREAM_PREMATURE_CLOSE", "EPIPE"]);
 
-function isClientDisconnect(error: unknown): boolean {
+export function isClientDisconnect(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
   const message = error.message.trim().toLowerCase();
   const code = (error as ErrorWithCode).code;
