@@ -169,7 +169,7 @@ function OrderDetailsPage() {
               {order.order_items.map((item: any) => {
                 const img = item.product?.images?.[0];
                 return (
-                <div key={item.id} className="p-6 flex items-center justify-between gap-4">
+                <div key={item.id} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex gap-4 items-center">
                     <div className="h-16 w-16 rounded-xl bg-background border border-border/20 overflow-hidden flex items-center justify-center text-[10px] font-bold text-muted-foreground uppercase text-center p-2">
                       {img ? (
@@ -196,9 +196,21 @@ function OrderDetailsPage() {
                       </p>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-bold">${Number(item.unit_price_usd).toFixed(2)} x {item.quantity}</p>
-                    <p className="text-xs text-muted-foreground font-serif">${(Number(item.unit_price_usd) * item.quantity).toFixed(2)}</p>
+                  <div className="flex items-center justify-between sm:justify-end gap-4">
+                    <div className="text-right sm:text-right">
+                      <p className="font-bold">${Number(item.unit_price_usd).toFixed(2)} x {item.quantity}</p>
+                      <p className="text-xs text-muted-foreground font-serif">${(Number(item.unit_price_usd) * item.quantity).toFixed(2)}</p>
+                    </div>
+                    {item.product?.slug && (
+                      <Link
+                        to="/products/$slug"
+                        params={{ slug: item.product.slug }}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-accent/30 text-accent hover:bg-accent/10 transition-all text-[10px] uppercase tracking-widest font-bold"
+                      >
+                        <ShoppingBag className="h-3.5 w-3.5" />
+                        Buy Again
+                      </Link>
+                    )}
                   </div>
                 </div>
                 );
