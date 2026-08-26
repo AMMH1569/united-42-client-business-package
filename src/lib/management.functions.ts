@@ -782,7 +782,7 @@ export const createArticle = createServerFn({ method: "POST" })
   });
 
 export const updateArticle = createServerFn({ method: "POST" })
-  .inputValidator((data: any) => z.object({
+  .validator((data: any) => z.object({
     id: z.string(),
     data: z.record(z.any()),
   }).parse(data))
