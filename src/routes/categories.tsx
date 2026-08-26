@@ -31,8 +31,8 @@ function CategoriesListing() {
         {categories.map((category) => (
           <Link
             key={category.id}
-            to="/categories/$slug"
-            params={{ slug: category.slug }}
+            to="/shop"
+            search={{ category: category.id }}
             className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-border/40"
           >
             {category.image_url ? (
