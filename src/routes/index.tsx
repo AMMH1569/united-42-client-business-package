@@ -1,30 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Hero } from "@/components/home/Hero";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createServerFn } from "@tanstack/react-start";
-import { supabase } from "@/integrations/supabase/client";
 import { getCurrentExchangeRate, formatMMK } from "@/lib/commerce.server";
 import { TrendingUp, ShieldCheck, Truck, Clock, Search, ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { Button } from "@/components/ui/button";
 import { getFeaturedProducts, getNewArrivals, getActivePromotions, getBrands, getCategories } from "@/lib/catalog.functions";
-
-const getStats = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-  const [products, brands, categories] = await Promise.all([
-    supabaseAdmin.from("products").select("id", { count: "exact", head: true }),
-    supabaseAdmin.from("brands").select("id", { count: "exact", head: true }),
-    supabaseAdmin.from("categories").select("id", { count: "exact", head: true }),
-  ]);
-
-  return {
-    products: products.count || 0,
-    brands: brands.count || 0,
-    categories: categories.count || 0,
-  };
-});
+import { getStats } from "@/lib/store-stats.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
