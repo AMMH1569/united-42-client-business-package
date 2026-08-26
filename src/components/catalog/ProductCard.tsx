@@ -114,7 +114,11 @@ export function ProductCard({ product }: ProductCardProps) {
 
         {/* Action Overlay */}
         <div className="absolute inset-0 flex items-center justify-center gap-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-black/20 backdrop-blur-[2px]">
-          <button className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground shadow-lg transition-transform hover:scale-110 hover:text-accent">
+          <button
+            type="button"
+            onClick={handleWishlist}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground shadow-lg transition-transform hover:scale-110 hover:text-accent"
+          >
             <Heart className="h-5 w-5" />
           </button>
           <span
