@@ -9,7 +9,26 @@ import { adminOnly } from "./auth.server";
 export const getKBZPaySettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
+    // Merchant account details are admin-only at the table level.
+    // Customers may only see them when they actually have an order to pay for.
+    const { count, error: orderError } = await context.supabase
+      .from('orders')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', context.userId);
+
+    if (orderError) throw new Error(orderError.message);
+
+    const { data: isAdminRows } = await context.supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', context.userId)
+      .eq('role', 'admin');
+
+    const isAdmin = (isAdminRows?.length ?? 0) > 0;
+    if (!isAdmin && !count) return null;
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
       .from('kbz_pay_settings')
       .select('*')
       .eq('is_active', true)
@@ -18,6 +37,7 @@ export const getKBZPaySettings = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     return data;
   });
+
 
 export const updateKBZPaySettings = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({
