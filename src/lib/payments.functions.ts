@@ -7,13 +7,14 @@ import { supabase } from "@/integrations/supabase/client";
 // --- Settings ---
 
 export const getKBZPaySettings = createServerFn({ method: "GET" })
-  .handler(async () => {
-    const { data, error } = await supabase
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
       .from('kbz_pay_settings')
       .select('*')
       .eq('is_active', true)
       .maybeSingle();
-      
+
     if (error) throw new Error(error.message);
     return data;
   });
