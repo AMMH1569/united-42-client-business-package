@@ -254,10 +254,14 @@ function OrderDetailsPage() {
                     </div>
                     <div className="space-y-1 pb-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold uppercase tracking-widest">{history.new_status.replace('_', ' ')}</span>
+                        <span className="text-xs font-bold uppercase tracking-widest">
+                          {String(history.status || history.new_status || "updated").replaceAll('_', ' ')}
+                        </span>
                         <span className="text-[10px] text-muted-foreground">{new Date(history.created_at || "").toLocaleString()}</span>
                       </div>
-                      {history.note && <p className="text-sm text-muted-foreground italic">"{history.note}"</p>}
+                      {(history.notes || history.note) && (
+                        <p className="text-sm text-muted-foreground italic">"{history.notes || history.note}"</p>
+                      )}
                     </div>
                   </div>
                 ))}
