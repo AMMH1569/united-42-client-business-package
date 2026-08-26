@@ -79,6 +79,18 @@ function AdminLoginPage() {
         <CardContent className="space-y-4 font-sans">
           <form onSubmit={handleAdminAuth} className="space-y-4">
             <div className="space-y-2">
+              <Label htmlFor="admin-email">Admin Email</Label>
+              <Input
+                id="admin-email"
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="bg-background/50 border-border/40"
+              />
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="password">Admin Password</Label>
               <div className="relative">
                 <Input 
