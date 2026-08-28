@@ -1068,6 +1068,7 @@ export type Database = {
           created_at: string | null
           description: string | null
           featured: boolean | null
+          final_price_mmk: number | null
           id: string
           images: string[] | null
           in_stock: boolean | null
@@ -1101,6 +1102,7 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           featured?: boolean | null
+          final_price_mmk?: number | null
           id?: string
           images?: string[] | null
           in_stock?: boolean | null
@@ -1134,6 +1136,7 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           featured?: boolean | null
+          final_price_mmk?: number | null
           id?: string
           images?: string[] | null
           in_stock?: boolean | null

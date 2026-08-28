@@ -3,7 +3,8 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { calculateAndValidateItem, type PurchaseMode } from "./commerce.server";
+import { calculateAndValidateItem, getCurrentExchangeRate, type PurchaseMode } from "./commerce.server";
+import { resolveMmk } from "./pricing";
 
 const addToCartSchema = z.object({
   productId: z.string(),
@@ -131,6 +132,7 @@ export const getCart = createServerFn({ method: "GET" })
             retail_price_usd,
             wholesale_price_usd,
             base_price_usd,
+            final_price_mmk,
             inventory_count,
             min_wholesale_qty,
             product_images (
@@ -154,6 +156,8 @@ export const getCart = createServerFn({ method: "GET" })
 
     if (!cart) return null;
 
+    const rate = await getCurrentExchangeRate();
+
     // Calculate totals server-side for security and accuracy
     const items = cart.cart_items.map((item: any) => {
       const product = item.product;
@@ -162,16 +166,22 @@ export const getCart = createServerFn({ method: "GET" })
         ? (product.wholesale_price_usd && product.wholesale_price_usd > 0 ? product.wholesale_price_usd : product.base_price_usd)
         : (product.retail_price_usd && product.retail_price_usd > 0 ? product.retail_price_usd : product.base_price_usd);
       
+      const subtotal = (unitPrice || 0) * item.quantity;
+      const finalPriceMmk = mode === "retail" ? (product.final_price_mmk ?? null) : null;
+
       return {
         ...item,
         unitPrice: unitPrice || 0,
-        subtotal: (unitPrice || 0) * item.quantity
+        subtotal,
+        finalPriceMmk,
+        subtotalMmk: resolveMmk(finalPriceMmk, subtotal, rate, item.quantity)
       };
     });
 
     const total = items.reduce((sum, item) => sum + item.subtotal, 0);
+    const totalMmk = items.reduce((sum, item) => sum + item.subtotalMmk, 0);
 
-    return { ...cart, cart_items: items, total };
+    return { ...cart, cart_items: items, total, totalMmk, rate };
   });
 
 export const updateCartItem = createServerFn({ method: "POST" })

@@ -412,7 +412,7 @@ export const updateProduct = createServerFn({ method: "POST" })
     const validColumns = [
       'name', 'slug', 'description', 'brand_id', 'category_id', 'volume_ml', 
       'abv', 'origin', 'featured', 'is_featured', 'is_new_arrival', 'sku', 
-      'base_price_usd', 'bottle_price_sgd', 'retail_price_usd', 'wholesale_price_usd', 
+      'base_price_usd', 'bottle_price_sgd', 'final_price_mmk', 'retail_price_usd', 'wholesale_price_usd', 
       'min_wholesale_qty', 'stock_quantity', 'inventory_count', 'size',
       'seo_title', 'seo_description', 'search_keywords', 'available_retail', 'available_wholesale'
     ];

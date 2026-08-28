@@ -16,6 +16,8 @@ export interface PricingResult {
   inStock: boolean;
   inventoryCount: number | null;
   minWholesaleQty: number | null;
+  /** Snapshot MMK unit price for formula-priced products (null otherwise). */
+  finalPriceMmk: number | null;
 }
 
 /**
@@ -72,7 +74,9 @@ export async function calculateAndValidateItem(
     currency: "USD",
     inStock: isAvailable,
     inventoryCount,
-    minWholesaleQty
+    minWholesaleQty,
+    // Only retail lines use the snapshot price; wholesale keeps USD -> live rate.
+    finalPriceMmk: mode === "retail" ? ((product as any).final_price_mmk ?? null) : null
   };
 }
 

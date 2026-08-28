@@ -172,7 +172,7 @@ function CartPage() {
                   <div className="text-right">
                     <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Subtotal</p>
                     <p className="font-serif text-2xl font-bold text-accent">${item.subtotal.toFixed(2)}</p>
-                    <p className="text-xs text-muted-foreground italic font-medium">{formatMMK(item.subtotal * rate)}</p>
+                    <p className="text-xs text-muted-foreground italic font-medium">{formatMMK(item.subtotalMmk ?? item.subtotal * rate)}</p>
                   </div>
                 </div>
               </div>
@@ -200,7 +200,7 @@ function CartPage() {
               <div className="flex justify-between items-center p-4 bg-accent/5 rounded-xl border border-accent/20 my-4">
                 <div>
                   <span className="block text-[10px] font-bold text-accent uppercase tracking-[0.2em] mb-1">MMK Equivalent</span>
-                  <span className="text-2xl font-serif text-accent font-bold">{formatMMK(cart.total * rate)}</span>
+                  <span className="text-2xl font-serif text-accent font-bold">{formatMMK(cart.totalMmk ?? cart.total * rate)}</span>
                 </div>
               </div>
               <div className="flex justify-between text-muted-foreground">

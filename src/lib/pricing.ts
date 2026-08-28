@@ -26,3 +26,21 @@ export function finalMmkToUsd(finalMmk: number, usdMmkRate: number): number {
 export function formatMmkPreview(amount: number): string {
   return new Intl.NumberFormat("en-US").format(Math.round(amount)) + " MMK";
 }
+
+/**
+ * Display/charge price in MMK for a product line.
+ *
+ * Products priced with the bottle-price formula carry a snapshot MMK price
+ * (`final_price_mmk`) that must NOT move with the USD -> MMK exchange rate.
+ * Everything else keeps the legacy live-rate conversion.
+ */
+export function resolveMmk(
+  finalPriceMmk: number | null | undefined,
+  usdAmount: number,
+  rate: number,
+  quantity = 1,
+): number {
+  const snapshot = Number(finalPriceMmk);
+  if (Number.isFinite(snapshot) && snapshot > 0) return snapshot * quantity;
+  return usdAmount * rate;
+}

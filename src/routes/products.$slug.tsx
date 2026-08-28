@@ -11,6 +11,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toggleWishlist } from "@/lib/auth.functions";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { formatMMK, convertUsdToMmk, getCurrentExchangeRate } from "@/lib/commerce.server";
+import { resolveMmk } from "@/lib/pricing";
 
 
 export const Route = createFileRoute("/products/$slug")({
@@ -143,7 +144,7 @@ function ProductDetail() {
               <div className={purchaseMode === 'retail' ? 'opacity-100 scale-105 transition-all' : 'opacity-40 grayscale transition-all'}>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Retail Price</span>
                 <p className="font-serif text-3xl font-bold text-accent">${retailPrice}</p>
-                <p className="text-xs text-muted-foreground/80 font-sans">{formatMMK(convertUsdToMmk(retailPrice, exchangeRate))}</p>
+                <p className="text-xs text-muted-foreground/80 font-sans">{formatMMK(resolveMmk(product.final_price_mmk, retailPrice, exchangeRate))}</p>
               </div>
               {wholesalePrice && (
                 <div className={`text-right ${purchaseMode === 'wholesale' ? 'opacity-100 scale-105 transition-all' : 'opacity-40 grayscale transition-all'}`}>
