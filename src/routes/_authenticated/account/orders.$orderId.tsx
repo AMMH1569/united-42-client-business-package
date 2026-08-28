@@ -104,6 +104,51 @@ function OrderDetailsPage() {
             </div>
           </div>
 
+          {/* Confirmation state */}
+          {(() => {
+            const confirmed =
+              order.payment_status === "confirmed" ||
+              ["payment_confirmed", "preparing", "dispatched", "shipping", "delivered", "verified"].includes(order.status);
+            const refused = ["rejected", "cancelled"].includes(order.status);
+            if (refused) {
+              return (
+                <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6 flex items-start gap-4">
+                  <XCircle className="h-6 w-6 text-destructive shrink-0" />
+                  <div>
+                    <h3 className="font-serif text-lg text-destructive">
+                      {order.status === "cancelled" ? "This order was cancelled" : "This order was rejected"}
+                    </h3>
+                    <p className="text-sm text-muted-foreground italic">
+                      If you have already paid, our team will contact you about a refund.
+                    </p>
+                  </div>
+                </div>
+              );
+            }
+            return confirmed ? (
+              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-6 flex items-start gap-4">
+                <CheckCircle2 className="h-6 w-6 text-emerald-500 shrink-0" />
+                <div>
+                  <h3 className="font-serif text-lg text-emerald-600">Your order is confirmed</h3>
+                  <p className="text-sm text-muted-foreground italic">
+                    Payment has been verified by our team. Your items are being prepared for delivery.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-6 flex items-start gap-4">
+                <Clock className="h-6 w-6 text-amber-500 shrink-0" />
+                <div>
+                  <h3 className="font-serif text-lg text-amber-600">Waiting for the owner to confirm</h3>
+                  <p className="text-sm text-muted-foreground italic">
+                    We have received your order and are reviewing your payment. You will see the confirmation here
+                    once our team approves it.
+                  </p>
+                </div>
+              </div>
+            );
+          })()}
+
           {CANCELLABLE.includes(order.status) && (
             <div className="rounded-2xl border border-border/40 bg-background/20 p-6 flex flex-wrap items-center justify-between gap-4">
               <div>
