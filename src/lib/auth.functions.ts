@@ -161,7 +161,7 @@ export const getOrderDetails = createServerFn({ method: "GET" })
         *,
         order_items (
           *,
-          product:products (id, slug, name, images, volume_ml)
+          product:products (id, slug, name, images, volume_ml, product_images (url, alt_text, is_main, sort_order, display_order))
         ),
         payments (*),
         order_status_history (
@@ -175,6 +175,15 @@ export const getOrderDetails = createServerFn({ method: "GET" })
 
     if (error) throw new Error(error.message);
     if (!data) throw new Error('Order not found');
+    // Normalize images: many products store photos in product_images, not the images array.
+    for (const item of (data as any).order_items ?? []) {
+      const p = item.product;
+      if (!p) continue;
+      const gallery = [...(p.product_images ?? [])]
+        .sort((a: any, b: any) => Number(b.is_main) - Number(a.is_main) || (a.sort_order ?? a.display_order ?? 0) - (b.sort_order ?? b.display_order ?? 0))
+        .map((pi: any) => pi.url);
+      if (!p.images?.length && gallery.length) p.images = gallery;
+    }
     return data;
   });
 
