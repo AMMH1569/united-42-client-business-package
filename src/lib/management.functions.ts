@@ -877,3 +877,15 @@ export const deleteAllOrders = createServerFn({ method: "POST" })
     const deleted = await purgeOrders(await listAllOrderIds());
     return { success: true, deleted };
   });
+
+export const getAdminCollections = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("collections" as any)
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw new Error(error.message);
+    return (data || []) as any[];
+  });
