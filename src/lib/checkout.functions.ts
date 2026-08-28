@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { calculateAndValidateItem } from "./commerce.server";
+import { resolveMmk } from "./pricing";
 import { getCurrentExchangeRate } from "./commerce.server";
 
 export const getAddresses = createServerFn({ method: "GET" })
@@ -54,12 +55,16 @@ export const createOrder = createServerFn({ method: "POST" })
     // 2. Validate Items & Calculate Totals
     const rate = await getCurrentExchangeRate();
     let totalUsd = 0;
+    let totalMmk = 0;
     const validatedItems = [];
 
     for (const item of cart.cart_items) {
       const pricing = await calculateAndValidateItem(item.product_id, item.purchasing_mode as any, item.quantity);
-      validatedItems.push({ ...pricing, ...item });
+      // Formula-priced products charge their snapshot MMK price; others convert at the live rate.
+      const subtotalMmk = resolveMmk(pricing.finalPriceMmk, pricing.subtotal, rate, pricing.quantity);
+      validatedItems.push({ ...pricing, ...item, subtotalMmk });
       totalUsd += pricing.subtotal;
+      totalMmk += subtotalMmk;
     }
 
     // 3. Create Order
@@ -75,7 +80,7 @@ export const createOrder = createServerFn({ method: "POST" })
         delivery_city: address.city,
         delivery_notes: null,
         total_amount_usd: totalUsd,
-        total_amount_mmk: totalUsd * rate,
+        total_amount_mmk: totalMmk,
         usd_mmk_rate: rate,
         payment_method: data.paymentMethod,
         status: "pending",
@@ -103,7 +108,7 @@ export const createOrder = createServerFn({ method: "POST" })
         total_price_usd: item.subtotal,
         currency: "USD",
         exchange_rate: rate,
-        mmk_equivalent: item.subtotal * rate,
+        mmk_equivalent: (item as any).subtotalMmk,
       } as any);
     }
 
@@ -146,7 +151,7 @@ export const createOrder = createServerFn({ method: "POST" })
           orderNumber,
           orderId: order.id,
           totalUsd: totalUsd,
-          totalMmk: totalUsd * rate,
+          totalMmk: totalMmk,
           paymentMethod: data.paymentMethod === "kbz_pay" ? "KBZ Pay" : "Bank Transfer",
           items: validatedItems.map((i: any) => ({
             product_name: i.name,
