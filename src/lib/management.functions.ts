@@ -849,6 +849,17 @@ export const deleteCategory = createServerFn({ method: "POST" })
   .validator((data: any) => z.object({ id: z.string() }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
+    const { count } = await context.supabase
+      .from("products")
+      .select("id", { count: "exact", head: true })
+      .eq("category_id", data.id);
+
+    if (count && count > 0) {
+      throw new Error(
+        `This category is used by ${count} product${count > 1 ? "s" : ""}. Reassign those products to another category before deleting it.`
+      );
+    }
+
     const { error } = await context.supabase
       .from("categories")
       .delete()
