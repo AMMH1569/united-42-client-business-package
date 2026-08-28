@@ -24,7 +24,12 @@ export async function applyBottlePricePricing(
   payload: Record<string, any>
 ): Promise<Record<string, any>> {
   const bottle = Number(payload['bottle_price_sgd']);
-  if (!Number.isFinite(bottle) || bottle <= 0) return payload;
+  if (!Number.isFinite(bottle) || bottle <= 0) {
+    // Bottle price explicitly cleared -> drop the MMK snapshot so the product
+    // falls back to the standard USD -> live-rate display.
+    if ('bottle_price_sgd' in payload) payload['final_price_mmk'] = null;
+    return payload;
+  }
 
   const rate = await getUsdMmkRate(supabase);
   const usd = finalMmkToUsd(calculateFinalPriceMmk(bottle), rate);

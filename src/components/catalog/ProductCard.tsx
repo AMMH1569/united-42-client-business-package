@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Heart, Info, ShoppingCart, Zap } from "lucide-react";
 import { useState } from "react";
 import { formatMMK, convertUsdToMmk, getCurrentExchangeRate } from "@/lib/commerce.server";
+import { resolveMmk } from "@/lib/pricing";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toggleWishlist } from "@/lib/auth.functions";
@@ -174,7 +175,7 @@ export function ProductCard({ product }: ProductCardProps) {
             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Retail</span>
             <div className="flex flex-col">
               <span className="font-serif text-xl font-bold text-accent">${price}</span>
-              <span className="text-[10px] text-muted-foreground/80 font-sans">{formatMMK(convertUsdToMmk(price, exchangeRate))}</span>
+              <span className="text-[10px] text-muted-foreground/80 font-sans">{formatMMK(resolveMmk(product.final_price_mmk, price, exchangeRate))}</span>
             </div>
           </div>
           {wholesalePrice && (
