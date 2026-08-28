@@ -31,9 +31,10 @@ const CANCELLABLE = ["pending", "placed", "payment_review", "payment_confirmed",
 
 export const Route = createFileRoute("/_authenticated/account/orders/$orderId")({
   loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData({
+    await context.queryClient.fetchQuery({
       queryKey: ["order", params.orderId],
       queryFn: () => getOrderDetails({ data: { orderNumber: params.orderId } }),
+      staleTime: 0,
     });
   },
   component: OrderDetailsPage,
@@ -46,6 +47,9 @@ function OrderDetailsPage() {
   const { data: order } = useSuspenseQuery({
     queryKey: ["order", orderId],
     queryFn: () => getOrderDetails({ data: { orderNumber: orderId } }),
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
 
   const cancelMutation = useMutation({
