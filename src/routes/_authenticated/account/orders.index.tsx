@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { formatMMK } from "@/lib/commerce.server";
 
-export const Route = createFileRoute("/_authenticated/account/orders")({
+export const Route = createFileRoute("/_authenticated/account/orders/")({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["orders"],
