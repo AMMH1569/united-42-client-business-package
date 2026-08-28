@@ -13,9 +13,10 @@ import { formatMMK } from "@/lib/commerce.server";
 
 export const Route = createFileRoute("/_authenticated/account/orders/")({
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData({
+    await context.queryClient.fetchQuery({
       queryKey: ["orders"],
       queryFn: () => getOrders(),
+      staleTime: 0,
     });
   },
   component: OrdersListPage,
@@ -25,6 +26,9 @@ function OrdersListPage() {
   const { data: orders } = useSuspenseQuery({
     queryKey: ["orders"],
     queryFn: () => getOrders(),
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
 
   return (
