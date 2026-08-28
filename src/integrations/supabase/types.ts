@@ -1061,6 +1061,7 @@ export type Database = {
           available_retail: boolean | null
           available_wholesale: boolean | null
           base_price_usd: number
+          bottle_price_sgd: number | null
           brand_id: string | null
           category_id: string | null
           country: string | null
@@ -1093,6 +1094,7 @@ export type Database = {
           available_retail?: boolean | null
           available_wholesale?: boolean | null
           base_price_usd: number
+          bottle_price_sgd?: number | null
           brand_id?: string | null
           category_id?: string | null
           country?: string | null
@@ -1125,6 +1127,7 @@ export type Database = {
           available_retail?: boolean | null
           available_wholesale?: boolean | null
           base_price_usd?: number
+          bottle_price_sgd?: number | null
           brand_id?: string | null
           category_id?: string | null
           country?: string | null
