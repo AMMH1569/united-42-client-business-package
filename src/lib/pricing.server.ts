@@ -31,6 +31,9 @@ export async function applyBottlePricePricing(
   if (usd <= 0) return payload;
 
   payload['bottle_price_sgd'] = bottle;
+  // Snapshot the formula's MMK result: this is the source of truth for display
+  // and stays fixed regardless of later exchange-rate changes.
+  payload['final_price_mmk'] = calculateFinalPriceMmk(bottle);
   payload['base_price_usd'] = usd;
   payload['retail_price_usd'] = usd;
   return payload;
