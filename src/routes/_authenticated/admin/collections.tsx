@@ -35,6 +35,7 @@ export const Route = createFileRoute("/_authenticated/admin/collections")({
 function AdminCollectionsPage() {
   const queryClient = useQueryClient();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [imageUrl, setImageUrl] = useState("");
 
   const { data: collections } = useSuspenseQuery({
     queryKey: ["admin-collections"],
@@ -47,6 +48,7 @@ function AdminCollectionsPage() {
       queryClient.invalidateQueries({ queryKey: ["admin-collections"] });
       setIsCreateOpen(false);
       toast.success("Collection created successfully");
+      setImageUrl("");
     },
     onError: (error: any) => {
       toast.error(`Error: ${error.message}`);
@@ -111,8 +113,13 @@ function AdminCollectionsPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="image_url">Cover Image URL</Label>
-                  <Input id="image_url" name="image_url" placeholder="https://..." />
+                  <ImageUploadField
+                    name="image_url"
+                    label="Cover Image"
+                    folder="collections"
+                    value={imageUrl}
+                    onChange={setImageUrl}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="type">Type</Label>

@@ -37,6 +37,7 @@ function AdminPromotionsPage() {
   const queryClient = useQueryClient();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingPromotion, setEditingPromotion] = useState<any>(null);
+  const [imageUrl, setImageUrl] = useState("");
 
   const { data: promotions } = useSuspenseQuery({
     queryKey: ["admin-promotions"],
@@ -49,6 +50,7 @@ function AdminPromotionsPage() {
       queryClient.invalidateQueries({ queryKey: ["admin-promotions"] });
       setIsCreateOpen(false);
       toast.success("Promotion created successfully");
+      setImageUrl("");
     },
     onError: (error: any) => {
       toast.error(`Error: ${error.message}`);
@@ -125,8 +127,13 @@ function AdminPromotionsPage() {
                   <Input id="title" name="title" required placeholder="e.g. Summer Wine Fest" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="image_url">Image URL</Label>
-                  <Input id="image_url" name="image_url" placeholder="https://..." />
+                  <ImageUploadField
+                    name="image_url"
+                    label="Image"
+                    folder="promotions"
+                    value={imageUrl}
+                    onChange={setImageUrl}
+                  />
                 </div>
               </div>
               <div className="space-y-2">
