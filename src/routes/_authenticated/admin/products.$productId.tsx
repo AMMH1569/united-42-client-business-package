@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { calculateFinalPriceMmk, formatMmkPreview } from "@/lib/pricing";
 import { ArrowLeft, Save, Loader2, Plus, Trash2, Image as ImageIcon } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -39,6 +40,7 @@ function EditProductPage() {
     sku: product.sku,
     description: product.description || "",
     base_price_usd: product.base_price_usd,
+    bottle_price_sgd: (product as any).bottle_price_sgd || 0,
     retail_price_usd: product.retail_price_usd || 0,
     wholesale_price_usd: product.wholesale_price_usd || 0,
     min_wholesale_qty: product.min_wholesale_qty || 24,
@@ -145,6 +147,13 @@ function EditProductPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="bottle_price_sgd">Bottle Price (SGD)</Label>
+                    <Input id="bottle_price_sgd" name="bottle_price_sgd" type="number" step="0.01" value={formData.bottle_price_sgd} onChange={handleChange} />
+                    <p className="text-xs text-muted-foreground">
+                      Final selling price: {formatMmkPreview(calculateFinalPriceMmk(Number(formData.bottle_price_sgd) || 0))} — (Bottle Price × 3,500) + 120,000. Saved automatically as the product selling price.
+                    </p>
+                  </div>
                   <div className="space-y-2">
                     <Label htmlFor="base_price_usd">Base Price (USD)</Label>
                     <Input id="base_price_usd" name="base_price_usd" type="number" step="0.01" required value={formData.base_price_usd} onChange={handleChange} />
