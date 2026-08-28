@@ -161,7 +161,7 @@ export const getOrderDetails = createServerFn({ method: "GET" })
         *,
         order_items (
           *,
-          product:products (id, slug, name, images, volume_ml)
+          product:products (id, slug, name, images, volume_ml, product_images (url, alt_text, is_main, sort_order, display_order))
         ),
         payments (*),
         order_status_history (
