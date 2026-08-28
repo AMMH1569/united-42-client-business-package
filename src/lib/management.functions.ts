@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminOnly } from "./auth.server";
 import { Database } from "@/integrations/supabase/types";
+import { applyBottlePricePricing } from "./pricing.server";
 
 // --- Stats & Overview ---
 
@@ -305,6 +306,7 @@ export const createProduct = createServerFn({ method: "POST" })
     sku: z.string().min(1),
     description: z.string().optional(),
     base_price_usd: z.number().min(0),
+    bottle_price_sgd: z.number().min(0).optional(),
     retail_price_usd: z.number().min(0).optional(),
     wholesale_price_usd: z.number().min(0).optional(),
     min_wholesale_qty: z.number().min(1).optional(),
@@ -357,6 +359,9 @@ export const createProduct = createServerFn({ method: "POST" })
       category_id: data.category_id && data.category_id.trim() !== "" ? data.category_id : null,
     };
 
+    // Automatic pricing: (Bottle Price SGD x 3500) + 120000 MMK -> stored as USD equivalent
+    await applyBottlePricePricing(context.supabase, productData);
+
 
     const { data: product, error } = await context.supabase
       .from("products")
@@ -407,7 +412,7 @@ export const updateProduct = createServerFn({ method: "POST" })
     const validColumns = [
       'name', 'slug', 'description', 'brand_id', 'category_id', 'volume_ml', 
       'abv', 'origin', 'featured', 'is_featured', 'is_new_arrival', 'sku', 
-      'base_price_usd', 'retail_price_usd', 'wholesale_price_usd', 
+      'base_price_usd', 'bottle_price_sgd', 'retail_price_usd', 'wholesale_price_usd', 
       'min_wholesale_qty', 'stock_quantity', 'inventory_count', 'size',
       'seo_title', 'seo_description', 'search_keywords', 'available_retail', 'available_wholesale'
     ];
@@ -430,6 +435,9 @@ export const updateProduct = createServerFn({ method: "POST" })
     const updatePayload = { ...filteredData };
     if (updatePayload['brand_id'] === "") updatePayload['brand_id'] = null;
     if (updatePayload['category_id'] === "") updatePayload['category_id'] = null;
+
+    // Recalculate the selling price whenever the bottle price is provided/changed
+    await applyBottlePricePricing(context.supabase, updatePayload);
 
     const { data: product, error } = await context.supabase
       .from("products")

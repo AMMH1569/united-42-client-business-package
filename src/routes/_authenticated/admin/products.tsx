@@ -36,6 +36,7 @@ import {
   Loader2
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { calculateFinalPriceMmk, formatMmkPreview } from "@/lib/pricing";
 import { toast } from "sonner";
 
 const PAGE_SIZE = 24;
@@ -61,6 +62,7 @@ function AdminProducts() {
     sku: "",
     description: "",
     base_price_usd: 0,
+    bottle_price_sgd: 0,
     retail_price_usd: 0,
     wholesale_price_usd: 0,
     min_wholesale_qty: 24,
@@ -95,6 +97,7 @@ function AdminProducts() {
         sku: "",
         description: "",
         base_price_usd: 0,
+        bottle_price_sgd: 0,
         retail_price_usd: 0,
         wholesale_price_usd: 0,
         min_wholesale_qty: 24,
@@ -147,6 +150,7 @@ function AdminProducts() {
       sku: formData.sku.trim(),
       description: formData.description.trim(),
       base_price_usd: formData.base_price_usd,
+      bottle_price_sgd: formData.bottle_price_sgd,
       retail_price_usd: formData.retail_price_usd,
       wholesale_price_usd: formData.wholesale_price_usd,
       min_wholesale_qty: formData.min_wholesale_qty,
@@ -187,6 +191,7 @@ function AdminProducts() {
       sku: product.sku || "",
       description: product.description || "",
       base_price_usd: product.base_price_usd || 0,
+      bottle_price_sgd: product.bottle_price_sgd || 0,
       retail_price_usd: product.retail_price_usd || 0,
       wholesale_price_usd: product.wholesale_price_usd || 0,
       min_wholesale_qty: product.min_wholesale_qty || 24,
@@ -210,6 +215,7 @@ function AdminProducts() {
         sku: "",
         description: "",
         base_price_usd: 0,
+        bottle_price_sgd: 0,
         retail_price_usd: 0,
         wholesale_price_usd: 0,
         min_wholesale_qty: 24,
@@ -292,6 +298,13 @@ function AdminProducts() {
                 <Textarea id="description" name="description" value={formData.description} onChange={handleChange} />
               </div>
               <div className="grid grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="bottle_price_sgd">Bottle Price (SGD)</Label>
+                  <Input id="bottle_price_sgd" name="bottle_price_sgd" type="number" step="0.01" value={formData.bottle_price_sgd} onChange={handleChange} />
+                  <p className="text-xs text-muted-foreground">
+                    Final selling price: {formatMmkPreview(calculateFinalPriceMmk(Number(formData.bottle_price_sgd) || 0))} — (Bottle Price × 3,500) + 120,000
+                  </p>
+                </div>
                 <div className="space-y-2">
                   <Label htmlFor="base_price_usd">Base Price (USD)</Label>
                   <Input id="base_price_usd" name="base_price_usd" type="number" step="0.01" required value={formData.base_price_usd} onChange={handleChange} />
