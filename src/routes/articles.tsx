@@ -4,6 +4,7 @@ import { getArticles } from "@/lib/content.functions";
 import { Calendar, User, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { optimizedImage } from "@/lib/image";
 
 export const Route = createFileRoute("/articles")({
   head: () => ({
@@ -55,10 +56,12 @@ function ArticlesIndexPage() {
               >
                 {article.featured_image ? (
                   <img 
-                    src={article.featured_image} 
+                    src={optimizedImage(article.featured_image, 800)} 
                     alt={article.title}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
+              loading="lazy"
+              decoding="async"
+            />
                 ) : (
                   <div className="w-full h-full bg-primary/5" />
                 )}

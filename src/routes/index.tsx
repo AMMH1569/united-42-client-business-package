@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/catalog/ProductCard";
 import { Button } from "@/components/ui/button";
 import { getFeaturedProducts, getNewArrivals, getActivePromotions, getBrands, getCategories } from "@/lib/catalog.functions";
 import { getStats } from "@/lib/store-stats.functions";
+import { optimizedImage } from "@/lib/image";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -199,7 +200,7 @@ function Index() {
              >
                {cat.image_url ? (
                  <img
-                   src={cat.image_url}
+                   src={optimizedImage(cat.image_url, 600)}
                    alt={cat.name}
                    loading="lazy"
                    className="absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-500 group-hover:scale-105"

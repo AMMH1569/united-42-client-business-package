@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getBrandBySlug } from "@/lib/catalog.functions";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { optimizedImage } from "@/lib/image";
 
 export const Route = createFileRoute("/brands/$slug")({
   head: ({ loaderData }) => {
@@ -46,10 +47,12 @@ function BrandDetail() {
       <header className="mb-16 text-center max-w-4xl mx-auto space-y-6">
         {brand.logo_url && (
           <img 
-            src={brand.logo_url} 
+            src={optimizedImage(brand.logo_url, 400)} 
             alt={brand.name} 
-            className="h-24 w-auto mx-auto mb-8 grayscale hover:grayscale-0 transition-all duration-500" 
-          />
+            className="h-24 w-auto mx-auto mb-8 grayscale hover:grayscale-0 transition-all duration-500"
+              loading="lazy"
+              decoding="async"
+            />
         )}
         <div className="space-y-2">
           <span className="text-xs font-bold uppercase tracking-[0.3em] text-accent">{(brand as any).origin || brand.country || "International"}</span>

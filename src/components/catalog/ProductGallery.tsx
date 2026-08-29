@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
+import { optimizedImage } from "@/lib/image";
 
 interface ProductGalleryProps {
   images: any[];
@@ -12,7 +13,11 @@ export function ProductGallery({ images }: ProductGalleryProps) {
   if (!images || images.length === 0) {
     return (
       <div className="aspect-square overflow-hidden rounded-xl bg-accent/10">
-        <img src={placeholder} alt="Product placeholder" className="h-full w-full object-cover" />
+        <img src={placeholder} alt="Product placeholder" className="h-full w-full object-cover"
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+            />
       </div>
     );
   }
@@ -27,10 +32,13 @@ export function ProductGallery({ images }: ProductGalleryProps) {
       {/* Main Image View */}
       <div className="group relative aspect-[3/4] overflow-hidden rounded-xl bg-card border border-border/50">
         <img
-          src={activeImage.url}
+          src={optimizedImage(activeImage.url, 900)}
           alt={activeImage.alt_text || "Product Image"}
           className="h-full w-full object-cover transition-transform duration-700 hover:scale-110"
-        />
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+            />
         
         {/* Navigation Arrows */}
         {images.length > 1 && (
@@ -67,10 +75,12 @@ export function ProductGallery({ images }: ProductGalleryProps) {
               }`}
             >
               <img
-                src={img.url}
+                src={optimizedImage(img.url, 160)}
                 alt={img.alt_text || `Thumbnail ${idx + 1}`}
                 className="h-full w-full object-cover"
-              />
+              loading="lazy"
+              decoding="async"
+            />
             </button>
           ))}
         </div>

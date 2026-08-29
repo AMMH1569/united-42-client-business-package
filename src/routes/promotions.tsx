@@ -4,6 +4,7 @@ import { getPromotions } from "@/lib/content.functions";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, Tag, ArrowRight } from "lucide-react";
+import { optimizedImage } from "@/lib/image";
 
 export const Route = createFileRoute("/promotions")({
   head: () => ({
@@ -50,10 +51,12 @@ function PromotionsPage() {
               <div className="relative group overflow-hidden rounded-3xl aspect-21/9 bg-muted">
                 {promo.image_url ? (
                   <img 
-                    src={promo.image_url} 
+                    src={optimizedImage(promo.image_url, 800)} 
                     alt={promo.title} 
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
+              loading="lazy"
+              decoding="async"
+            />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-primary/5">
                     <Tag className="w-20 h-20 text-primary/10" />

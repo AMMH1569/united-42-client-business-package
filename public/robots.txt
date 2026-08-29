@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://united42.lovable.app/sitemap.xml
+Sitemap: https://united42.shop/sitemap.xml

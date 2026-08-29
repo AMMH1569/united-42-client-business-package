@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getBrands } from "@/lib/catalog.functions";
+import { optimizedImage } from "@/lib/image";
 
 export const Route = createFileRoute("/brands")({
   loader: async ({ context }) => {
@@ -38,10 +39,12 @@ function BrandsListing() {
           >
             {brand.logo_url ? (
               <img 
-                src={brand.logo_url} 
+                src={optimizedImage(brand.logo_url, 320)} 
                 alt={brand.name} 
-                className="h-20 w-auto object-contain mb-6 grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-110" 
-              />
+                className="h-20 w-auto object-contain mb-6 grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-110"
+              loading="lazy"
+              decoding="async"
+            />
             ) : (
               <div className="h-20 w-20 flex items-center justify-center rounded-full bg-accent/5 text-accent font-serif text-2xl mb-6 group-hover:scale-110 transition-transform">
                 {brand.name.charAt(0)}
