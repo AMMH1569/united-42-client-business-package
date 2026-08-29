@@ -7,7 +7,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -110,6 +110,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         crossOrigin: "anonymous",
       },
       {
+        rel: "preconnect",
+        href: "https://changiairport.scene7.com",
+        crossOrigin: "anonymous",
+      },
+      {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=optional",
       },
@@ -178,10 +183,14 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <div className="flex min-h-screen flex-col">
         <Header />
-        <main className="flex-1">
-          <Outlet />
-        </main>
-        <Footer />
+        {/* Keep main + footer in one suspense boundary so the footer never
+            renders before streamed page content (prevents CLS). */}
+        <Suspense fallback={<div className="min-h-screen flex-1" aria-hidden="true" />}>
+          <main className="flex-1">
+            <Outlet />
+          </main>
+          <Footer />
+        </Suspense>
         <MobileNav />
         <AIAssistant />
       </div>
