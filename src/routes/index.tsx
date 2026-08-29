@@ -305,7 +305,7 @@ function Index() {
                   {p.icon}
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm uppercase tracking-widest mb-2">{p.title}</h4>
+                  <h3 className="font-bold text-sm uppercase tracking-widest mb-2">{p.title}</h3>
                   <p className="text-xs text-muted-foreground leading-relaxed italic">{p.desc}</p>
                 </div>
               </div>
