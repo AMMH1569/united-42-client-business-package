@@ -83,7 +83,7 @@ function AccountLayout() {
             <div className="rounded-2xl border border-border/40 bg-card/30 p-8 backdrop-blur-sm min-h-[500px]">
               <Outlet />
             </div>
-          </main>
+          </div>
         </div>
       </div>
     </div>

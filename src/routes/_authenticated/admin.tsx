@@ -254,7 +254,7 @@ function AdminLayout() {
         <div className="mx-auto w-full max-w-7xl flex-1 overflow-auto p-6 md:p-8">
           <Outlet />
         </div>
-      </main>
+      </div>
     </div>
   );
 }
