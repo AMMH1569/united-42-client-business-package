@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getCategories } from "@/lib/catalog.functions";
+import { optimizedImage } from "@/lib/image";
 
 export const Route = createFileRoute("/categories")({
   loader: async ({ context }) => {
@@ -37,7 +38,7 @@ function CategoriesListing() {
           >
             {category.image_url ? (
               <img 
-                src={category.image_url} 
+                src={optimizedImage(category.image_url, 600)} 
                 alt={category.name} 
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" 
               />

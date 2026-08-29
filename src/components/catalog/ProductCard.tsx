@@ -8,6 +8,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toggleWishlist } from "@/lib/auth.functions";
 import { addToCart } from "@/lib/cart.functions";
 import { toast } from "sonner";
+import { optimizedImage } from "@/lib/image";
 
 
 interface ProductCardProps {
@@ -79,7 +80,7 @@ export function ProductCard({ product }: ProductCardProps) {
         className="relative aspect-[3/4] overflow-hidden"
       >
         <img
-          src={primaryImage?.url || placeholder}
+          src={optimizedImage(primaryImage?.url, 500) || placeholder}
           alt={primaryImage?.alt_text || product.name}
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
           loading="lazy"
