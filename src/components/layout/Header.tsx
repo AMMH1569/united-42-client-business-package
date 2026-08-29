@@ -79,11 +79,12 @@ export function Header() {
 
         {/* Right: Actions */}
         <div className="flex flex-1 items-center justify-end gap-4">
-          <button 
+          <button
             onClick={() => setIsSearchOpen(true)}
+            aria-label="Search products"
             className="hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:block"
           >
-            <Search className="h-5 w-5" />
+            <Search className="h-5 w-5" aria-hidden />
           </button>
           
           {isSearchOpen && (
@@ -91,11 +92,11 @@ export function Header() {
               <SearchOverlay onClose={() => setIsSearchOpen(false)} />
             </Suspense>
           )}
-          <Link to="/account/favorites" className="hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:block">
-            <Heart className="h-5 w-5" />
+          <Link to="/account/favorites" aria-label="View favorites" className="hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:block">
+            <Heart className="h-5 w-5" aria-hidden />
           </Link>
-          <Link to="/cart" className="relative rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
-            <ShoppingCart className="h-5 w-5" />
+          <Link to="/cart" aria-label="View cart" className="relative rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+            <ShoppingCart className="h-5 w-5" aria-hidden />
             {cartItemCount > 0 && (
               <span className="absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
                 {cartItemCount}
@@ -103,15 +104,15 @@ export function Header() {
             )}
 
           </Link>
-          <Link to={profileLink as any} className="hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:block">
-            <User className="h-5 w-5" />
+          <Link to={profileLink as any} aria-label="Account" className="hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:block">
+            <User className="h-5 w-5" aria-hidden />
           </Link>
 
           {/* Mobile Menu Trigger */}
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild>
-              <button className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden">
-                <Menu className="h-6 w-6" />
+              <button aria-label="Open menu" className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden">
+                <Menu className="h-6 w-6" aria-hidden />
               </button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] border-l border-border bg-background p-0">
@@ -173,12 +174,14 @@ export function Header() {
         <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-center gap-2 md:gap-8">
           <span>Yangon-wide delivery · Retail & wholesale supply</span>
           <span aria-hidden className="hidden md:inline h-1 w-1 rounded-full bg-border" />
-          {rate && (
-            <span className="flex items-center gap-2">
-              <span className="opacity-70">Exchange Rate:</span>
-              <span className="font-semibold text-primary">$1 USD = {formatMMK(rate)}</span>
-            </span>
-          )}
+          <span className="flex items-center gap-2 min-h-[1em] min-w-[12ch]" aria-hidden={!rate}>
+            {rate ? (
+              <>
+                <span className="opacity-70">Exchange Rate:</span>
+                <span className="font-semibold text-primary">$1 USD = {formatMMK(rate)}</span>
+              </>
+            ) : null}
+          </span>
           <span aria-hidden className="hidden md:inline h-1 w-1 rounded-full bg-border" />
           <span className="flex items-center gap-2">
             <span className="opacity-70">Manual Verification Required</span>
