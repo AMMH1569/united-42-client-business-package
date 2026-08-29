@@ -24,7 +24,7 @@ export const getDashboardStats = createServerFn({ method: "GET" })
     const { count: activeOrdersCount, error: activeError } = await context.supabase
       .from("orders")
       .select("id", { count: "exact", head: true })
-      .not("status", "in", '("delivered", "cancelled", "rejected")');
+      .not("status", "in", "(delivered,cancelled,rejected)");
     
     if (activeError) console.error("Active orders fetch error:", activeError);
 
