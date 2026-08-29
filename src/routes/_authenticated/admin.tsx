@@ -179,7 +179,7 @@ function AdminLayout() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden">
         <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-border/60 bg-background/80 px-6 backdrop-blur-xl">
           <h1 className="font-serif text-xl tracking-tight">
             {sidebarItems.find(i => i.href === location.pathname)?.label || "Admin Panel"}

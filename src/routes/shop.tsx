@@ -233,7 +233,7 @@ function Shop() {
           </aside>
 
           {/* Product Grid */}
-          <main className="lg:col-span-3">
+          <div className="lg:col-span-3">
             {data.products.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-32 text-center space-y-6 bg-card/10 rounded-3xl border border-dashed border-border/40">
                 <div className="h-24 w-24 rounded-full bg-accent/5 flex items-center justify-center">
@@ -315,7 +315,7 @@ function Shop() {
                 )}
               </>
             )}
-          </main>
+          </div>
         </div>
       </div>
     </div>

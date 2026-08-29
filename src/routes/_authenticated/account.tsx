@@ -79,7 +79,7 @@ function AccountLayout() {
           </aside>
 
           {/* Main Content */}
-          <main className="lg:col-span-3">
+          <div className="lg:col-span-3">
             <div className="rounded-2xl border border-border/40 bg-card/30 p-8 backdrop-blur-sm min-h-[500px]">
               <Outlet />
             </div>
