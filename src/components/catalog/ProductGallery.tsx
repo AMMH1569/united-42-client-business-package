@@ -14,7 +14,8 @@ export function ProductGallery({ images }: ProductGalleryProps) {
     return (
       <div className="aspect-square overflow-hidden rounded-xl bg-accent/10">
         <img src={placeholder} alt="Product placeholder" className="h-full w-full object-cover"
-              loading="lazy"
+              loading="eager"
+              fetchPriority="high"
               decoding="async"
             />
       </div>
