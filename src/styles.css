@@ -198,7 +198,10 @@
 
   .premium-bg-waves {
     position: absolute;
-    inset: 0;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
     background: linear-gradient(
       115deg,
       transparent 20%,
@@ -207,7 +210,7 @@
       oklch(0.78 0.09 88 / 0.03) 60%,
       transparent 80%
     );
-    background-size: 200% 200%;
+    will-change: transform;
     animation: wave-flow 20s linear infinite;
   }
 
@@ -233,8 +236,8 @@
   }
 
   @keyframes wave-flow {
-    0% { background-position: 0% 0%; }
-    100% { background-position: 200% 200%; }
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(50%, 50%, 0); }
   }
 
   @keyframes particle-drift {
