@@ -35,8 +35,9 @@ export function ProductGallery({ images }: ProductGalleryProps) {
           src={optimizedImage(activeImage.url, 900)}
           alt={activeImage.alt_text || "Product Image"}
           className="h-full w-full object-cover transition-transform duration-700 hover:scale-110"
-              loading="lazy"
-              decoding="async"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
             />
         
         {/* Navigation Arrows */}
