@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getCategoryBySlug } from "@/lib/catalog.functions";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { optimizedImage } from "@/lib/image";
 
 export const Route = createFileRoute("/categories/$slug")({
   head: ({ loaderData }) => {
@@ -47,7 +48,7 @@ function CategoryDetail() {
         {category.image_url && (
           <div className="w-full md:w-1/3 aspect-square rounded-2xl overflow-hidden border border-border/50">
             <img 
-              src={category.image_url} 
+              src={optimizedImage(category.image_url, 700)} 
               alt={category.name} 
               className="h-full w-full object-cover" 
             />
