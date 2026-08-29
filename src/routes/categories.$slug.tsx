@@ -50,7 +50,9 @@ function CategoryDetail() {
             <img 
               src={optimizedImage(category.image_url, 700)} 
               alt={category.name} 
-              className="h-full w-full object-cover" 
+              className="h-full w-full object-cover"
+              loading="lazy"
+              decoding="async"
             />
           </div>
         )}

@@ -13,7 +13,10 @@ export function ProductGallery({ images }: ProductGalleryProps) {
   if (!images || images.length === 0) {
     return (
       <div className="aspect-square overflow-hidden rounded-xl bg-accent/10">
-        <img src={placeholder} alt="Product placeholder" className="h-full w-full object-cover" />
+        <img src={placeholder} alt="Product placeholder" className="h-full w-full object-cover"
+              loading="lazy"
+              decoding="async"
+            />
       </div>
     );
   }
@@ -31,7 +34,9 @@ export function ProductGallery({ images }: ProductGalleryProps) {
           src={optimizedImage(activeImage.url, 900)}
           alt={activeImage.alt_text || "Product Image"}
           className="h-full w-full object-cover transition-transform duration-700 hover:scale-110"
-        />
+              loading="lazy"
+              decoding="async"
+            />
         
         {/* Navigation Arrows */}
         {images.length > 1 && (
@@ -71,7 +76,9 @@ export function ProductGallery({ images }: ProductGalleryProps) {
                 src={optimizedImage(img.url, 160)}
                 alt={img.alt_text || `Thumbnail ${idx + 1}`}
                 className="h-full w-full object-cover"
-              />
+              loading="lazy"
+              decoding="async"
+            />
             </button>
           ))}
         </div>

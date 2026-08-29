@@ -59,7 +59,9 @@ function ArticlesIndexPage() {
                     src={optimizedImage(article.featured_image, 800)} 
                     alt={article.title}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
+              loading="lazy"
+              decoding="async"
+            />
                 ) : (
                   <div className="w-full h-full bg-primary/5" />
                 )}

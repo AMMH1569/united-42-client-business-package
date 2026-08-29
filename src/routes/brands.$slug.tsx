@@ -49,8 +49,10 @@ function BrandDetail() {
           <img 
             src={optimizedImage(brand.logo_url, 400)} 
             alt={brand.name} 
-            className="h-24 w-auto mx-auto mb-8 grayscale hover:grayscale-0 transition-all duration-500" 
-          />
+            className="h-24 w-auto mx-auto mb-8 grayscale hover:grayscale-0 transition-all duration-500"
+              loading="lazy"
+              decoding="async"
+            />
         )}
         <div className="space-y-2">
           <span className="text-xs font-bold uppercase tracking-[0.3em] text-accent">{(brand as any).origin || brand.country || "International"}</span>

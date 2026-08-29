@@ -48,7 +48,9 @@ function CollectionPage() {
             src={collectionData.image_url} 
             alt={collectionData.name} 
             className="w-full h-full object-cover grayscale opacity-40"
-          />
+              loading="lazy"
+              decoding="async"
+            />
         ) : (
           <div className="w-full h-full bg-primary/5" />
         )}
