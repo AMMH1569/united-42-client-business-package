@@ -271,20 +271,33 @@ function Shop() {
                         ←
                       </button>
                       
-                      <div className="flex items-center gap-2">
-                        {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-                          <button
-                            key={p}
-                            onClick={() => updateFilters({ page: p })}
-                            className={`h-12 w-12 rounded-full text-xs font-bold transition-all ${
-                              filters.page === p 
-                                ? "bg-accent text-accent-foreground scale-110 shadow-lg shadow-accent/20" 
-                                : "hover:bg-card/40 text-muted-foreground"
-                            }`}
-                          >
-                            {p}
-                          </button>
-                        ))}
+                      <div className="flex flex-wrap items-center justify-center gap-2">
+                        {(() => {
+                          const pages = new Set<number>([1, totalPages, filters.page - 2, filters.page - 1, filters.page, filters.page + 1, filters.page + 2]);
+                          const list = [...pages].filter(p => p >= 1 && p <= totalPages).sort((a, b) => a - b);
+                          const items: (number | "…")[] = [];
+                          list.forEach((p, i) => {
+                            if (i > 0 && p - list[i - 1]! > 1) items.push("…");
+                            items.push(p);
+                          });
+                          return items.map((p, i) =>
+                            p === "…" ? (
+                              <span key={`gap-${i}`} className="px-1 text-xs font-bold text-muted-foreground/50">…</span>
+                            ) : (
+                              <button
+                                key={p}
+                                onClick={() => updateFilters({ page: p })}
+                                className={`h-12 w-12 rounded-full text-xs font-bold transition-all ${
+                                  filters.page === p 
+                                    ? "bg-accent text-accent-foreground scale-110 shadow-lg shadow-accent/20" 
+                                    : "hover:bg-card/40 text-muted-foreground"
+                                }`}
+                              >
+                                {p}
+                              </button>
+                            )
+                          );
+                        })()}
                       </div>
 
                       <button 
