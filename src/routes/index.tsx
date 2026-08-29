@@ -140,9 +140,9 @@ function Index() {
                     }
                   }}
                />
-               <button className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-primary p-2.5 text-primary-foreground transition-transform hover:scale-105">
-                  <ArrowRight className="h-5 w-5" />
-               </button>
+                <button aria-label="Search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-primary p-2.5 text-primary-foreground transition-transform hover:scale-105">
+                   <ArrowRight className="h-5 w-5" aria-hidden />
+                </button>
             </div>
           </div>
 

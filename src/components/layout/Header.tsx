@@ -174,12 +174,14 @@ export function Header() {
         <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-center gap-2 md:gap-8">
           <span>Yangon-wide delivery · Retail & wholesale supply</span>
           <span aria-hidden className="hidden md:inline h-1 w-1 rounded-full bg-border" />
-          {rate && (
-            <span className="flex items-center gap-2">
-              <span className="opacity-70">Exchange Rate:</span>
-              <span className="font-semibold text-primary">$1 USD = {formatMMK(rate)}</span>
-            </span>
-          )}
+          <span className="flex items-center gap-2 min-h-[1em] min-w-[12ch]" aria-hidden={!rate}>
+            {rate ? (
+              <>
+                <span className="opacity-70">Exchange Rate:</span>
+                <span className="font-semibold text-primary">$1 USD = {formatMMK(rate)}</span>
+              </>
+            ) : null}
+          </span>
           <span aria-hidden className="hidden md:inline h-1 w-1 rounded-full bg-border" />
           <span className="flex items-center gap-2">
             <span className="opacity-70">Manual Verification Required</span>
