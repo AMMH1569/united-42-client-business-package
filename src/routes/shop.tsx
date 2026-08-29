@@ -277,7 +277,7 @@ function Shop() {
                           const list = [...pages].filter(p => p >= 1 && p <= totalPages).sort((a, b) => a - b);
                           const items: (number | "…")[] = [];
                           list.forEach((p, i) => {
-                            if (i > 0 && p - list[i - 1] > 1) items.push("…");
+                            if (i > 0 && p - list[i - 1]! > 1) items.push("…");
                             items.push(p);
                           });
                           return items.map((p, i) =>
