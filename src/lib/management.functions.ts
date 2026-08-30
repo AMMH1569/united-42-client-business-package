@@ -16,7 +16,8 @@ export const getDashboardStats = createServerFn({ method: "GET" })
     const { data: revenueResult, error: revError } = await context.supabase
       .from("orders")
       .select("total_amount_usd")
-      .eq("payment_status", "confirmed");
+      .eq("payment_status", "confirmed")
+      .not("status", "eq", "cancelled");
     
     if (revError) console.error("Revenue fetch error:", revError);
     const totalRevenue = revenueResult?.reduce((sum: number, order: any) => sum + (Number(order.total_amount_usd) || 0), 0) || 0;
