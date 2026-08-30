@@ -13,7 +13,8 @@ import {
 
 export const generateSitemap = cache(async function generateSitemap() {
   const handler = async () => {
-    const baseUrl = "https://united42.lovable.app";
+    const baseUrl = "https://united42.shop";
+
     
     // Static routes
     const staticRoutes = [
