@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getAdminOrders, updateOrderStatus, deleteOrder, deleteAllOrders } from "@/lib/management.functions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -247,9 +247,9 @@ function AdminOrders() {
                             </Button>
                           )}
                           <Button size="icon" variant="ghost" className="h-8 w-8" asChild>
-                            <a href={`/admin/orders/${order.id}`}>
+                            <Link to="/admin/orders/$orderId" params={{ orderId: order.id }}>
                               <Eye className="h-4 w-4" />
-                            </a>
+                            </Link>
                           </Button>
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
