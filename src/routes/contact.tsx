@@ -6,8 +6,12 @@ export const Route = createFileRoute("/contact")({
       { title: "Contact Us | UNITED 42 Premium Support" },
       { name: "description", content: "Get in touch with UNITED 42 for inquiries about retail, wholesale, or our premium spirit collection in Yangon." },
       { property: "og:title", content: "Contact Us | UNITED 42" },
+      { property: "og:description", content: "Reach the UNITED 42 concierge team in Yangon for retail orders, wholesale supply and product enquiries." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://united42.shop/contact" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://united42.shop/contact" }],
   }),
   component: () => (
     <div className="container mx-auto px-4 py-32 max-w-6xl">
