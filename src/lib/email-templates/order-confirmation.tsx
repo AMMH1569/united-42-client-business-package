@@ -92,7 +92,7 @@ const Email = ({
 
 export const template = {
   component: Email,
-  subject: (d: Record<string, any>) => `UNITED 42 — Order ${d.orderNumber} received`,
+  subject: (d: Record<string, any>) => `UNITED 42 — Order ${d['orderNumber']} received`,
   displayName: 'Order confirmation',
   previewData: {
     customerName: 'Jane',

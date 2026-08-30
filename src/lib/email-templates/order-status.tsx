@@ -65,7 +65,7 @@ const Email = ({
 export const template = {
   component: Email,
   subject: (d: Record<string, any>) =>
-    `UNITED 42 — Order ${d.orderNumber} is now ${String(d.status || '').replace(/_/g, ' ')}`,
+    `UNITED 42 — Order ${d['orderNumber']} is now ${String(d['status'] || '').replace(/_/g, ' ')}`,
   displayName: 'Order status update',
   previewData: {
     customerName: 'Jane',

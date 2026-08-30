@@ -64,9 +64,9 @@ export const template = {
   component: Email,
   subject: (d: Record<string, any>) =>
     `UNITED 42 — ${
-      d.confirmed
-        ? `Payment confirmed for order ${d.orderNumber}`
-        : `Payment could not be verified for order ${d.orderNumber}`
+      d['confirmed']
+        ? `Payment confirmed for order ${d['orderNumber']}`
+        : `Payment could not be verified for order ${d['orderNumber']}`
     }`,
   displayName: 'Payment result',
   previewData: { customerName: 'Jane', orderNumber: 'ORD-1700000000000', confirmed: true },
