@@ -1,9 +1,13 @@
-// Server-only transactional email service (Lovable managed delivery).
+// Server-only transactional email service (Resend).
 // Never import this from client components.
 
-import { sendTemplateEmail } from "./email-templates/send-email";
+import React from "react";
+import { render } from "@react-email/render";
+import { TEMPLATES } from "./email-templates/registry";
 
 const SITE_URL = "https://united42.shop";
+const EMAIL_FROM = "UNITED 42 <orders@united42.shop>";
+const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
 type SendResult = { sent: boolean; id?: string; reason?: string };
 
@@ -18,12 +22,51 @@ async function send(
   idempotencyKey: string,
 ): Promise<SendResult> {
   if (!isValidEmail(to)) return { sent: false, reason: "invalid recipient" };
+
+  const apiKey = process.env["RESEND_API_KEY"];
+  if (!apiKey) {
+    console.error("[email] RESEND_API_KEY is not configured");
+    return { sent: false, reason: "not_configured" };
+  }
+
+  const entry = TEMPLATES[templateName];
+  if (!entry) {
+    console.error(`[email] unknown template: ${templateName}`);
+    return { sent: false, reason: "unknown_template" };
+  }
+
   try {
-    const result = await sendTemplateEmail(templateName, to, {
-      templateData,
-      idempotencyKey,
+    const html = await render(
+      React.createElement(entry.component, templateData),
+    );
+    const subject =
+      typeof entry.subject === "function"
+        ? entry.subject(templateData)
+        : entry.subject;
+
+    const response = await fetch(RESEND_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        from: EMAIL_FROM,
+        to: [to],
+        subject,
+        html,
+        headers: { "X-Idempotency-Key": idempotencyKey },
+      }),
     });
-    return result.sent ? { sent: true } : { sent: false, reason: result.reason };
+
+    if (!response.ok) {
+      const body = await response.text();
+      console.error(`[email] Resend failed [${response.status}]: ${body}`);
+      return { sent: false, reason: `provider_${response.status}` };
+    }
+
+    const data = (await response.json()) as { id?: string };
+    return { sent: true, id: data.id };
   } catch (err) {
     console.error(`[email] ${templateName} send failed:`, err);
     return { sent: false, reason: "send_error" };
