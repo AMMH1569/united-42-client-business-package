@@ -10,12 +10,14 @@ import { applyBottlePricePricing } from "./pricing.server";
 export const getDashboardStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ context }) => {
-    // 1. Total Revenue: Sum of total_amount from confirmed/delivered orders
-    // Use coalesce to handle potential nulls in total_amount
+    // 1. Total Revenue: sum of order totals where the owner has confirmed payment
+    // (orders whose payment_status is 'confirmed'). This covers payment_confirmed
+    // through delivered and excludes pending/review/rejected/cancelled orders.
     const { data: revenueResult, error: revError } = await context.supabase
       .from("orders")
       .select("total_amount_usd")
-      .in("status", ["payment_confirmed", "processing", "shipped", "delivered"]);
+      .eq("payment_status", "confirmed")
+      .not("status", "eq", "cancelled");
     
     if (revError) console.error("Revenue fetch error:", revError);
     const totalRevenue = revenueResult?.reduce((sum: number, order: any) => sum + (Number(order.total_amount_usd) || 0), 0) || 0;
