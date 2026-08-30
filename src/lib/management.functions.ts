@@ -534,6 +534,20 @@ export const getAdminOrders = createServerFn({ method: "GET" })
     return orders || [];
   });
 
+export const getAdminOrder = createServerFn({ method: "GET" })
+  .validator((data: any) => z.object({ orderId: z.string().uuid() }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: order, error } = await context.supabase
+      .from("orders")
+      .select("*, order_items(*), profiles(full_name, phone, email), payments(*, payment_proofs(*)), order_status_history(status, previous_status, notes, created_by, created_at)")
+      .eq("id", data.orderId)
+      .single();
+
+    if (error) throw new Error(error.message);
+    return order;
+  });
+
 export const updateOrderStatus = createServerFn({ method: "POST" })
   .validator((data: any) => z.object({
     orderId: z.string(),
