@@ -65,6 +65,7 @@ import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as AuthenticatedAccountOrdersIndexRouteImport } from './routes/_authenticated/account/orders.index'
 import { Route as AuthenticatedAccountOrdersOrderIdRouteImport } from './routes/_authenticated/account/orders.$orderId'
 import { Route as AuthenticatedAdminArticlesNewRouteImport } from './routes/_authenticated/admin/articles.new'
+import { Route as AuthenticatedAdminOrdersIndexRouteImport } from './routes/_authenticated/admin/orders.index'
 import { Route as AuthenticatedAdminOrdersOrderIdRouteImport } from './routes/_authenticated/admin/orders.$orderId'
 import { Route as AuthenticatedAdminProductsProductIdRouteImport } from './routes/_authenticated/admin/products.$productId'
 import { Route as AuthenticatedAdminProductsNewRouteImport } from './routes/_authenticated/admin/products.new'
@@ -374,6 +375,12 @@ const AuthenticatedAdminArticlesNewRoute =
     path: '/new',
     getParentRoute: () => AuthenticatedAdminArticlesRoute,
   } as any)
+const AuthenticatedAdminOrdersIndexRoute =
+  AuthenticatedAdminOrdersIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedAdminOrdersRoute,
+  } as any)
 const AuthenticatedAdminOrdersOrderIdRoute =
   AuthenticatedAdminOrdersOrderIdRouteImport.update({
     id: '/$orderId',
@@ -479,6 +486,7 @@ export interface FileRoutesByFullPath {
   '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/account/orders/': typeof AuthenticatedAccountOrdersIndexRoute
+  '/admin/orders/': typeof AuthenticatedAdminOrdersIndexRoute
   '/admin/settings/': typeof AuthenticatedAdminSettingsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -523,7 +531,6 @@ export interface FileRoutesByTo {
   '/admin/exchange-rates': typeof AuthenticatedAdminExchangeRatesRoute
   '/admin/inventory': typeof AuthenticatedAdminInventoryRoute
   '/admin/knowledge': typeof AuthenticatedAdminKnowledgeRoute
-  '/admin/orders': typeof AuthenticatedAdminOrdersRouteWithChildren
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/products': typeof AuthenticatedAdminProductsRouteWithChildren
   '/admin/profile': typeof AuthenticatedAdminProfileRoute
@@ -541,6 +548,7 @@ export interface FileRoutesByTo {
   '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/account/orders': typeof AuthenticatedAccountOrdersIndexRoute
+  '/admin/orders': typeof AuthenticatedAdminOrdersIndexRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsIndexRoute
 }
 export interface FileRoutesById {
@@ -607,6 +615,7 @@ export interface FileRoutesById {
   '/_authenticated/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/account/orders/': typeof AuthenticatedAccountOrdersIndexRoute
+  '/_authenticated/admin/orders/': typeof AuthenticatedAdminOrdersIndexRoute
   '/_authenticated/admin/settings/': typeof AuthenticatedAdminSettingsIndexRoute
 }
 export interface FileRouteTypes {
@@ -673,6 +682,7 @@ export interface FileRouteTypes {
     | '/checkout/success/$orderId'
     | '/lovable/email/transactional/preview'
     | '/account/orders/'
+    | '/admin/orders/'
     | '/admin/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -717,7 +727,6 @@ export interface FileRouteTypes {
     | '/admin/exchange-rates'
     | '/admin/inventory'
     | '/admin/knowledge'
-    | '/admin/orders'
     | '/admin/payments'
     | '/admin/products'
     | '/admin/profile'
@@ -735,6 +744,7 @@ export interface FileRouteTypes {
     | '/checkout/success/$orderId'
     | '/lovable/email/transactional/preview'
     | '/account/orders'
+    | '/admin/orders'
     | '/admin/settings'
   id:
     | '__root__'
@@ -800,6 +810,7 @@ export interface FileRouteTypes {
     | '/_authenticated/checkout/success/$orderId'
     | '/lovable/email/transactional/preview'
     | '/_authenticated/account/orders/'
+    | '/_authenticated/admin/orders/'
     | '/_authenticated/admin/settings/'
   fileRoutesById: FileRoutesById
 }
@@ -1227,6 +1238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminArticlesNewRouteImport
       parentRoute: typeof AuthenticatedAdminArticlesRoute
     }
+    '/_authenticated/admin/orders/': {
+      id: '/_authenticated/admin/orders/'
+      path: '/'
+      fullPath: '/admin/orders/'
+      preLoaderRoute: typeof AuthenticatedAdminOrdersIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminOrdersRoute
+    }
     '/_authenticated/admin/orders/$orderId': {
       id: '/_authenticated/admin/orders/$orderId'
       path: '/$orderId'
@@ -1319,11 +1337,13 @@ const AuthenticatedAdminArticlesRouteWithChildren =
 
 interface AuthenticatedAdminOrdersRouteChildren {
   AuthenticatedAdminOrdersOrderIdRoute: typeof AuthenticatedAdminOrdersOrderIdRoute
+  AuthenticatedAdminOrdersIndexRoute: typeof AuthenticatedAdminOrdersIndexRoute
 }
 
 const AuthenticatedAdminOrdersRouteChildren: AuthenticatedAdminOrdersRouteChildren =
   {
     AuthenticatedAdminOrdersOrderIdRoute: AuthenticatedAdminOrdersOrderIdRoute,
+    AuthenticatedAdminOrdersIndexRoute: AuthenticatedAdminOrdersIndexRoute,
   }
 
 const AuthenticatedAdminOrdersRouteWithChildren =
