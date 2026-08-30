@@ -66,7 +66,7 @@ async function send(
     }
 
     const data = (await response.json()) as { id?: string };
-    return { sent: true, id: data.id };
+    return data.id ? { sent: true, id: data.id } : { sent: true };
   } catch (err) {
     console.error(`[email] ${templateName} send failed:`, err);
     return { sent: false, reason: "send_error" };
