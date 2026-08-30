@@ -28,7 +28,7 @@ export const Route = createFileRoute("/contact")({
                 <span className="text-accent font-serif text-xl">A</span>
               </div>
               <div>
-                <h3 className="font-serif text-xl mb-1">Yangon Headquarters</h3>
+                <h2 className="font-serif text-xl mb-1">Yangon Headquarters</h3>
                 <p className="text-sm text-muted-foreground">42 Merchant St, Botahtaung Township,<br />Yangon, Myanmar</p>
               </div>
             </div>
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/contact")({
                 <span className="text-accent font-serif text-xl">T</span>
               </div>
               <div>
-                <h3 className="font-serif text-xl mb-1">Concierge Line</h3>
+                <h2 className="font-serif text-xl mb-1">Concierge Line</h3>
                 <a href="tel:+9595092762" className="text-sm text-muted-foreground hover:text-accent transition-colors">+95 9 509 2762</a>
               </div>
             </div>
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/contact")({
                 <span className="text-accent font-serif text-xl">V</span>
               </div>
               <div>
-                <h3 className="font-serif text-xl mb-1">Viber</h3>
+                <h2 className="font-serif text-xl mb-1">Viber</h3>
                 <a href="viber://chat?number=+9595092762" className="text-sm text-muted-foreground hover:text-accent transition-colors">+95 9 509 2762</a>
               </div>
             </div>
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/contact")({
                 <span className="text-accent font-serif text-xl">F</span>
               </div>
               <div>
-                <h3 className="font-serif text-xl mb-1">Facebook</h3>
+                <h2 className="font-serif text-xl mb-1">Facebook</h3>
                 <a href="https://www.facebook.com/united42liquorstore" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-accent transition-colors">facebook.com/united42liquorstore</a>
               </div>
             </div>
@@ -68,7 +68,7 @@ export const Route = createFileRoute("/contact")({
                 <span className="text-accent font-serif text-xl">E</span>
               </div>
               <div>
-                <h3 className="font-serif text-xl mb-1">Direct Inquiry</h3>
+                <h2 className="font-serif text-xl mb-1">Direct Inquiry</h3>
                 <p className="text-sm text-muted-foreground">concierge@united42.shop</p>
               </div>
             </div>
