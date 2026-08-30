@@ -16,7 +16,7 @@ export const Route = createFileRoute("/about")({
   component: () => (
     <div className="container mx-auto px-4 py-32 max-w-4xl space-y-20">
       <section className="text-center space-y-8">
-        <h1 className="font-serif text-5xl md:text-7xl text-primary">UNITED 42</h1>
+        <h1 className="font-serif text-5xl md:text-7xl text-primary">UNITED 42 — Premium International Liquor Merchant</h1>
         <p className="text-muted-foreground text-xl italic font-serif">Curators of Exceptional Spirits since 2024</p>
       </section>
 
