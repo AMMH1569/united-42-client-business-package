@@ -4,6 +4,18 @@ import { getCategories } from "@/lib/catalog.functions";
 import { optimizedImage } from "@/lib/image";
 
 export const Route = createFileRoute("/categories")({
+  head: () => ({
+    meta: [
+      { title: "Shop by Category | Spirits, Wine & Beer — UNITED 42" },
+      { name: "description", content: "Shop UNITED 42 by category: whisky, cognac, vodka, gin, rum, wine, champagne, beer, tobacco and bar essentials, with retail and wholesale pricing." },
+      { property: "og:title", content: "Shop by Category | UNITED 42" },
+      { property: "og:description", content: "Browse spirits, wine, beer, tobacco and bar essentials organised by category." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://united42.shop/categories" },
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: "https://united42.shop/categories" }],
+  }),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["categories"],
