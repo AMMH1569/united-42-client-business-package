@@ -44,10 +44,9 @@ export const generateSitemap = cache(async function generateSitemap() {
       getCollections()
     ]);
 
-    const urls = [
+    const urls: Array<{ url: string; lastmod?: string | null; changefreq: string; priority: number }> = [
       ...staticRoutes.map(route => ({
         url: `${baseUrl}${route}`,
-        lastmod: new Date().toISOString(),
         changefreq: 'daily',
         priority: route === "" ? 1.0 : 0.8
       })),
@@ -85,13 +84,16 @@ export const generateSitemap = cache(async function generateSitemap() {
 
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `  <url>
-    <loc>${u.url}</loc>
-    <lastmod>${new Date(u.lastmod).toISOString().split('T')[0]}</lastmod>
-    <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>
-  </url>`).join('\n')}
+${urls.map(u => [
+  `  <url>`,
+  `    <loc>${u.url}</loc>`,
+  u.lastmod ? `    <lastmod>${new Date(u.lastmod).toISOString().split('T')[0]}</lastmod>` : null,
+  `    <changefreq>${u.changefreq}</changefreq>`,
+  `    <priority>${u.priority}</priority>`,
+  `  </url>`,
+].filter(Boolean).join('\n')).join('\n')}
 </urlset>`;
+
 
     return sitemap;
   };
