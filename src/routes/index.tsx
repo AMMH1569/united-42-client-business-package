@@ -19,8 +19,10 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "Discover an exclusive selection of international spirits and luxury beverages in Myanmar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: "https://united42.shop/" },
     ],
-    script: [
+    links: [{ rel: "canonical", href: "https://united42.shop/" }],
+    scripts: [
       {
         type: "application/ld+json",
         children: JSON.stringify({
@@ -28,7 +30,7 @@ export const Route = createFileRoute("/")({
           "@type": "LiquorStore",
           "name": "UNITED 42",
           "description": "Premium international liquor merchant in Myanmar",
-          "url": "https://united42.lovable.app",
+          "url": "https://united42.shop",
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Yangon",

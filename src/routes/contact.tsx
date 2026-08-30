@@ -6,8 +6,12 @@ export const Route = createFileRoute("/contact")({
       { title: "Contact Us | UNITED 42 Premium Support" },
       { name: "description", content: "Get in touch with UNITED 42 for inquiries about retail, wholesale, or our premium spirit collection in Yangon." },
       { property: "og:title", content: "Contact Us | UNITED 42" },
+      { property: "og:description", content: "Reach the UNITED 42 concierge team in Yangon for retail orders, wholesale supply and product enquiries." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://united42.shop/contact" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://united42.shop/contact" }],
   }),
   component: () => (
     <div className="container mx-auto px-4 py-32 max-w-6xl">
@@ -24,7 +28,7 @@ export const Route = createFileRoute("/contact")({
                 <span className="text-accent font-serif text-xl">A</span>
               </div>
               <div>
-                <h3 className="font-serif text-xl mb-1">Yangon Headquarters</h3>
+                <h2 className="font-serif text-xl mb-1">Yangon Headquarters</h2>
                 <p className="text-sm text-muted-foreground">42 Merchant St, Botahtaung Township,<br />Yangon, Myanmar</p>
               </div>
             </div>
@@ -34,7 +38,7 @@ export const Route = createFileRoute("/contact")({
                 <span className="text-accent font-serif text-xl">T</span>
               </div>
               <div>
-                <h3 className="font-serif text-xl mb-1">Concierge Line</h3>
+                <h2 className="font-serif text-xl mb-1">Concierge Line</h2>
                 <a href="tel:+9595092762" className="text-sm text-muted-foreground hover:text-accent transition-colors">+95 9 509 2762</a>
               </div>
             </div>
@@ -44,7 +48,7 @@ export const Route = createFileRoute("/contact")({
                 <span className="text-accent font-serif text-xl">V</span>
               </div>
               <div>
-                <h3 className="font-serif text-xl mb-1">Viber</h3>
+                <h2 className="font-serif text-xl mb-1">Viber</h2>
                 <a href="viber://chat?number=+9595092762" className="text-sm text-muted-foreground hover:text-accent transition-colors">+95 9 509 2762</a>
               </div>
             </div>
@@ -54,7 +58,7 @@ export const Route = createFileRoute("/contact")({
                 <span className="text-accent font-serif text-xl">F</span>
               </div>
               <div>
-                <h3 className="font-serif text-xl mb-1">Facebook</h3>
+                <h2 className="font-serif text-xl mb-1">Facebook</h2>
                 <a href="https://www.facebook.com/united42liquorstore" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-accent transition-colors">facebook.com/united42liquorstore</a>
               </div>
             </div>
@@ -64,7 +68,7 @@ export const Route = createFileRoute("/contact")({
                 <span className="text-accent font-serif text-xl">E</span>
               </div>
               <div>
-                <h3 className="font-serif text-xl mb-1">Direct Inquiry</h3>
+                <h2 className="font-serif text-xl mb-1">Direct Inquiry</h2>
                 <p className="text-sm text-muted-foreground">concierge@united42.shop</p>
               </div>
             </div>

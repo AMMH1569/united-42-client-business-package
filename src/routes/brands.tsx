@@ -4,6 +4,18 @@ import { getBrands } from "@/lib/catalog.functions";
 import { optimizedImage } from "@/lib/image";
 
 export const Route = createFileRoute("/brands")({
+  head: () => ({
+    meta: [
+      { title: "Whisky, Wine & Spirit Brands | UNITED 42 Myanmar" },
+      { name: "description", content: "Browse the distilleries, wineries and beverage houses stocked by UNITED 42 in Myanmar, from single malt whisky to champagne and premium tobacco." },
+      { property: "og:title", content: "Our Brands | UNITED 42" },
+      { property: "og:description", content: "The distilleries, wineries and beverage houses we import and supply across Myanmar." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://united42.shop/brands" },
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: "https://united42.shop/brands" }],
+  }),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["brands"],
