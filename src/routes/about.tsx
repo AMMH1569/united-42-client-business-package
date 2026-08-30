@@ -6,8 +6,12 @@ export const Route = createFileRoute("/about")({
       { title: "Our Story | UNITED 42 Premium Merchant" },
       { name: "description", content: "Discover the heritage of UNITED 42, Myanmar's leading merchant of premium international spirits and fine wines." },
       { property: "og:title", content: "Our Story | UNITED 42" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:description", content: "How UNITED 42 became Myanmar's trusted merchant of authenticated international spirits and fine wines." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://united42.shop/about" },
+      { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://united42.shop/about" }],
   }),
   component: () => (
     <div className="container mx-auto px-4 py-32 max-w-4xl space-y-20">
