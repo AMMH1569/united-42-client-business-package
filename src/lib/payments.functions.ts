@@ -281,76 +281,27 @@ export const adminProcessPayment = createServerFn({ method: "POST" })
   }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data: input, context }) => {
-    // We use context.supabase (which is authenticated as admin) 
-    // but for status changes that might trigger triggers or history, 
-    // it's good to be explicit.
-    
-    // 1. Get payment and order info
-    const { data: payment, error: getError } = await context.supabase
-      .from('payments')
-      .select('order_id, amount')
-      .eq('id', input.paymentId)
-      .single();
+    // Payment, order, history, and automatic receipt are committed together.
+    // If receipt creation fails, the entire confirmation is rolled back.
+    const { data: rows, error: processError } = await context.supabase.rpc(
+      "process_order_payment",
+      {
+        p_payment_id: input.paymentId,
+        p_status: input.status,
+        p_notes: input.notes ?? null,
+      },
+    );
 
-    if (getError) throw new Error(getError.message);
+    if (processError) throw new Error(processError.message);
+    const result = rows?.[0];
+    if (!result) throw new Error("Payment processing returned no result");
 
-    // 2. Update payment status
-    const { error: paymentError } = await context.supabase
-      .from('payments')
-      .update({ 
-        status: input.status,
-        updated_at: new Date().toISOString()
-      } as any)
-      .eq('id', input.paymentId);
-
-    if (paymentError) throw new Error(paymentError.message);
-
-    // 3. Update order status
-    const orderStatus = input.status === 'confirmed' ? 'payment_confirmed' : 'rejected';
-    
-    const { error: orderError } = await context.supabase
-      .from('orders')
-      .update({ 
-        status: orderStatus as any,
-        payment_status: input.status as any
-      } as any)
-      .eq('id', payment.order_id);
-
-    if (orderError) throw new Error(orderError.message);
-
-    // 4. Record history
-    const { error: historyError } = await context.supabase
-      .from('order_status_history')
-      .insert({
-        order_id: payment.order_id,
-        status: orderStatus,
-        notes: input.notes || `Payment ${input.status}`,
-        created_by: context.userId
-      } as any);
-
-    if (historyError) throw new Error(historyError.message);
-
-    // 5. Generate order receipt when payment is confirmed (idempotent)
-    let receiptNumber: string | null = null;
-    let receiptError: string | null = null;
-    if (input.status === 'confirmed') {
-      try {
-        const { ensureOrderReceipt } = await import("./receipts.server");
-        const receipt = await ensureOrderReceipt(context.supabase as any, payment.order_id, context.userId);
-        receiptNumber = receipt?.receipt_number ?? null;
-      } catch (receiptErr: any) {
-        receiptError = receiptErr?.message || "Receipt generation failed";
-        console.error("[receipt] order receipt generation failed:", receiptErr);
-      }
-    }
-
-
-    // 6. Notify the customer (never fails the verification)
+    // Customer notification remains best-effort and runs after the transaction.
     try {
       const { data: order } = await context.supabase
         .from('orders')
         .select('order_number, customer_email, customer_name')
-        .eq('id', payment.order_id)
+        .eq('id', result.order_id)
         .maybeSingle();
 
       if (order?.customer_email) {
@@ -359,7 +310,7 @@ export const adminProcessPayment = createServerFn({ method: "POST" })
           to: order.customer_email,
           customerName: order.customer_name,
           orderNumber: order.order_number,
-          orderId: payment.order_id,
+          orderId: result.order_id,
           confirmed: input.status === 'confirmed',
           notes: input.notes ?? null,
         });
@@ -368,7 +319,11 @@ export const adminProcessPayment = createServerFn({ method: "POST" })
       console.error("[email] payment result notification failed:", err);
     }
 
-    return { success: true, receiptNumber, receiptError };
+    return {
+      success: true,
+      orderId: result.order_id,
+      receiptNumber: result.receipt_number ?? null,
+    };
   });
 
 

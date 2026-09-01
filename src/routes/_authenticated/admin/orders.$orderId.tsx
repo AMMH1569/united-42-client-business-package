@@ -47,10 +47,18 @@ function AdminOrderDetail() {
     retry: 1,
   });
 
+  const paymentConfirmed = Boolean(
+    order &&
+      ((order as any).payment_status === "confirmed" ||
+        ["payment_confirmed", "preparing", "dispatched", "shipping", "delivered", "verified"].includes(
+          (order as any).status,
+        )),
+  );
+
   const { data: receiptData, refetch: refetchReceipt } = useQuery({
     queryKey: ["admin", "order", orderId, "receipt"],
     queryFn: () => getOrderReceiptWithData({ data: { orderId } }),
-    enabled: showReceipt,
+    enabled: showReceipt || paymentConfirmed,
   });
 
   const updateStatusMutation = useMutation({
@@ -67,9 +75,7 @@ function AdminOrderDetail() {
       adminProcessPayment({ data: input }),
     onSuccess: (res: any) => {
       queryClient.invalidateQueries({ queryKey: ["admin"] });
-      if (res?.receiptError) {
-        toast.error(`Payment updated, but receipt failed: ${res.receiptError}`);
-      } else if (res?.receiptNumber) {
+      if (res?.receiptNumber) {
         toast.success(`Payment confirmed — receipt ${res.receiptNumber} ready`);
         setShowReceipt(true);
         refetchReceipt();
@@ -183,23 +189,25 @@ function AdminOrderDetail() {
               <CheckCircle2 className="h-4 w-4" /> Deliver
             </Button>
           )}
-          <Button
-            size="sm"
-            variant="outline"
-            className="gap-2 text-primary"
-            disabled={createReceiptMutation.isPending}
-            onClick={() => {
-              setShowReceipt(true);
-              if (!receiptData) createReceiptMutation.mutate({ data: { orderId } });
-            }}
-          >
-            {createReceiptMutation.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Receipt className="h-4 w-4" />
-            )}
-            Receipt
-          </Button>
+          {paymentConfirmed && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-2 text-primary"
+              disabled={createReceiptMutation.isPending}
+              onClick={() => {
+                setShowReceipt(true);
+                if (!receiptData) createReceiptMutation.mutate({ data: { orderId } });
+              }}
+            >
+              {createReceiptMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Receipt className="h-4 w-4" />
+              )}
+              View Receipt
+            </Button>
+          )}
         </div>
       </div>
 
@@ -341,7 +349,7 @@ function AdminOrderDetail() {
           </Card>
 
           {/* Receipt */}
-          {showReceipt && (
+          {(showReceipt || paymentConfirmed) && (
             <Card className="bg-background/50 border-primary/10" id="order-receipt">
               <CardHeader>
                 <CardTitle className="font-serif flex items-center gap-2">
