@@ -196,7 +196,7 @@ export const getStandaloneReceipt = createServerFn({ method: "GET" })
       .maybeSingle();
 
     if (error) throw new Error(error.message);
-    if (!receipt) throw new Error("Receipt not found");
+    if (!receipt) return null;
 
     const { data: items, error: itemsError } = await context.supabase
       .from("receipt_items")
