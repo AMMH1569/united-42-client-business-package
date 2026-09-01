@@ -187,7 +187,8 @@ function OrderDetailsPage() {
                   <ReceiptView doc={orderToReceiptDoc(receiptData.order, receiptData.receipt)} />
                 ) : (
                   <p className="text-sm text-muted-foreground italic">
-                    Your receipt will be available here once payment is fully processed.
+                    Your receipt is being prepared. Please refresh in a moment — if it still does not
+                    appear, contact our team with your order number.
                   </p>
                 )}
               </div>
