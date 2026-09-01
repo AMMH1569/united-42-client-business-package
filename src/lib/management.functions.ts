@@ -836,21 +836,6 @@ export const updateCollectionProducts = createServerFn({ method: "POST" })
 
 // --- Articles Management ---
 
-export const getAdminArticles = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth, adminOnly])
-  .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
-      .from("articles" as any)
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(200);
-
-    if (error) throw new Error(error.message);
-    return (data || []) as any[];
-  });
-
-
-
 export const createArticle = createServerFn({ method: "POST" })
   .validator((data: any) => z.object({
     title: z.string().min(1),

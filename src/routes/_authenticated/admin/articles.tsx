@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { createArticle, updateArticle, deleteArticle, getAdminArticles } from "@/lib/management.functions";
+import { getArticles } from "@/lib/content.functions";
+import { createArticle, updateArticle, deleteArticle } from "@/lib/management.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
@@ -12,7 +13,7 @@ import {
   TableRow 
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, Calendar, User } from "lucide-react";
+import { Plus, Edit, FileText, Trash2, Calendar, User } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
@@ -20,22 +21,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/_authenticated/admin/articles")({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["admin-articles"],
-      queryFn: () => getAdminArticles(),
+      queryFn: () => getArticles({ data: { limit: 50 } }),
     });
   },
   component: AdminArticlesPage,
@@ -44,12 +35,10 @@ export const Route = createFileRoute("/_authenticated/admin/articles")({
 function AdminArticlesPage() {
   const queryClient = useQueryClient();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [editing, setEditing] = useState<any | null>(null);
-  const [deleting, setDeleting] = useState<any | null>(null);
 
   const { data: articles } = useSuspenseQuery({
     queryKey: ["admin-articles"],
-    queryFn: () => getAdminArticles(),
+    queryFn: () => getArticles({ data: { limit: 50 } }),
   });
 
   const createMutation = useMutation({
@@ -79,20 +68,17 @@ function AdminArticlesPage() {
     mutationFn: (id: string) => deleteArticle({ data: { id } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-articles"] });
-      setDeleting(null);
       toast.success("Article deleted");
     },
     onError: (error: any) => toast.error(error.message)
   });
 
+
   const toggleStatus = (article: any) => {
     updateMutation.mutate({
       data: {
         id: article.id,
-        data: {
-          published: !article.published,
-          published_at: !article.published ? new Date().toISOString() : null,
-        }
+        data: { published: !article.published }
       }
     });
   };
@@ -100,42 +86,16 @@ function AdminArticlesPage() {
   const handleCreate = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const published = formData.get("published") === "on";
     const data = {
       title: formData.get("title") as string,
       slug: formData.get("slug") as string,
       excerpt: formData.get("excerpt") as string,
       content: formData.get("content") as string,
       author_name: formData.get("author_name") as string,
-      article_type: (formData.get("article_type") as string) || 'general',
-      published,
+      article_type: formData.get("article_type") as string || 'general',
+      published: false,
     };
     createMutation.mutate({ data });
-  };
-
-  const handleEdit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!editing) return;
-    const formData = new FormData(e.currentTarget);
-    const published = formData.get("published") === "on";
-    updateMutation.mutate(
-      {
-        data: {
-          id: editing.id,
-          data: {
-            title: formData.get("title") as string,
-            slug: formData.get("slug") as string,
-            excerpt: formData.get("excerpt") as string,
-            content: formData.get("content") as string,
-            author_name: formData.get("author_name") as string,
-            article_type: (formData.get("article_type") as string) || 'general',
-            published,
-            published_at: published ? (editing.published_at || new Date().toISOString()) : null,
-          },
-        },
-      },
-      { onSuccess: () => setEditing(null) }
-    );
   };
 
   return (
@@ -183,10 +143,6 @@ function AdminArticlesPage() {
                   <Label htmlFor="article_type">Article Type</Label>
                   <Input id="article_type" name="article_type" placeholder="guide, announcement, story..." />
                 </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Switch id="published" name="published" />
-                <Label htmlFor="published">Publish immediately</Label>
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>Cancel</Button>
@@ -239,7 +195,6 @@ function AdminArticlesPage() {
                         checked={article.published} 
                         onCheckedChange={() => toggleStatus(article)}
                         disabled={updateMutation.isPending}
-                        aria-label="Toggle published"
                       />
                       <Badge variant={article.published ? "default" : "secondary"} className="text-[10px] uppercase">
                         {article.published ? "Published" : "Draft"}
@@ -248,18 +203,21 @@ function AdminArticlesPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
-                      <Button variant="ghost" size="icon" aria-label="Edit article" onClick={() => setEditing(article)}>
+                      <Button variant="ghost" size="icon">
                         <Edit className="w-4 h-4" />
                       </Button>
                       <Button 
                         variant="ghost" 
                         size="icon" 
                         className="text-destructive"
-                        aria-label="Delete article"
-                        onClick={() => setDeleting(article)}
+                        onClick={() => {
+                          if(confirm("Delete this article?")) deleteMutation.mutate(article.id);
+                        }}
+                        disabled={deleteMutation.isPending}
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
+
                     </div>
                   </TableCell>
                 </TableRow>
@@ -275,83 +233,6 @@ function AdminArticlesPage() {
           </Table>
         </CardContent>
       </Card>
-
-      {/* Edit dialog */}
-      <Dialog open={!!editing} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-background border-border shadow-2xl">
-          <DialogHeader>
-            <DialogTitle>Edit Article</DialogTitle>
-          </DialogHeader>
-          {editing && (
-            <form onSubmit={handleEdit} className="space-y-4 py-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="edit-title">Title</Label>
-                  <Input id="edit-title" name="title" required defaultValue={editing.title || ""} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="edit-slug">Slug</Label>
-                  <Input id="edit-slug" name="slug" required defaultValue={editing.slug || ""} />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-excerpt">Excerpt</Label>
-                <Textarea id="edit-excerpt" name="excerpt" defaultValue={editing.excerpt || ""} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-content">Content (HTML)</Label>
-                <Textarea id="edit-content" name="content" className="min-h-[200px]" defaultValue={editing.content || ""} />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="edit-author">Author Name</Label>
-                  <Input id="edit-author" name="author_name" defaultValue={editing.author_name || ""} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="edit-type">Article Type</Label>
-                  <Input id="edit-type" name="article_type" defaultValue={editing.article_type || "general"} />
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Switch id="edit-published" name="published" defaultChecked={!!editing.published} />
-                <Label htmlFor="edit-published">Published</Label>
-              </div>
-              <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
-                <Button type="submit" disabled={updateMutation.isPending}>
-                  {updateMutation.isPending ? "Saving..." : "Save Changes"}
-                </Button>
-              </DialogFooter>
-            </form>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Delete confirmation */}
-      <AlertDialog open={!!deleting} onOpenChange={(open) => !open && setDeleting(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this article?</AlertDialogTitle>
-            <AlertDialogDescription>
-              "{deleting?.title}" will be permanently removed. This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={(e) => {
-                e.preventDefault();
-                if (deleting) deleteMutation.mutate(deleting.id);
-              }}
-              disabled={deleteMutation.isPending}
-            >
-              {deleteMutation.isPending ? "Deleting..." : "Delete"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }
