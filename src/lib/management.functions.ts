@@ -614,6 +614,16 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
       }
     }
 
+    // Generate the United 42 order receipt when this status implies a confirmed payment
+    if (["payment_confirmed", "preparing", "dispatched", "shipping", "delivered", "verified"].includes(data.status)) {
+      try {
+        const { ensureOrderReceipt } = await import("./receipts.server");
+        await ensureOrderReceipt(context.supabase as any, data.orderId, context.userId);
+      } catch (err) {
+        console.error("[receipt] order receipt generation failed:", err);
+      }
+    }
+
     // Notify the customer of the new status (never fails the update)
     if (order.status !== data.status) {
       try {
