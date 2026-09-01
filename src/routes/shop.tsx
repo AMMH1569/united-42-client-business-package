@@ -169,7 +169,7 @@ function Shop() {
               <input 
                 type="text" 
                 defaultValue={search.q || ""}
-                placeholder="Search name, SKU, origin, keywords..."
+                placeholder="Search name, SKU, keywords..."
                 className="w-full pl-12 pr-4 py-4 bg-card/20 border border-border/40 rounded-xl focus:outline-none focus:border-accent transition-all font-sans text-sm"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
