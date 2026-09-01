@@ -121,11 +121,8 @@ function AdminCustomers() {
                 </div>
               </div>
               
-              <div className="bg-muted/30 px-6 py-3 border-t flex items-center justify-between group-hover:bg-muted/50 transition-colors">
+              <div className="bg-muted/30 px-6 py-3 border-t group-hover:bg-muted/50 transition-colors">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">ID: {customer.id.slice(0, 8)}</span>
-                <button className="text-xs font-bold text-primary hover:underline transition-all">
-                  Details
-                </button>
               </div>
             </CardContent>
           </Card>
