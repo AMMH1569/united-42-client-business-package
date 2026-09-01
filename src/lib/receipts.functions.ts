@@ -310,12 +310,20 @@ export const duplicateStandaloneReceipt = createServerFn({ method: "POST" })
   .handler(async ({ data: input, context }) => {
     const { data: original, error } = await context.supabase
       .from("receipts")
-      .select("*, receipt_items(*)")
+      .select("*")
       .eq("id", input.id)
       .eq("source_type", "standalone")
       .single();
 
     if (error || !original) throw new Error(error?.message || "Receipt not found");
+
+    const { data: originalItems, error: itemsError } = await context.supabase
+      .from("receipt_items")
+      .select("*")
+      .eq("receipt_id", input.id)
+      .order("sort_order", { ascending: true });
+
+    if (itemsError) throw new Error(itemsError.message);
 
     const receiptNumber = await nextStandaloneReceiptNumber(context.supabase as any);
     const { id, created_at, updated_at, created_by, receipt_number, ...rest } = original as any;
@@ -333,7 +341,7 @@ export const duplicateStandaloneReceipt = createServerFn({ method: "POST" })
 
     if (insertError) throw new Error(insertError.message);
 
-    const items = (original.receipt_items || []) as ReceiptItemRow[];
+    const items = (originalItems || []) as ReceiptItemRow[];
     if (items.length > 0) {
       await context.supabase.from("receipt_items").insert(
         items.map((item, index) => ({
