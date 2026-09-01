@@ -31,45 +31,8 @@ export const getOrCreateOrderReceipt = createServerFn({ method: "POST" })
   .validator((data: any) => z.object({ orderId: z.string().uuid() }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data: input, context }) => {
-    // 1. Look for existing receipt (idempotent)
-    const { data: existing, error: findError } = await context.supabase
-      .from("order_receipts")
-      .select("*")
-      .eq("order_id", input.orderId)
-      .maybeSingle();
-
-    if (findError) throw new Error(findError.message);
-    if (existing) return existing;
-
-    // 2. Fetch order details
-    const { data: order, error: orderError } = await context.supabase
-      .from("orders")
-      .select("order_number, created_at, customer_name, customer_phone, customer_email, delivery_address, delivery_city, total_amount_usd, total_amount_mmk, usd_mmk_rate, payment_status, payment_method, user_id")
-      .eq("id", input.orderId)
-      .single();
-
-    if (orderError || !order) throw new Error(orderError?.message || "Order not found");
-
-    // 3. Only create a receipt when payment is confirmed
-    if (order.payment_status !== "confirmed") {
-      throw new Error("Receipt is only available after payment is confirmed");
-    }
-
-    // 4. Create receipt record
-    const receiptNumber = orderNumberToReceiptNumber(order.order_number);
-    const { data: receipt, error: insertError } = await context.supabase
-      .from("order_receipts")
-      .insert({
-        order_id: input.orderId,
-        receipt_number: receiptNumber,
-        generated_at: new Date().toISOString(),
-        created_by: context.userId,
-      })
-      .select()
-      .single();
-
-    if (insertError) throw new Error(insertError.message);
-    return receipt;
+    const { ensureOrderReceipt } = await import("./receipts.server");
+    return await ensureOrderReceipt(context.supabase as any, input.orderId, context.userId);
   });
 
 export const getOrderReceipt = createServerFn({ method: "GET" })
@@ -90,15 +53,7 @@ export const getOrderReceiptWithData = createServerFn({ method: "GET" })
   .validator((data: any) => z.object({ orderId: z.string().uuid() }).parse(data))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data: input, context }) => {
-    const { data: receipt, error: receiptError } = await context.supabase
-      .from("order_receipts")
-      .select("*")
-      .eq("order_id", input.orderId)
-      .maybeSingle();
-
-    if (receiptError) throw new Error(receiptError.message);
-    if (!receipt) return null;
-
+    // The caller must be able to see the order (RLS: owner or admin).
     const { data: order, error: orderError } = await context.supabase
       .from("orders")
       .select(`
@@ -107,12 +62,37 @@ export const getOrderReceiptWithData = createServerFn({ method: "GET" })
         payments (*, payment_proofs (*))
       `)
       .eq("id", input.orderId)
-      .single();
+      .maybeSingle();
 
     if (orderError) throw new Error(orderError.message);
+    if (!order) return null;
+
+    let { data: receipt, error: receiptError } = await context.supabase
+      .from("order_receipts")
+      .select("*")
+      .eq("order_id", input.orderId)
+      .maybeSingle();
+
+    if (receiptError) throw new Error(receiptError.message);
+
+    // Self-heal: payment confirmed but receipt missing -> generate it now.
+    if (!receipt) {
+      const confirmed =
+        (order as any).payment_status === "confirmed" ||
+        ["payment_confirmed", "preparing", "dispatched", "shipping", "delivered", "verified"].includes(
+          (order as any).status,
+        );
+      if (confirmed) {
+        const { ensureOrderReceiptPrivileged } = await import("./receipts.server");
+        receipt = await ensureOrderReceiptPrivileged(input.orderId);
+      }
+    }
+
+    if (!receipt) return null;
 
     return { receipt, order };
   });
+
 
 // --- System 2: Standalone Receipt Maker ---
 
