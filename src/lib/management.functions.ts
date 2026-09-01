@@ -580,7 +580,7 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
       const { error: processError } = await context.supabase.rpc("process_order_payment", {
         p_payment_id: payment.id,
         p_status: "confirmed",
-        p_notes: data.notes ?? null,
+        p_notes: data.notes,
       });
       if (processError) throw new Error(processError.message);
     } else {

@@ -288,7 +288,7 @@ export const adminProcessPayment = createServerFn({ method: "POST" })
       {
         p_payment_id: input.paymentId,
         p_status: input.status,
-        p_notes: input.notes ?? null,
+        p_notes: input.notes,
       },
     );
 
