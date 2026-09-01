@@ -368,7 +368,7 @@ export const adminProcessPayment = createServerFn({ method: "POST" })
       console.error("[email] payment result notification failed:", err);
     }
 
-    return { success: true };
+    return { success: true, receiptNumber, receiptError };
   });
 
 
