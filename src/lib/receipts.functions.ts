@@ -178,7 +178,7 @@ export const getStandaloneReceipts = createServerFn({ method: "GET" })
       items = itemsData || [];
     }
 
-    return (receipts || []).map((r) => ({
+    return (receipts || []).map((r: ReceiptRow) => ({
       ...r,
       receipt_items: items.filter((i) => i.receipt_id === r.id),
     }));
@@ -205,7 +205,7 @@ export const getStandaloneReceipt = createServerFn({ method: "GET" })
 
     if (itemsError) throw new Error(itemsError.message);
 
-    return { ...receipt, receipt_items: items || [] };
+    return { ...receipt, receipt_items: (items || []) as ReceiptItemRow[] };
   });
 
 export const createStandaloneReceipt = createServerFn({ method: "POST" })
