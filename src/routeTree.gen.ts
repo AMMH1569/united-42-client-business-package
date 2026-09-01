@@ -60,6 +60,7 @@ import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authenticated/admin/products'
 import { Route as AuthenticatedAdminProfileRouteImport } from './routes/_authenticated/admin/profile'
 import { Route as AuthenticatedAdminPromotionsRouteImport } from './routes/_authenticated/admin/promotions'
+import { Route as AuthenticatedAdminReceiptsRouteImport } from './routes/_authenticated/admin/receipts'
 import { Route as ApiPublicExchangeRateRouteImport } from './routes/api/public/exchange-rate'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as AuthenticatedAccountOrdersIndexRouteImport } from './routes/_authenticated/account/orders.index'
@@ -69,6 +70,9 @@ import { Route as AuthenticatedAdminOrdersIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminOrdersOrderIdRouteImport } from './routes/_authenticated/admin/orders.$orderId'
 import { Route as AuthenticatedAdminProductsProductIdRouteImport } from './routes/_authenticated/admin/products.$productId'
 import { Route as AuthenticatedAdminProductsNewRouteImport } from './routes/_authenticated/admin/products.new'
+import { Route as AuthenticatedAdminReceiptsIndexRouteImport } from './routes/_authenticated/admin/receipts.index'
+import { Route as AuthenticatedAdminReceiptsReceiptIdRouteImport } from './routes/_authenticated/admin/receipts.$receiptId'
+import { Route as AuthenticatedAdminReceiptsNewRouteImport } from './routes/_authenticated/admin/receipts.new'
 import { Route as AuthenticatedAdminSettingsIndexRouteImport } from './routes/_authenticated/admin/settings/index'
 import { Route as AuthenticatedAdminSettingsKbzPayRouteImport } from './routes/_authenticated/admin/settings/kbz-pay'
 import { Route as AuthenticatedCheckoutSuccessOrderIdRouteImport } from './routes/_authenticated/checkout/success.$orderId'
@@ -347,6 +351,12 @@ const AuthenticatedAdminPromotionsRoute =
     path: '/promotions',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminReceiptsRoute =
+  AuthenticatedAdminReceiptsRouteImport.update({
+    id: '/receipts',
+    path: '/receipts',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const ApiPublicExchangeRateRoute = ApiPublicExchangeRateRouteImport.update({
   id: '/api/public/exchange-rate',
   path: '/api/public/exchange-rate',
@@ -398,6 +408,24 @@ const AuthenticatedAdminProductsNewRoute =
     id: '/new',
     path: '/new',
     getParentRoute: () => AuthenticatedAdminProductsRoute,
+  } as any)
+const AuthenticatedAdminReceiptsIndexRoute =
+  AuthenticatedAdminReceiptsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedAdminReceiptsRoute,
+  } as any)
+const AuthenticatedAdminReceiptsReceiptIdRoute =
+  AuthenticatedAdminReceiptsReceiptIdRouteImport.update({
+    id: '/$receiptId',
+    path: '/$receiptId',
+    getParentRoute: () => AuthenticatedAdminReceiptsRoute,
+  } as any)
+const AuthenticatedAdminReceiptsNewRoute =
+  AuthenticatedAdminReceiptsNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => AuthenticatedAdminReceiptsRoute,
   } as any)
 const AuthenticatedAdminSettingsIndexRoute =
   AuthenticatedAdminSettingsIndexRouteImport.update({
@@ -473,6 +501,7 @@ export interface FileRoutesByFullPath {
   '/admin/products': typeof AuthenticatedAdminProductsRouteWithChildren
   '/admin/profile': typeof AuthenticatedAdminProfileRoute
   '/admin/promotions': typeof AuthenticatedAdminPromotionsRoute
+  '/admin/receipts': typeof AuthenticatedAdminReceiptsRouteWithChildren
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/account/': typeof AuthenticatedAccountIndexRoute
@@ -482,11 +511,14 @@ export interface FileRoutesByFullPath {
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
   '/admin/products/$productId': typeof AuthenticatedAdminProductsProductIdRoute
   '/admin/products/new': typeof AuthenticatedAdminProductsNewRoute
+  '/admin/receipts/$receiptId': typeof AuthenticatedAdminReceiptsReceiptIdRoute
+  '/admin/receipts/new': typeof AuthenticatedAdminReceiptsNewRoute
   '/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/account/orders/': typeof AuthenticatedAccountOrdersIndexRoute
   '/admin/orders/': typeof AuthenticatedAdminOrdersIndexRoute
+  '/admin/receipts/': typeof AuthenticatedAdminReceiptsIndexRoute
   '/admin/settings/': typeof AuthenticatedAdminSettingsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -544,11 +576,14 @@ export interface FileRoutesByTo {
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
   '/admin/products/$productId': typeof AuthenticatedAdminProductsProductIdRoute
   '/admin/products/new': typeof AuthenticatedAdminProductsNewRoute
+  '/admin/receipts/$receiptId': typeof AuthenticatedAdminReceiptsReceiptIdRoute
+  '/admin/receipts/new': typeof AuthenticatedAdminReceiptsNewRoute
   '/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/account/orders': typeof AuthenticatedAccountOrdersIndexRoute
   '/admin/orders': typeof AuthenticatedAdminOrdersIndexRoute
+  '/admin/receipts': typeof AuthenticatedAdminReceiptsIndexRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsIndexRoute
 }
 export interface FileRoutesById {
@@ -602,6 +637,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/products': typeof AuthenticatedAdminProductsRouteWithChildren
   '/_authenticated/admin/profile': typeof AuthenticatedAdminProfileRoute
   '/_authenticated/admin/promotions': typeof AuthenticatedAdminPromotionsRoute
+  '/_authenticated/admin/receipts': typeof AuthenticatedAdminReceiptsRouteWithChildren
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/_authenticated/account/': typeof AuthenticatedAccountIndexRoute
@@ -611,11 +647,14 @@ export interface FileRoutesById {
   '/_authenticated/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
   '/_authenticated/admin/products/$productId': typeof AuthenticatedAdminProductsProductIdRoute
   '/_authenticated/admin/products/new': typeof AuthenticatedAdminProductsNewRoute
+  '/_authenticated/admin/receipts/$receiptId': typeof AuthenticatedAdminReceiptsReceiptIdRoute
+  '/_authenticated/admin/receipts/new': typeof AuthenticatedAdminReceiptsNewRoute
   '/_authenticated/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/_authenticated/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/account/orders/': typeof AuthenticatedAccountOrdersIndexRoute
   '/_authenticated/admin/orders/': typeof AuthenticatedAdminOrdersIndexRoute
+  '/_authenticated/admin/receipts/': typeof AuthenticatedAdminReceiptsIndexRoute
   '/_authenticated/admin/settings/': typeof AuthenticatedAdminSettingsIndexRoute
 }
 export interface FileRouteTypes {
@@ -669,6 +708,7 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/profile'
     | '/admin/promotions'
+    | '/admin/receipts'
     | '/api/public/exchange-rate'
     | '/api/public/health'
     | '/account/'
@@ -678,11 +718,14 @@ export interface FileRouteTypes {
     | '/admin/orders/$orderId'
     | '/admin/products/$productId'
     | '/admin/products/new'
+    | '/admin/receipts/$receiptId'
+    | '/admin/receipts/new'
     | '/admin/settings/kbz-pay'
     | '/checkout/success/$orderId'
     | '/lovable/email/transactional/preview'
     | '/account/orders/'
     | '/admin/orders/'
+    | '/admin/receipts/'
     | '/admin/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -740,11 +783,14 @@ export interface FileRouteTypes {
     | '/admin/orders/$orderId'
     | '/admin/products/$productId'
     | '/admin/products/new'
+    | '/admin/receipts/$receiptId'
+    | '/admin/receipts/new'
     | '/admin/settings/kbz-pay'
     | '/checkout/success/$orderId'
     | '/lovable/email/transactional/preview'
     | '/account/orders'
     | '/admin/orders'
+    | '/admin/receipts'
     | '/admin/settings'
   id:
     | '__root__'
@@ -797,6 +843,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/products'
     | '/_authenticated/admin/profile'
     | '/_authenticated/admin/promotions'
+    | '/_authenticated/admin/receipts'
     | '/api/public/exchange-rate'
     | '/api/public/health'
     | '/_authenticated/account/'
@@ -806,11 +853,14 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/orders/$orderId'
     | '/_authenticated/admin/products/$productId'
     | '/_authenticated/admin/products/new'
+    | '/_authenticated/admin/receipts/$receiptId'
+    | '/_authenticated/admin/receipts/new'
     | '/_authenticated/admin/settings/kbz-pay'
     | '/_authenticated/checkout/success/$orderId'
     | '/lovable/email/transactional/preview'
     | '/_authenticated/account/orders/'
     | '/_authenticated/admin/orders/'
+    | '/_authenticated/admin/receipts/'
     | '/_authenticated/admin/settings/'
   fileRoutesById: FileRoutesById
 }
@@ -1203,6 +1253,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPromotionsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/receipts': {
+      id: '/_authenticated/admin/receipts'
+      path: '/receipts'
+      fullPath: '/admin/receipts'
+      preLoaderRoute: typeof AuthenticatedAdminReceiptsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/api/public/exchange-rate': {
       id: '/api/public/exchange-rate'
       path: '/api/public/exchange-rate'
@@ -1265,6 +1322,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/products/new'
       preLoaderRoute: typeof AuthenticatedAdminProductsNewRouteImport
       parentRoute: typeof AuthenticatedAdminProductsRoute
+    }
+    '/_authenticated/admin/receipts/': {
+      id: '/_authenticated/admin/receipts/'
+      path: '/'
+      fullPath: '/admin/receipts/'
+      preLoaderRoute: typeof AuthenticatedAdminReceiptsIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminReceiptsRoute
+    }
+    '/_authenticated/admin/receipts/$receiptId': {
+      id: '/_authenticated/admin/receipts/$receiptId'
+      path: '/$receiptId'
+      fullPath: '/admin/receipts/$receiptId'
+      preLoaderRoute: typeof AuthenticatedAdminReceiptsReceiptIdRouteImport
+      parentRoute: typeof AuthenticatedAdminReceiptsRoute
+    }
+    '/_authenticated/admin/receipts/new': {
+      id: '/_authenticated/admin/receipts/new'
+      path: '/new'
+      fullPath: '/admin/receipts/new'
+      preLoaderRoute: typeof AuthenticatedAdminReceiptsNewRouteImport
+      parentRoute: typeof AuthenticatedAdminReceiptsRoute
     }
     '/_authenticated/admin/settings/': {
       id: '/_authenticated/admin/settings/'
@@ -1368,6 +1446,25 @@ const AuthenticatedAdminProductsRouteWithChildren =
     AuthenticatedAdminProductsRouteChildren,
   )
 
+interface AuthenticatedAdminReceiptsRouteChildren {
+  AuthenticatedAdminReceiptsReceiptIdRoute: typeof AuthenticatedAdminReceiptsReceiptIdRoute
+  AuthenticatedAdminReceiptsNewRoute: typeof AuthenticatedAdminReceiptsNewRoute
+  AuthenticatedAdminReceiptsIndexRoute: typeof AuthenticatedAdminReceiptsIndexRoute
+}
+
+const AuthenticatedAdminReceiptsRouteChildren: AuthenticatedAdminReceiptsRouteChildren =
+  {
+    AuthenticatedAdminReceiptsReceiptIdRoute:
+      AuthenticatedAdminReceiptsReceiptIdRoute,
+    AuthenticatedAdminReceiptsNewRoute: AuthenticatedAdminReceiptsNewRoute,
+    AuthenticatedAdminReceiptsIndexRoute: AuthenticatedAdminReceiptsIndexRoute,
+  }
+
+const AuthenticatedAdminReceiptsRouteWithChildren =
+  AuthenticatedAdminReceiptsRoute._addFileChildren(
+    AuthenticatedAdminReceiptsRouteChildren,
+  )
+
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminArticlesRoute: typeof AuthenticatedAdminArticlesRouteWithChildren
   AuthenticatedAdminBrandsRoute: typeof AuthenticatedAdminBrandsRoute
@@ -1383,6 +1480,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminProductsRoute: typeof AuthenticatedAdminProductsRouteWithChildren
   AuthenticatedAdminProfileRoute: typeof AuthenticatedAdminProfileRoute
   AuthenticatedAdminPromotionsRoute: typeof AuthenticatedAdminPromotionsRoute
+  AuthenticatedAdminReceiptsRoute: typeof AuthenticatedAdminReceiptsRouteWithChildren
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminSettingsKbzPayRoute: typeof AuthenticatedAdminSettingsKbzPayRoute
   AuthenticatedAdminSettingsIndexRoute: typeof AuthenticatedAdminSettingsIndexRoute
@@ -1403,6 +1501,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminProductsRoute: AuthenticatedAdminProductsRouteWithChildren,
   AuthenticatedAdminProfileRoute: AuthenticatedAdminProfileRoute,
   AuthenticatedAdminPromotionsRoute: AuthenticatedAdminPromotionsRoute,
+  AuthenticatedAdminReceiptsRoute: AuthenticatedAdminReceiptsRouteWithChildren,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminSettingsKbzPayRoute: AuthenticatedAdminSettingsKbzPayRoute,
   AuthenticatedAdminSettingsIndexRoute: AuthenticatedAdminSettingsIndexRoute,

@@ -1,8 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery, useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { getOrderDetails, cancelOwnOrder } from "@/lib/auth.functions";
+import { getOrderReceiptWithData } from "@/lib/receipts.functions";
+import { orderToReceiptDoc } from "@/lib/receipt-mapper";
+import { ReceiptView } from "@/components/receipt/ReceiptView";
 import { 
   ChevronLeft, 
   Clock, 
@@ -11,7 +15,9 @@ import {
   MapPin,
   TrendingUp,
   XCircle,
-  ShoppingBag
+  ShoppingBag,
+  FileText,
+  Loader2
 } from "lucide-react";
 import { formatMMK } from "@/lib/commerce.server";
 import { Textarea } from "@/components/ui/textarea";
@@ -50,6 +56,17 @@ function OrderDetailsPage() {
     staleTime: 0,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
+  });
+
+  const confirmedPayment =
+    order.payment_status === "confirmed" ||
+    ["payment_confirmed", "preparing", "dispatched", "shipping", "delivered", "verified"].includes(order.status);
+
+  const fetchReceipt = useServerFn(getOrderReceiptWithData);
+  const { data: receiptData, isLoading: receiptLoading } = useQuery({
+    queryKey: ["order", orderId, "receipt"],
+    queryFn: () => fetchReceipt({ data: { orderId } }),
+    enabled: confirmedPayment,
   });
 
   const cancelMutation = useMutation({
@@ -152,6 +169,30 @@ function OrderDetailsPage() {
               </div>
             );
           })()}
+
+          {/* Receipt */}
+          {confirmedPayment && (
+            <div className="rounded-2xl border border-border/40 bg-background/20 overflow-hidden">
+              <div className="p-6 border-b border-border/40 bg-background/40 flex items-center gap-2">
+                <FileText className="h-5 w-5 text-accent" />
+                <h3 className="font-serif text-lg">Payment Receipt</h3>
+              </div>
+              <div className="p-6">
+                {receiptLoading ? (
+                  <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Loading receipt…
+                  </div>
+                ) : receiptData ? (
+                  <ReceiptView doc={orderToReceiptDoc(receiptData.order, receiptData.receipt)} />
+                ) : (
+                  <p className="text-sm text-muted-foreground italic">
+                    Your receipt will be available here once payment is fully processed.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
 
           {CANCELLABLE.includes(order.status) && (
             <div className="rounded-2xl border border-border/40 bg-background/20 p-6 flex flex-wrap items-center justify-between gap-4">
