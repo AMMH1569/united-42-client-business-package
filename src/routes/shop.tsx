@@ -26,7 +26,6 @@ const shopSearchSchema = z.object({
   q: z.string().optional(),
   brand: z.string().optional(),
   category: z.string().optional(),
-  origin: z.string().optional(),
   min: z.number().optional(),
   max: z.number().optional(),
   featured: z.boolean().optional(),
@@ -54,7 +53,6 @@ export const Route = createFileRoute("/shop")({
       searchTerm: search.q,
       brandId: search.brand,
       categoryId: search.category,
-      origin: search.origin,
       minPrice: search.min,
       maxPrice: search.max,
       isFeatured: search.featured,
@@ -80,7 +78,6 @@ function Shop() {
     searchTerm: search.q,
     brandId: search.brand,
     categoryId: search.category,
-    origin: search.origin,
     minPrice: search.min,
     maxPrice: search.max,
     isFeatured: search.featured,
@@ -172,7 +169,7 @@ function Shop() {
               <input 
                 type="text" 
                 defaultValue={search.q || ""}
-                placeholder="Search name, SKU, origin, keywords..."
+                placeholder="Search name, SKU, keywords..."
                 className="w-full pl-12 pr-4 py-4 bg-card/20 border border-border/40 rounded-xl focus:outline-none focus:border-accent transition-all font-sans text-sm"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
