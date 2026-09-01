@@ -331,14 +331,19 @@ export const adminProcessPayment = createServerFn({ method: "POST" })
     if (historyError) throw new Error(historyError.message);
 
     // 5. Generate order receipt when payment is confirmed (idempotent)
+    let receiptNumber: string | null = null;
+    let receiptError: string | null = null;
     if (input.status === 'confirmed') {
       try {
-        const { getOrCreateOrderReceipt } = await import("./receipts.functions");
-        await getOrCreateOrderReceipt({ data: { orderId: payment.order_id } });
-      } catch (receiptErr) {
+        const { ensureOrderReceipt } = await import("./receipts.server");
+        const receipt = await ensureOrderReceipt(context.supabase as any, payment.order_id, context.userId);
+        receiptNumber = receipt?.receipt_number ?? null;
+      } catch (receiptErr: any) {
+        receiptError = receiptErr?.message || "Receipt generation failed";
         console.error("[receipt] order receipt generation failed:", receiptErr);
       }
     }
+
 
     // 6. Notify the customer (never fails the verification)
     try {
