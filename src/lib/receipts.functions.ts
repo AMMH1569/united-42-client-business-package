@@ -166,7 +166,7 @@ export const getStandaloneReceipts = createServerFn({ method: "GET" })
 
     if (error) throw new Error(error.message);
 
-    const ids = (receipts || []).map((r) => r.id);
+    const ids = (receipts || []).map((r: ReceiptRow) => r.id);
     let items: ReceiptItemRow[] = [];
     if (ids.length > 0) {
       const { data: itemsData, error: itemsError } = await context.supabase
