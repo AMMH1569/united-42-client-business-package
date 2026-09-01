@@ -564,19 +564,41 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
 
     if (oError || !order) throw new Error("Order not found");
 
+    // A manual move to payment-confirmed must use the same atomic path as the
+    // payment screen so an order can never be confirmed without its receipt.
+    if (data.status === "payment_confirmed") {
+      const { data: payment, error: paymentError } = await context.supabase
+        .from("payments")
+        .select("id")
+        .eq("order_id", data.orderId)
+        .limit(1)
+        .maybeSingle();
 
-    await context.supabase
-      .from("orders")
-      .update({ status: data.status as any } as any)
-      .eq("id", data.orderId);
+      if (paymentError) throw new Error(paymentError.message);
+      if (!payment) throw new Error("This order has no payment record to confirm");
 
-    await context.supabase.from("order_status_history").insert({
-      order_id: data.orderId,
-      status: data.status as any,
-      previous_status: order.status as any,
-      notes: data.notes || null,
-      created_by: context.userId
-    } as any);
+      const { error: processError } = await context.supabase.rpc("process_order_payment", {
+        p_payment_id: payment.id,
+        p_status: "confirmed",
+        p_notes: data.notes,
+      });
+      if (processError) throw new Error(processError.message);
+    } else {
+      const { error: updateError } = await context.supabase
+        .from("orders")
+        .update({ status: data.status as any } as any)
+        .eq("id", data.orderId);
+      if (updateError) throw new Error(updateError.message);
+
+      const { error: historyError } = await context.supabase.from("order_status_history").insert({
+        order_id: data.orderId,
+        status: data.status as any,
+        previous_status: order.status as any,
+        notes: data.notes || null,
+        created_by: context.userId
+      } as any);
+      if (historyError) throw new Error(historyError.message);
+    }
 
     if (data.status === "cancelled" || data.status === "rejected") {
       const { data: items } = await context.supabase
@@ -614,13 +636,13 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
       }
     }
 
-    // Generate the United 42 order receipt when this status implies a confirmed payment
-    if (["payment_confirmed", "preparing", "dispatched", "shipping", "delivered", "verified"].includes(data.status)) {
+    // Self-heal legacy confirmed orders when advancing them beyond confirmation.
+    if (["preparing", "dispatched", "shipping", "delivered", "verified"].includes(data.status)) {
       try {
         const { ensureOrderReceipt } = await import("./receipts.server");
         await ensureOrderReceipt(context.supabase as any, data.orderId, context.userId);
       } catch (err) {
-        console.error("[receipt] order receipt generation failed:", err);
+        throw new Error(err instanceof Error ? err.message : "Receipt generation failed");
       }
     }
 

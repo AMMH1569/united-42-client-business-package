@@ -64,8 +64,8 @@ function OrderDetailsPage() {
 
   const fetchReceipt = useServerFn(getOrderReceiptWithData);
   const { data: receiptData, isLoading: receiptLoading } = useQuery({
-    queryKey: ["order", orderId, "receipt"],
-    queryFn: () => fetchReceipt({ data: { orderId } }),
+    queryKey: ["order", order.id, "receipt"],
+    queryFn: () => fetchReceipt({ data: { orderId: order.id } }),
     enabled: confirmedPayment,
   });
 

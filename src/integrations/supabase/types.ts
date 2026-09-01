@@ -1735,6 +1735,19 @@ export type Database = {
         Args: { p_order_id: string; p_user_id: string }
         Returns: undefined
       }
+      process_order_payment: {
+        Args: { p_notes?: string; p_payment_id: string; p_status: string }
+        Returns: {
+          generated_at: string
+          order_id: string
+          order_number: string
+          order_status: Database["public"]["Enums"]["order_status"]
+          payment_id: string
+          payment_status: string
+          receipt_id: string
+          receipt_number: string
+        }[]
+      }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
     }

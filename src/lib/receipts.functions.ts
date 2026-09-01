@@ -9,17 +9,6 @@ type ReceiptItemRow = Database["public"]["Tables"]["receipt_items"]["Row"];
 type OrderRow = Database["public"]["Tables"]["orders"]["Row"];
 type OrderItemRow = Database["public"]["Tables"]["order_items"]["Row"];
 
-// --- Helpers ---
-
-function orderNumberToReceiptNumber(orderNumber: string): string {
-  // U42-2026-000123 -> U42-R-2026-000123
-  const parts = orderNumber.split("-");
-  if (parts.length >= 2) {
-    return `${parts[0]}-R-${parts.slice(1).join("-")}`;
-  }
-  return `U42-R-${orderNumber}`;
-}
-
 function formatDateForDb(date?: Date | string | null): string {
   const d = date ? new Date(date) : new Date();
   return d.toISOString().split("T")[0] ?? "";

@@ -85,10 +85,15 @@ function AdminPaymentsPage() {
   const processMutation = useMutation({
     mutationFn: (vars: { paymentId: string; status: "confirmed" | "rejected"; notes?: string }) =>
       adminProcessPayment({ data: vars }),
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "payments"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
-      toast.success("Payment processed successfully");
+      queryClient.invalidateQueries({ queryKey: ["admin", "order", result.orderId] });
+      if (result.receiptNumber) {
+        toast.success(`Payment confirmed — receipt ${result.receiptNumber} is ready`);
+      } else {
+        toast.success("Payment processed successfully");
+      }
     },
     onError: (error: any) => toast.error(error.message || "Failed to process payment"),
   });
