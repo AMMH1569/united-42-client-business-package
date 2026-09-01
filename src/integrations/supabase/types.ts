@@ -710,6 +710,44 @@ export type Database = {
           },
         ]
       }
+      order_receipts: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          generated_at: string
+          id: string
+          order_id: string
+          receipt_number: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          generated_at?: string
+          id?: string
+          order_id: string
+          receipt_number: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          generated_at?: string
+          id?: string
+          order_id?: string
+          receipt_number?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_receipts_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_status_history: {
         Row: {
           created_at: string | null
@@ -1319,6 +1357,155 @@ export type Database = {
         }
         Relationships: []
       }
+      receipt_items: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string
+          id: string
+          quantity: number
+          receipt_id: string
+          sort_order: number
+          unit_price: number
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          description?: string
+          id?: string
+          quantity?: number
+          receipt_id: string
+          sort_order?: number
+          unit_price?: number
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string
+          id?: string
+          quantity?: number
+          receipt_id?: string
+          sort_order?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipt_items_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: false
+            referencedRelation: "receipts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      receipts: {
+        Row: {
+          amount_received: number
+          balance: number
+          business_address: string | null
+          business_email: string | null
+          business_logo_url: string | null
+          business_name: string
+          business_phone: string | null
+          business_tax_id: string | null
+          business_website: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          customer_address: string | null
+          customer_company: string | null
+          customer_email: string | null
+          customer_name: string
+          customer_phone: string | null
+          discount: number
+          footer_text: string | null
+          id: string
+          notes: string | null
+          payment_date: string | null
+          payment_method: string
+          payment_status: string
+          receipt_date: string
+          receipt_number: string
+          receipt_title: string
+          shipping: number
+          source_type: string
+          subtotal: number
+          tax: number
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          amount_received?: number
+          balance?: number
+          business_address?: string | null
+          business_email?: string | null
+          business_logo_url?: string | null
+          business_name?: string
+          business_phone?: string | null
+          business_tax_id?: string | null
+          business_website?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          customer_address?: string | null
+          customer_company?: string | null
+          customer_email?: string | null
+          customer_name?: string
+          customer_phone?: string | null
+          discount?: number
+          footer_text?: string | null
+          id?: string
+          notes?: string | null
+          payment_date?: string | null
+          payment_method?: string
+          payment_status?: string
+          receipt_date?: string
+          receipt_number: string
+          receipt_title?: string
+          shipping?: number
+          source_type?: string
+          subtotal?: number
+          tax?: number
+          total_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          amount_received?: number
+          balance?: number
+          business_address?: string | null
+          business_email?: string | null
+          business_logo_url?: string | null
+          business_name?: string
+          business_phone?: string | null
+          business_tax_id?: string | null
+          business_website?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          customer_address?: string | null
+          customer_company?: string | null
+          customer_email?: string | null
+          customer_name?: string
+          customer_phone?: string | null
+          discount?: number
+          footer_text?: string | null
+          id?: string
+          notes?: string | null
+          payment_date?: string | null
+          payment_method?: string
+          payment_status?: string
+          receipt_date?: string
+          receipt_number?: string
+          receipt_title?: string
+          shipping?: number
+          source_type?: string
+          subtotal?: number
+          tax?: number
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       role_permissions: {
         Row: {
           id: string
@@ -1543,6 +1730,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      next_standalone_receipt_number: { Args: never; Returns: string }
       process_order_inventory: {
         Args: { p_order_id: string; p_user_id: string }
         Returns: undefined
