@@ -65,12 +65,21 @@ function AdminOrderDetail() {
   const processPaymentMutation = useMutation({
     mutationFn: (input: { paymentId: string; status: "confirmed" | "rejected" }) =>
       adminProcessPayment({ data: input }),
-    onSuccess: () => {
+    onSuccess: (res: any) => {
       queryClient.invalidateQueries({ queryKey: ["admin"] });
-      toast.success("Payment updated");
+      if (res?.receiptError) {
+        toast.error(`Payment updated, but receipt failed: ${res.receiptError}`);
+      } else if (res?.receiptNumber) {
+        toast.success(`Payment confirmed — receipt ${res.receiptNumber} ready`);
+        setShowReceipt(true);
+        refetchReceipt();
+      } else {
+        toast.success("Payment updated");
+      }
     },
     onError: (err: any) => toast.error(err.message || "Failed to update payment"),
   });
+
 
   const createReceiptMutation = useMutation({
     mutationFn: useServerFn(getOrCreateOrderReceipt),
