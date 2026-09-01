@@ -66,11 +66,12 @@ export async function generateReceiptPdf(doc: ReceiptDoc, filename?: string): Pr
   // Receipt title and number
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(22);
-  pdf.setTextColor(TEXT[0], TEXT[1], TEXT[2]);
+  pdf.setTextColor(255, 255, 255);
   pdf.text(doc.title.toUpperCase(), pageWidth - margin, 20, { align: "right" });
 
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(10);
+  pdf.setTextColor(255, 255, 255);
   pdf.text(`Receipt No: ${doc.receiptNumber}`, pageWidth - margin, 27, { align: "right" });
   if (doc.orderNumber) {
     pdf.text(`Order No: ${doc.orderNumber}`, pageWidth - margin, 32, { align: "right" });
