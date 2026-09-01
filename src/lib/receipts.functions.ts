@@ -213,11 +213,12 @@ export const createStandaloneReceipt = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data: input, context }) => {
     const receiptNumber = input.receipt_number || (await nextStandaloneReceiptNumber(context.supabase as any));
+    const { items, id: _id, ...receiptData } = input;
 
     const { data: receipt, error: receiptError } = await context.supabase
       .from("receipts")
       .insert({
-        ...input,
+        ...receiptData,
         receipt_number: receiptNumber,
         source_type: "standalone",
         created_by: context.userId,
@@ -227,11 +228,11 @@ export const createStandaloneReceipt = createServerFn({ method: "POST" })
 
     if (receiptError) throw new Error(receiptError.message);
 
-    if (input.items.length > 0) {
+    if (items.length > 0) {
       const { error: itemsError } = await context.supabase
         .from("receipt_items")
         .insert(
-          input.items.map((item, index) => ({
+          items.map((item, index) => ({
             receipt_id: receipt.id,
             description: item.description,
             quantity: item.quantity,
