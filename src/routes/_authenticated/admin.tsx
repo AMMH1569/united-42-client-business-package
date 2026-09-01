@@ -17,7 +17,8 @@ import {
   Search,
   ChevronRight,
   LogOut,
-  Menu
+  Menu,
+  Receipt
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -34,6 +35,7 @@ const sidebarItems = [
   { label: "Inventory", icon: Inbox, href: "/admin/inventory" },
   { label: "Orders", icon: CreditCard, href: "/admin/orders" },
   { label: "Payments", icon: CreditCard, href: "/admin/payments" },
+  { label: "Receipts", icon: Receipt, href: "/admin/receipts" },
   { label: "Customers", icon: Users, href: "/admin/customers" },
   { label: "Exchange Rates", icon: RefreshCcw, href: "/admin/exchange-rates" },
   { label: "Promotions", icon: Zap, href: "/admin/promotions" },

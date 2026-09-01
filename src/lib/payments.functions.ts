@@ -330,7 +330,17 @@ export const adminProcessPayment = createServerFn({ method: "POST" })
 
     if (historyError) throw new Error(historyError.message);
 
-    // 5. Notify the customer (never fails the verification)
+    // 5. Generate order receipt when payment is confirmed (idempotent)
+    if (input.status === 'confirmed') {
+      try {
+        const { getOrCreateOrderReceipt } = await import("./receipts.functions");
+        await getOrCreateOrderReceipt({ data: { orderId: payment.order_id } });
+      } catch (receiptErr) {
+        console.error("[receipt] order receipt generation failed:", receiptErr);
+      }
+    }
+
+    // 6. Notify the customer (never fails the verification)
     try {
       const { data: order } = await context.supabase
         .from('orders')

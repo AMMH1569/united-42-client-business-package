@@ -251,3 +251,40 @@
     }
   }
 }
+
+@layer base {
+  @media print {
+    html, body {
+      background: #fff !important;
+      color: #000 !important;
+    }
+
+    /* Hide admin chrome, nav, headers, sidebars */
+    aside,
+    header,
+    nav,
+    .print\:hidden,
+    [class*="sidebar"],
+    [class*="SheetContent"],
+    [role="dialog"] {
+      display: none !important;
+    }
+
+    /* Ensure the receipt fills the page */
+    .receipt-print-area {
+      max-width: none !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      background: #fff !important;
+      color: #000 !important;
+    }
+
+    /* Show only the receipt area when printing a receipt page */
+    body:has(.receipt-print-area) > *:not(.receipt-print-area),
+    body:has(.receipt-print-area) > *:not(:has(.receipt-print-area)) {
+      display: none !important;
+    }
+  }
+}

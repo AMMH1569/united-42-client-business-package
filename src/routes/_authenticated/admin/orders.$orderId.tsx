@@ -1,7 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { getAdminOrder, updateOrderStatus } from "@/lib/management.functions";
 import { adminGetProofSignedUrl, adminProcessPayment } from "@/lib/payments.functions";
+import { getOrCreateOrderReceipt, getOrderReceiptWithData } from "@/lib/receipts.functions";
+import { orderToReceiptDoc } from "@/lib/receipt-mapper";
+import { ReceiptView } from "@/components/receipt/ReceiptView";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +24,8 @@ import {
   ImageIcon,
   History,
   Loader2,
+  Receipt,
+  FileText,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -33,11 +39,18 @@ function AdminOrderDetail() {
   const queryClient = useQueryClient();
   const [proofUrl, setProofUrl] = useState<string | null>(null);
   const [loadingProof, setLoadingProof] = useState(false);
+  const [showReceipt, setShowReceipt] = useState(false);
 
   const { data: order, isLoading, error } = useQuery({
     queryKey: ["admin", "order", orderId],
     queryFn: () => getAdminOrder({ data: { orderId } }),
     retry: 1,
+  });
+
+  const { data: receiptData, refetch: refetchReceipt } = useQuery({
+    queryKey: ["admin", "order", orderId, "receipt"],
+    queryFn: () => getOrderReceiptWithData({ data: { orderId } }),
+    enabled: showReceipt,
   });
 
   const updateStatusMutation = useMutation({
@@ -57,6 +70,16 @@ function AdminOrderDetail() {
       toast.success("Payment updated");
     },
     onError: (err: any) => toast.error(err.message || "Failed to update payment"),
+  });
+
+  const createReceiptMutation = useMutation({
+    mutationFn: useServerFn(getOrCreateOrderReceipt),
+    onSuccess: () => {
+      toast.success("Receipt generated");
+      refetchReceipt();
+      setShowReceipt(true);
+    },
+    onError: (err: any) => toast.error(err?.message || "Failed to generate receipt"),
   });
 
   const viewProof = async (path: string) => {
@@ -151,6 +174,23 @@ function AdminOrderDetail() {
               <CheckCircle2 className="h-4 w-4" /> Deliver
             </Button>
           )}
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-2 text-primary"
+            disabled={createReceiptMutation.isPending}
+            onClick={() => {
+              setShowReceipt(true);
+              if (!receiptData) createReceiptMutation.mutate({ data: { orderId } });
+            }}
+          >
+            {createReceiptMutation.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Receipt className="h-4 w-4" />
+            )}
+            Receipt
+          </Button>
         </div>
       </div>
 
@@ -290,6 +330,27 @@ function AdminOrderDetail() {
               )}
             </CardContent>
           </Card>
+
+          {/* Receipt */}
+          {showReceipt && (
+            <Card className="bg-background/50 border-primary/10" id="order-receipt">
+              <CardHeader>
+                <CardTitle className="font-serif flex items-center gap-2">
+                  <FileText className="h-4 w-4" /> Payment Receipt
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {receiptData ? (
+                  <ReceiptView doc={orderToReceiptDoc(receiptData.order, receiptData.receipt)} />
+                ) : (
+                  <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Loading receipt…
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Status History */}
           <Card className="bg-background/50 border-primary/10">
