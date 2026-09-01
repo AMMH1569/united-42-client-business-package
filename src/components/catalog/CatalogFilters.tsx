@@ -10,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
 interface CatalogFiltersProps {
@@ -29,9 +28,6 @@ export function CatalogFilters({ filters, onFilterChange }: CatalogFiltersProps)
     queryFn: () => getCategories(),
   });
 
-  // Extract unique origins from products would be better, but we'll use a curated list
-  const origins = ["Scotland", "France", "Japan", "USA", "Ireland", "Italy", "Mexico"];
-
   return (
     <div className="space-y-8 p-6 bg-card/30 backdrop-blur-md rounded-2xl border border-border/40 sticky top-24">
       <div>
@@ -44,7 +40,6 @@ export function CatalogFilters({ filters, onFilterChange }: CatalogFiltersProps)
               categoryId: undefined, 
               minPrice: 0, 
               maxPrice: 2000, 
-              origin: undefined, 
               isFeatured: false, 
               isNewArrival: false,
               availability: "all"
@@ -93,23 +88,6 @@ export function CatalogFilters({ filters, onFilterChange }: CatalogFiltersProps)
             ))}
           </SelectContent>
         </Select>
-      </div>
-
-      {/* Origin Filter */}
-      <div className="space-y-4">
-        <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Origin</Label>
-        <div className="flex flex-wrap gap-2">
-          {origins.map((origin) => (
-            <Badge 
-              key={origin}
-              variant={filters.origin === origin ? "default" : "outline"}
-              className="cursor-pointer transition-all hover:border-accent"
-              onClick={() => onFilterChange({ origin: filters.origin === origin ? undefined : origin })}
-            >
-              {origin}
-            </Badge>
-          ))}
-        </div>
       </div>
 
       {/* Price Range */}
