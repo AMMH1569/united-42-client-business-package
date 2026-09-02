@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getArticles } from "@/lib/content.functions";
-import { createArticle, updateArticle, deleteArticle } from "@/lib/management.functions";
+import { createArticle, updateArticle, deleteArticle, getAdminArticles } from "@/lib/management.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
@@ -26,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/admin/articles")({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["admin-articles"],
-      queryFn: () => getArticles({ data: { limit: 50 } }),
+      queryFn: () => getAdminArticles({ data: { limit: 50 } }),
     });
   },
   component: AdminArticlesPage,
@@ -38,7 +37,7 @@ function AdminArticlesPage() {
 
   const { data: articles } = useSuspenseQuery({
     queryKey: ["admin-articles"],
-    queryFn: () => getArticles({ data: { limit: 50 } }),
+    queryFn: () => getAdminArticles({ data: { limit: 50 } }),
   });
 
   const createMutation = useMutation({

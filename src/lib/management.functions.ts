@@ -836,6 +836,22 @@ export const updateCollectionProducts = createServerFn({ method: "POST" })
 
 // --- Articles Management ---
 
+export const getAdminArticles = createServerFn({ method: "GET" })
+  .validator((data: any) => z.object({
+    limit: z.number().int().positive().max(100).optional().default(50),
+  }).parse(data))
+  .middleware([requireSupabaseAuth, adminOnly])
+  .handler(async ({ data, context }) => {
+    const { data: articles, error } = await context.supabase
+      .from("articles" as any)
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(data.limit);
+
+    if (error) throw new Error(error.message);
+    return articles || [];
+  });
+
 export const createArticle = createServerFn({ method: "POST" })
   .validator((data: any) => z.object({
     title: z.string().min(1),
