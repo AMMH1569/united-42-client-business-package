@@ -88,7 +88,7 @@ function NewArticlePage() {
                   <Textarea id="excerpt" name="excerpt" value={formData.excerpt} onChange={handleChange} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="content">Full Content (Markdown/HTML supported)</Label>
+                  <Label htmlFor="content">Full Content (Markdown supported)</Label>
                   <Textarea id="content" name="content" className="min-h-[300px]" value={formData.content} onChange={handleChange} />
                 </div>
               </CardContent>
