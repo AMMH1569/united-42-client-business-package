@@ -131,8 +131,8 @@ function AdminArticlesPage() {
                 <Textarea id="excerpt" name="excerpt" placeholder="Short summary for index pages..." />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="content">Content (HTML)</Label>
-                <Textarea id="content" name="content" className="min-h-[200px]" placeholder="<p>Article content...</p>" />
+                <Label htmlFor="content">Content</Label>
+                <Textarea id="content" name="content" className="min-h-[200px]" placeholder="Article content..." />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
