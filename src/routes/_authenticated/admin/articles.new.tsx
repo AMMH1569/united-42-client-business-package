@@ -34,7 +34,8 @@ function NewArticlePage() {
   const mutation = useMutation({
     mutationFn: createArticle,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin", "articles"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-articles"] });
+      queryClient.invalidateQueries({ queryKey: ["articles"] });
       toast.success("Article created successfully");
       navigate({ to: "/admin/articles" });
     },
