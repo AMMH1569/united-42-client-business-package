@@ -215,12 +215,12 @@ export function AIAssistant() {
           </p>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" className="h-8 flex-1 text-[10px]" asChild>
-              <a href="tel:+959123456789">
+              <a href="tel:+9595092762">
                 <Phone className="mr-1 h-3 w-3" /> Phone
               </a>
             </Button>
             <Button variant="outline" size="sm" className="h-8 flex-1 text-[10px]" asChild>
-              <a href="viber://chat?number=+959123456789">
+              <a href="viber://chat?number=+9595092762">
                 <MessageCircle className="mr-1 h-3 w-3" /> Viber
               </a>
             </Button>
