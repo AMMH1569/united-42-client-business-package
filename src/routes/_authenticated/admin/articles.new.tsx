@@ -33,10 +33,11 @@ function NewArticlePage() {
 
   const mutation = useMutation({
     mutationFn: createArticle,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin", "articles"] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["admin-articles"] });
+      queryClient.invalidateQueries({ queryKey: ["articles"] });
       toast.success("Article created successfully");
-      navigate({ to: "/admin/articles" });
+      await navigate({ to: "/admin/articles" });
     },
     onError: (err: any) => {
       toast.error(err.message || "Failed to create article");
