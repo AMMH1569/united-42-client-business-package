@@ -1,4 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
+import { sendContactInquiry } from "@/lib/contact.functions";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -13,7 +19,37 @@ export const Route = createFileRoute("/contact")({
     ],
     links: [{ rel: "canonical", href: "https://united42.shop/contact" }],
   }),
-  component: () => (
+  component: ContactPage,
+});
+
+function ContactPage() {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    subject: "General Inquiry",
+    message: "",
+  });
+
+  const send = useMutation({
+    mutationFn: useServerFn(sendContactInquiry),
+    onSuccess: () => {
+      toast.success("Message sent — our concierge team will reply shortly.");
+      setForm({ name: "", email: "", subject: "General Inquiry", message: "" });
+    },
+    onError: (err: any) =>
+      toast.error(err?.message || "Could not send your message. Please try again."),
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.email.trim() || form.message.trim().length < 5) {
+      toast.error("Please add your name, email and a short message.");
+      return;
+    }
+    send.mutate({ data: form });
+  };
+
+  return (
     <div className="container mx-auto px-4 py-32 max-w-6xl">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
         <div className="space-y-12">
@@ -76,20 +112,20 @@ export const Route = createFileRoute("/contact")({
         </div>
 
         <div className="rounded-3xl border border-border/50 bg-card/30 p-10 backdrop-blur-sm">
-          <form className="space-y-6">
+          <form className="space-y-6" onSubmit={handleSubmit}>
             <div className="grid grid-cols-2 gap-6">
               <div className="space-y-2">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Full Name</label>
-                <input type="text" className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors" />
+                <label htmlFor="contact-name" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Full Name</label>
+                <input id="contact-name" name="name" type="text" required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors" />
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Email Address</label>
-                <input type="email" className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors" />
+                <label htmlFor="contact-email" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Email Address</label>
+                <input id="contact-email" name="email" type="email" required value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors" />
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Subject</label>
-              <select className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors appearance-none">
+              <label htmlFor="contact-subject" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Subject</label>
+              <select id="contact-subject" name="subject" value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))} className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors appearance-none">
                 <option>General Inquiry</option>
                 <option>Wholesale Application</option>
                 <option>Event Supply</option>
@@ -97,15 +133,20 @@ export const Route = createFileRoute("/contact")({
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Message</label>
-              <textarea rows={5} className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors resize-none"></textarea>
+              <label htmlFor="contact-message" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Message</label>
+              <textarea id="contact-message" name="message" required value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} rows={5} className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors resize-none"></textarea>
             </div>
-            <button className="w-full rounded-xl bg-accent py-4 font-serif text-xl font-bold text-accent-foreground transition-all hover:bg-accent/90">
-              Send Concierge Message
+            <button
+              type="submit"
+              disabled={send.isPending}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-4 font-serif text-xl font-bold text-accent-foreground transition-all hover:bg-accent/90 disabled:opacity-60"
+            >
+              {send.isPending && <Loader2 className="h-5 w-5 animate-spin" />}
+              {send.isPending ? "Sending..." : "Send Concierge Message"}
             </button>
           </form>
         </div>
       </div>
     </div>
-  ),
-});
+  );
+}

@@ -45,12 +45,14 @@ export function ProductGallery({ images }: ProductGalleryProps) {
           <>
             <button 
               onClick={prevImage}
+              aria-label="Previous image"
               className="absolute left-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-background/80 text-foreground opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 hover:bg-background"
             >
               <ChevronLeft className="h-6 w-6" />
             </button>
             <button 
               onClick={nextImage}
+              aria-label="Next image"
               className="absolute right-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-background/80 text-foreground opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 hover:bg-background"
             >
               <ChevronRight className="h-6 w-6" />
@@ -58,7 +60,7 @@ export function ProductGallery({ images }: ProductGalleryProps) {
           </>
         )}
 
-        <button className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-background/80 text-foreground opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 hover:bg-background">
+        <button aria-label="View image full size" className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-background/80 text-foreground opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 hover:bg-background">
           <Maximize2 className="h-5 w-5" />
         </button>
       </div>

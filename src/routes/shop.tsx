@@ -206,6 +206,7 @@ function Shop() {
 
               <div className="relative flex-1 md:flex-none min-w-[180px]">
                 <select 
+                  aria-label="Sort products"
                   className="w-full appearance-none bg-card/20 border border-border/40 rounded-xl px-5 py-4 text-xs font-bold uppercase tracking-widest focus:outline-none focus:border-accent cursor-pointer pr-10"
                   value={search.sort || "featured"}
                   onChange={(e) => updateFilters({ sortBy: e.target.value })}
@@ -226,11 +227,13 @@ function Shop() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
           {/* Sidebar Filters - Desktop */}
           <aside className="hidden lg:block">
+            <h2 className="sr-only">Refine the catalog</h2>
             <CatalogFilters filters={filters} onFilterChange={updateFilters} />
           </aside>
 
           {/* Product Grid */}
           <div className="lg:col-span-3">
+            <h2 className="sr-only">Products</h2>
             {data.products.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-32 text-center space-y-6 bg-card/10 rounded-3xl border border-dashed border-border/40">
                 <div className="h-24 w-24 rounded-full bg-accent/5 flex items-center justify-center">

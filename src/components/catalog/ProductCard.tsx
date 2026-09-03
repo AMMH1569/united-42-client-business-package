@@ -119,6 +119,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             onClick={handleWishlist}
+            aria-label="Add to wishlist"
             className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground shadow-lg transition-transform hover:scale-110 hover:text-accent"
           >
             <Heart className="h-5 w-5" />
