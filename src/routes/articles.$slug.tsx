@@ -4,6 +4,7 @@ import { getArticleBySlug } from "@/lib/content.functions";
 import { Calendar, User, ArrowLeft, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { sanitizeHtml } from "@/lib/sanitize-html";
 
 export const Route = createFileRoute("/articles/$slug")({
   head: ({ loaderData }) => {
