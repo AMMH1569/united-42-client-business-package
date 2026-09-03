@@ -83,7 +83,20 @@ function BackupsAdmin() {
         throw new Error(text || `Backup failed (${res.status})`);
       }
 
-      const blob = await res.blob();
+      const buffer = await res.arrayBuffer();
+      // A valid ZIP always starts with "PK\x03\x04".
+      const head = new Uint8Array(buffer.slice(0, 4));
+      if (
+        head[0] !== 0x50 ||
+        head[1] !== 0x4b ||
+        head[2] !== 0x03 ||
+        head[3] !== 0x04
+      ) {
+        throw new Error(
+          "The server did not return a valid ZIP archive. Please try again.",
+        );
+      }
+      const blob = new Blob([buffer], { type: "application/zip" });
       const disposition = res.headers.get("content-disposition") ?? "";
       const match = disposition.match(/filename="([^"]+)"/);
       const url = URL.createObjectURL(blob);
