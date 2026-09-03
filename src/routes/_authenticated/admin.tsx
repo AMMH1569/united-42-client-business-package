@@ -18,7 +18,8 @@ import {
   ChevronRight,
   LogOut,
   Menu,
-  Receipt
+  Receipt,
+  ShieldCheck
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -42,6 +43,7 @@ const sidebarItems = [
   { label: "Collections", icon: Library, href: "/admin/collections" },
   { label: "Articles", icon: FileText, href: "/admin/articles" },
   { label: "AI Knowledge", icon: DbIcon, href: "/admin/knowledge" },
+  { label: "Backups", icon: ShieldCheck, href: "/admin/backups" },
 
   { label: "Profile", icon: Users, href: "/admin/profile" },
   { label: "Payment Details", icon: CreditCard, href: "/admin/settings/kbz-pay" },
