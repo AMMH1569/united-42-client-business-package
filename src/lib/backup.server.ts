@@ -58,7 +58,7 @@ async function fetchAllRows(table: string): Promise<Record<string, unknown>[]> {
       .select("*")
       .range(from, from + PAGE_SIZE - 1);
     if (error) throw new Error(`${table}: ${error.message}`);
-    const page = (data ?? []) as Record<string, unknown>[];
+    const page = (data ?? []) as unknown as Record<string, unknown>[];
     all.push(...page);
     if (page.length < PAGE_SIZE) break;
     from += PAGE_SIZE;
