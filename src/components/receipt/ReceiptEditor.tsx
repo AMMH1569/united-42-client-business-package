@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -105,9 +105,17 @@ export function ReceiptEditor({
 
   const [form, setForm] = useState<ReceiptFormData>(() => mergeInitial(emptyForm(), initial));
 
+  // Re-seed the form only when a genuinely different receipt is passed in.
+  // Depending on `initial` object identity would wipe unsaved edits on every
+  // background refetch of the parent query.
+  const initialKey = initial ? `${initial.receipt_number ?? ""}` : "";
+  const seededKey = useRef(initialKey);
   useEffect(() => {
-    if (initial) setForm(mergeInitial(emptyForm(), initial));
-  }, [initial]);
+    if (!initial) return;
+    if (seededKey.current === initialKey) return;
+    seededKey.current = initialKey;
+    setForm(mergeInitial(emptyForm(), initial));
+  }, [initialKey]);
 
   const updateField = <K extends keyof ReceiptFormData>(field: K, value: ReceiptFormData[K]) => {
     setForm((prev) => ({ ...prev, [field]: value }));

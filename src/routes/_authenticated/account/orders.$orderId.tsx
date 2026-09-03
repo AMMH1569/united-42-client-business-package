@@ -58,9 +58,7 @@ function OrderDetailsPage() {
     refetchOnWindowFocus: true,
   });
 
-  const confirmedPayment =
-    order.payment_status === "confirmed" ||
-    ["payment_confirmed", "preparing", "dispatched", "shipping", "delivered", "verified"].includes(order.status);
+  const confirmedPayment = order.payment_status === "confirmed";
 
   const fetchReceipt = useServerFn(getOrderReceiptWithData);
   const { data: receiptData, isLoading: receiptLoading } = useQuery({
@@ -127,9 +125,7 @@ function OrderDetailsPage() {
 
           {/* Confirmation state */}
           {(() => {
-            const confirmed =
-              order.payment_status === "confirmed" ||
-              ["payment_confirmed", "preparing", "dispatched", "shipping", "delivered", "verified"].includes(order.status);
+            const confirmed = order.payment_status === "confirmed";
             const refused = ["rejected", "cancelled"].includes(order.status);
             if (refused) {
               return (

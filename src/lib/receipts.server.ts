@@ -6,14 +6,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * constraint on order_receipts.order_id.
  */
 
-const CONFIRMED_STATUSES = [
-  "payment_confirmed",
-  "preparing",
-  "dispatched",
-  "shipping",
-  "delivered",
-  "verified",
-];
+// A receipt states "PAID / CONFIRMED", so it may only exist once the payment
+// itself is confirmed. Fulfilment status alone (delivered, shipping, ...) is
+// NOT proof of payment.
 
 export function orderNumberToReceiptNumber(orderNumber: string): string {
   // U42-2026-000123 -> U42-R-2026-000123
@@ -49,8 +44,7 @@ export async function ensureOrderReceipt(
   if (orderError) throw new Error(orderError.message);
   if (!order) throw new Error("Order not found");
 
-  const confirmed =
-    order.payment_status === "confirmed" || CONFIRMED_STATUSES.includes(order.status);
+  const confirmed = order.payment_status === "confirmed";
   if (!confirmed) {
     throw new Error("Receipt is only available after payment is confirmed");
   }

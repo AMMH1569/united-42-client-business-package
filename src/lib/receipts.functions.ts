@@ -66,11 +66,8 @@ export const getOrderReceiptWithData = createServerFn({ method: "GET" })
 
     // Self-heal: payment confirmed but receipt missing -> generate it now.
     if (!receipt) {
-      const confirmed =
-        (order as any).payment_status === "confirmed" ||
-        ["payment_confirmed", "preparing", "dispatched", "shipping", "delivered", "verified"].includes(
-          (order as any).status,
-        );
+      // Only an actually confirmed payment may produce a "PAID" receipt.
+      const confirmed = (order as any).payment_status === "confirmed";
       if (confirmed) {
         const { ensureOrderReceiptPrivileged } = await import("./receipts.server");
         receipt = await ensureOrderReceiptPrivileged(input.orderId);

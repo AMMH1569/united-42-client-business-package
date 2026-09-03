@@ -558,7 +558,7 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: order, error: oError } = await context.supabase
       .from("orders")
-      .select("status, order_number, customer_email, customer_name")
+      .select("status, order_number, customer_email, customer_name, payment_status")
       .eq("id", data.orderId)
       .single();
 
@@ -636,8 +636,13 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
       }
     }
 
-    // Self-heal legacy confirmed orders when advancing them beyond confirmation.
-    if (["preparing", "dispatched", "shipping", "delivered", "verified"].includes(data.status)) {
+    // Self-heal legacy PAID orders when advancing them beyond confirmation.
+    // Fulfilment status is never treated as proof of payment: an order whose
+    // payment is not confirmed must not receive a "PAID" receipt.
+    if (
+      (order as any).payment_status === "confirmed" &&
+      ["preparing", "dispatched", "shipping", "delivered", "verified"].includes(data.status)
+    ) {
       try {
         const { ensureOrderReceipt } = await import("./receipts.server");
         await ensureOrderReceipt(context.supabase as any, data.orderId, context.userId);
