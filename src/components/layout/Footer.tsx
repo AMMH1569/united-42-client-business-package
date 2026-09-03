@@ -50,6 +50,13 @@ export function Footer() {
               >
                 <ViberIcon className="h-4 w-4" />
               </a>
+              <a
+                href="mailto:united424242@gmail.com"
+                aria-label="Email UNITED 42"
+                className="p-2 rounded-full border border-border/40 text-muted-foreground transition-colors hover:text-accent hover:border-accent/40"
+              >
+                <Mail className="h-4 w-4" />
+              </a>
             </div>
           </div>
 
