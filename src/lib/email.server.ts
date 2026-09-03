@@ -148,3 +148,65 @@ export async function sendOrderStatusEmail(input: {
     `order-status-${input.orderNumber}-${input.status}`,
   );
 }
+
+/**
+ * Contact-page concierge inquiry -> internal inbox.
+ */
+export async function sendContactInquiryEmail(input: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}): Promise<SendResult> {
+  const apiKey = process.env["RESEND_API_KEY"];
+  if (!apiKey) {
+    console.error("[email] RESEND_API_KEY is not configured");
+    return { sent: false, reason: "not_configured" };
+  }
+
+  const escape = (value: string) =>
+    value
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+  const html = `
+    <div style="font-family:Arial,Helvetica,sans-serif;line-height:1.6">
+      <h2>New concierge inquiry</h2>
+      <p><strong>Name:</strong> ${escape(input.name)}</p>
+      <p><strong>Email:</strong> ${escape(input.email)}</p>
+      <p><strong>Subject:</strong> ${escape(input.subject)}</p>
+      <p><strong>Message:</strong></p>
+      <p>${escape(input.message).replace(/\n/g, "<br />")}</p>
+      <hr />
+      <p style="font-size:12px;color:#666">Sent from ${SITE_URL}/contact</p>
+    </div>`;
+
+  try {
+    const response = await fetch(RESEND_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        from: EMAIL_FROM,
+        to: ["concierge@united42.shop"],
+        reply_to: input.email,
+        subject: `[Contact] ${input.subject} — ${input.name}`,
+        html,
+      }),
+    });
+
+    if (!response.ok) {
+      const body = await response.text();
+      console.error(`[email] contact inquiry failed [${response.status}]: ${body}`);
+      return { sent: false, reason: `provider_${response.status}` };
+    }
+    const data = (await response.json()) as { id?: string };
+    return data.id ? { sent: true, id: data.id } : { sent: true };
+  } catch (err) {
+    console.error("[email] contact inquiry send failed:", err);
+    return { sent: false, reason: "send_error" };
+  }
+}
