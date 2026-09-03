@@ -2,15 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminOnly } from "./auth.server";
-import { Database } from "@/integrations/supabase/types";
 
-type OrderRow = Database["public"]["Tables"]["orders"]["Row"];
-type OrderItemRow = Database["public"]["Tables"]["order_items"]["Row"];
 
-function formatDateForDb(date?: Date | string | null): string {
-  const d = date ? new Date(date) : new Date();
-  return d.toISOString().split("T")[0] ?? "";
-}
 
 // --- System 1: United 42 Automatic Order Receipts ---
 
