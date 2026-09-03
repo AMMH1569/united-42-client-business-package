@@ -116,7 +116,7 @@ function ArticleDetailPage() {
                 prose-headings:font-serif prose-headings:italic prose-headings:text-primary prose-headings:mt-12
                 prose-p:mb-8 prose-blockquote:border-primary prose-blockquote:bg-primary/5 prose-blockquote:py-4 prose-blockquote:rounded-r-xl
                 prose-img:rounded-3xl prose-img:shadow-2xl prose-a:text-primary prose-a:no-underline hover:prose-a:underline"
-              dangerouslySetInnerHTML={{ __html: articleData.content || "" }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(articleData.content) }}
             />
             
             <footer className="mt-20 pt-10 border-t border-border/30 flex flex-wrap gap-4">
