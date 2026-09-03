@@ -44,8 +44,7 @@ export async function ensureOrderReceipt(
   if (orderError) throw new Error(orderError.message);
   if (!order) throw new Error("Order not found");
 
-  const confirmed =
-    order.payment_status === "confirmed" || CONFIRMED_STATUSES.includes(order.status);
+  const confirmed = order.payment_status === "confirmed";
   if (!confirmed) {
     throw new Error("Receipt is only available after payment is confirmed");
   }
