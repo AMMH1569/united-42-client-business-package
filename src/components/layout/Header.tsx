@@ -63,6 +63,7 @@ export function Header() {
             { label: "Categories", to: "/categories" },
             { label: "Promotions", to: "/promotions" },
             { label: "Wholesale", to: "/wholesale" },
+            { label: "Journal", to: "/articles" },
             { label: "About", to: "/about" },
             { label: "Contact", to: "/contact" },
           ].map((item) => (
@@ -128,6 +129,7 @@ export function Header() {
                     { label: "Categories", to: "/categories" },
                     { label: "Promotions", to: "/promotions" },
                     { label: "Wholesale", to: "/wholesale" },
+                    { label: "Journal", to: "/articles" },
                     { label: "About", to: "/about" },
                     { label: "Contact", to: "/contact" },
                     { label: "Favorites", to: "/account/favorites" },
