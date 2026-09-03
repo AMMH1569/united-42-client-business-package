@@ -91,7 +91,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="h-4 w-4 text-accent" />
-                <span>orders@united42.shop</span>
+                <a href="mailto:united424242@gmail.com" className="hover:text-accent transition-colors">united424242@gmail.com</a>
               </li>
               <li className="flex items-start gap-3">
                 <MapPin className="h-4 w-4 mt-0.5 text-accent" />
