@@ -273,6 +273,48 @@ export type Database = {
           },
         ]
       }
+      backup_runs: {
+        Row: {
+          created_at: string
+          destination: string
+          error_message: string | null
+          finished_at: string | null
+          id: string
+          started_at: string
+          status: string
+          storage_file_count: number
+          table_counts: Json
+          total_bytes: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          destination?: string
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          started_at?: string
+          status?: string
+          storage_file_count?: number
+          table_counts?: Json
+          total_bytes?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          destination?: string
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          started_at?: string
+          status?: string
+          storage_file_count?: number
+          table_counts?: Json
+          total_bytes?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       brands: {
         Row: {
           country: string | null
