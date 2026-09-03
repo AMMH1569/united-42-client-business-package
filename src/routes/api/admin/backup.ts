@@ -46,11 +46,18 @@ export const Route = createFileRoute("/api/admin/backup")({
               ? result.warnings.join(" | ")
               : null,
           });
-          return new Response(result.archive as unknown as BodyInit, {
+          // Copy into a standalone ArrayBuffer so the body is sent as exact
+          // binary bytes (no view/offset issues, no text encoding).
+          const bytes = new Uint8Array(result.archive.byteLength);
+          bytes.set(result.archive);
+          return new Response(bytes.buffer, {
             headers: {
               "Content-Type": "application/zip",
+              "Content-Length": String(bytes.byteLength),
               "Content-Disposition": `attachment; filename="${result.fileName}"`,
+              "Content-Transfer-Encoding": "binary",
               "Cache-Control": "no-store",
+              "X-Content-Type-Options": "nosniff",
             },
           });
         } catch (err) {
