@@ -1,4 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
+import { sendContactInquiry } from "@/lib/contact.functions";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -13,7 +19,37 @@ export const Route = createFileRoute("/contact")({
     ],
     links: [{ rel: "canonical", href: "https://united42.shop/contact" }],
   }),
-  component: () => (
+  component: ContactPage,
+});
+
+function ContactPage() {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    subject: "General Inquiry",
+    message: "",
+  });
+
+  const send = useMutation({
+    mutationFn: useServerFn(sendContactInquiry),
+    onSuccess: () => {
+      toast.success("Message sent — our concierge team will reply shortly.");
+      setForm({ name: "", email: "", subject: "General Inquiry", message: "" });
+    },
+    onError: (err: any) =>
+      toast.error(err?.message || "Could not send your message. Please try again."),
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.email.trim() || form.message.trim().length < 5) {
+      toast.error("Please add your name, email and a short message.");
+      return;
+    }
+    send.mutate({ data: form });
+  };
+
+  return (
     <div className="container mx-auto px-4 py-32 max-w-6xl">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
         <div className="space-y-12">
