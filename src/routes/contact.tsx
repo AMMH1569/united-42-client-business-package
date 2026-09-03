@@ -112,20 +112,20 @@ function ContactPage() {
         </div>
 
         <div className="rounded-3xl border border-border/50 bg-card/30 p-10 backdrop-blur-sm">
-          <form className="space-y-6">
+          <form className="space-y-6" onSubmit={handleSubmit}>
             <div className="grid grid-cols-2 gap-6">
               <div className="space-y-2">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Full Name</label>
-                <input type="text" className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors" />
+                <label htmlFor="contact-name" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Full Name</label>
+                <input id="contact-name" name="name" type="text" required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors" />
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Email Address</label>
-                <input type="email" className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors" />
+                <label htmlFor="contact-email" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Email Address</label>
+                <input id="contact-email" name="email" type="email" required value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors" />
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Subject</label>
-              <select className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors appearance-none">
+              <label htmlFor="contact-subject" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Subject</label>
+              <select id="contact-subject" name="subject" value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))} className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors appearance-none">
                 <option>General Inquiry</option>
                 <option>Wholesale Application</option>
                 <option>Event Supply</option>
@@ -133,15 +133,20 @@ function ContactPage() {
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Message</label>
-              <textarea rows={5} className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors resize-none"></textarea>
+              <label htmlFor="contact-message" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Message</label>
+              <textarea id="contact-message" name="message" required value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} rows={5} className="w-full bg-background/50 border border-border/50 rounded-lg px-4 py-3 focus:outline-none focus:border-accent transition-colors resize-none"></textarea>
             </div>
-            <button className="w-full rounded-xl bg-accent py-4 font-serif text-xl font-bold text-accent-foreground transition-all hover:bg-accent/90">
-              Send Concierge Message
+            <button
+              type="submit"
+              disabled={send.isPending}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-4 font-serif text-xl font-bold text-accent-foreground transition-all hover:bg-accent/90 disabled:opacity-60"
+            >
+              {send.isPending && <Loader2 className="h-5 w-5 animate-spin" />}
+              {send.isPending ? "Sending..." : "Send Concierge Message"}
             </button>
           </form>
         </div>
       </div>
     </div>
-  ),
-});
+  );
+}
