@@ -28,7 +28,10 @@ export function Hero() {
         </span>
 
         <h1 className="mb-6 font-serif text-4xl font-medium tracking-tight text-balance sm:text-6xl md:text-7xl">
-          Discover More.{" "}
+          <span className="sr-only">
+            UNITED 42 — Premium International Liquor Merchant in Myanmar.{" "}
+          </span>
+          <span aria-hidden="true">Discover More.</span>{" "}
           <span className="block italic text-primary/90">Shop Smarter.</span>
         </h1>
 

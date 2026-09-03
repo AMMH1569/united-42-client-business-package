@@ -206,6 +206,7 @@ function Shop() {
 
               <div className="relative flex-1 md:flex-none min-w-[180px]">
                 <select 
+                  aria-label="Sort products"
                   className="w-full appearance-none bg-card/20 border border-border/40 rounded-xl px-5 py-4 text-xs font-bold uppercase tracking-widest focus:outline-none focus:border-accent cursor-pointer pr-10"
                   value={search.sort || "featured"}
                   onChange={(e) => updateFilters({ sortBy: e.target.value })}
