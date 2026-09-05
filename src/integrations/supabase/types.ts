@@ -725,6 +725,24 @@ export type Database = {
           },
         ]
       }
+      job_secrets: {
+        Row: {
+          created_at: string
+          key: string
+          secret: string
+        }
+        Insert: {
+          created_at?: string
+          key: string
+          secret: string
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          secret?: string
+        }
+        Relationships: []
+      }
       kbz_pay_settings: {
         Row: {
           account_name: string | null
