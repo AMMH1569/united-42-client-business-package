@@ -62,6 +62,7 @@ import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminProfileRouteImport } from './routes/_authenticated/admin/profile'
 import { Route as AuthenticatedAdminPromotionsRouteImport } from './routes/_authenticated/admin/promotions'
 import { Route as ApiAdminBackupRouteImport } from './routes/api/admin/backup'
+import { Route as ApiAdminBackupDownloadRouteImport } from './routes/api/admin/backup-download'
 import { Route as ApiPublicBackupRouteImport } from './routes/api/public/backup'
 import { Route as ApiPublicExchangeRateRouteImport } from './routes/api/public/exchange-rate'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
@@ -75,6 +76,7 @@ import { Route as AuthenticatedAdminProductsNewRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminSettingsIndexRouteImport } from './routes/_authenticated/admin/settings/index'
 import { Route as AuthenticatedAdminSettingsKbzPayRouteImport } from './routes/_authenticated/admin/settings/kbz-pay'
 import { Route as AuthenticatedCheckoutSuccessOrderIdRouteImport } from './routes/_authenticated/checkout/success.$orderId'
+import { Route as ApiPublicHooksAutoBackupRouteImport } from './routes/api/public/hooks/auto-backup'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
@@ -361,6 +363,11 @@ const ApiAdminBackupRoute = ApiAdminBackupRouteImport.update({
   path: '/api/admin/backup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminBackupDownloadRoute = ApiAdminBackupDownloadRouteImport.update({
+  id: '/api/admin/backup-download',
+  path: '/api/admin/backup-download',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicBackupRoute = ApiPublicBackupRouteImport.update({
   id: '/api/public/backup',
   path: '/api/public/backup',
@@ -436,6 +443,12 @@ const AuthenticatedCheckoutSuccessOrderIdRoute =
     path: '/success/$orderId',
     getParentRoute: () => AuthenticatedCheckoutRoute,
   } as any)
+const ApiPublicHooksAutoBackupRoute =
+  ApiPublicHooksAutoBackupRouteImport.update({
+    id: '/api/public/hooks/auto-backup',
+    path: '/api/public/hooks/auto-backup',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
@@ -494,6 +507,7 @@ export interface FileRoutesByFullPath {
   '/admin/profile': typeof AuthenticatedAdminProfileRoute
   '/admin/promotions': typeof AuthenticatedAdminPromotionsRoute
   '/api/admin/backup': typeof ApiAdminBackupRoute
+  '/api/admin/backup-download': typeof ApiAdminBackupDownloadRoute
   '/api/public/backup': typeof ApiPublicBackupRoute
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
@@ -506,6 +520,7 @@ export interface FileRoutesByFullPath {
   '/admin/products/new': typeof AuthenticatedAdminProductsNewRoute
   '/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
+  '/api/public/hooks/auto-backup': typeof ApiPublicHooksAutoBackupRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/account/orders/': typeof AuthenticatedAccountOrdersIndexRoute
   '/admin/orders/': typeof AuthenticatedAdminOrdersIndexRoute
@@ -559,6 +574,7 @@ export interface FileRoutesByTo {
   '/admin/profile': typeof AuthenticatedAdminProfileRoute
   '/admin/promotions': typeof AuthenticatedAdminPromotionsRoute
   '/api/admin/backup': typeof ApiAdminBackupRoute
+  '/api/admin/backup-download': typeof ApiAdminBackupDownloadRoute
   '/api/public/backup': typeof ApiPublicBackupRoute
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
@@ -571,6 +587,7 @@ export interface FileRoutesByTo {
   '/admin/products/new': typeof AuthenticatedAdminProductsNewRoute
   '/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
+  '/api/public/hooks/auto-backup': typeof ApiPublicHooksAutoBackupRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/account/orders': typeof AuthenticatedAccountOrdersIndexRoute
   '/admin/orders': typeof AuthenticatedAdminOrdersIndexRoute
@@ -629,6 +646,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/profile': typeof AuthenticatedAdminProfileRoute
   '/_authenticated/admin/promotions': typeof AuthenticatedAdminPromotionsRoute
   '/api/admin/backup': typeof ApiAdminBackupRoute
+  '/api/admin/backup-download': typeof ApiAdminBackupDownloadRoute
   '/api/public/backup': typeof ApiPublicBackupRoute
   '/api/public/exchange-rate': typeof ApiPublicExchangeRateRoute
   '/api/public/health': typeof ApiPublicHealthRoute
@@ -641,6 +659,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/products/new': typeof AuthenticatedAdminProductsNewRoute
   '/_authenticated/admin/settings/kbz-pay': typeof AuthenticatedAdminSettingsKbzPayRoute
   '/_authenticated/checkout/success/$orderId': typeof AuthenticatedCheckoutSuccessOrderIdRoute
+  '/api/public/hooks/auto-backup': typeof ApiPublicHooksAutoBackupRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/account/orders/': typeof AuthenticatedAccountOrdersIndexRoute
   '/_authenticated/admin/orders/': typeof AuthenticatedAdminOrdersIndexRoute
@@ -699,6 +718,7 @@ export interface FileRouteTypes {
     | '/admin/profile'
     | '/admin/promotions'
     | '/api/admin/backup'
+    | '/api/admin/backup-download'
     | '/api/public/backup'
     | '/api/public/exchange-rate'
     | '/api/public/health'
@@ -711,6 +731,7 @@ export interface FileRouteTypes {
     | '/admin/products/new'
     | '/admin/settings/kbz-pay'
     | '/checkout/success/$orderId'
+    | '/api/public/hooks/auto-backup'
     | '/lovable/email/transactional/preview'
     | '/account/orders/'
     | '/admin/orders/'
@@ -764,6 +785,7 @@ export interface FileRouteTypes {
     | '/admin/profile'
     | '/admin/promotions'
     | '/api/admin/backup'
+    | '/api/admin/backup-download'
     | '/api/public/backup'
     | '/api/public/exchange-rate'
     | '/api/public/health'
@@ -776,6 +798,7 @@ export interface FileRouteTypes {
     | '/admin/products/new'
     | '/admin/settings/kbz-pay'
     | '/checkout/success/$orderId'
+    | '/api/public/hooks/auto-backup'
     | '/lovable/email/transactional/preview'
     | '/account/orders'
     | '/admin/orders'
@@ -833,6 +856,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/profile'
     | '/_authenticated/admin/promotions'
     | '/api/admin/backup'
+    | '/api/admin/backup-download'
     | '/api/public/backup'
     | '/api/public/exchange-rate'
     | '/api/public/health'
@@ -845,6 +869,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/products/new'
     | '/_authenticated/admin/settings/kbz-pay'
     | '/_authenticated/checkout/success/$orderId'
+    | '/api/public/hooks/auto-backup'
     | '/lovable/email/transactional/preview'
     | '/_authenticated/account/orders/'
     | '/_authenticated/admin/orders/'
@@ -877,9 +902,11 @@ export interface RootRouteChildren {
   CollectionsSlugRoute: typeof CollectionsSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
   ApiAdminBackupRoute: typeof ApiAdminBackupRoute
+  ApiAdminBackupDownloadRoute: typeof ApiAdminBackupDownloadRoute
   ApiPublicBackupRoute: typeof ApiPublicBackupRoute
   ApiPublicExchangeRateRoute: typeof ApiPublicExchangeRateRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
+  ApiPublicHooksAutoBackupRoute: typeof ApiPublicHooksAutoBackupRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
@@ -1256,6 +1283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminBackupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/backup-download': {
+      id: '/api/admin/backup-download'
+      path: '/api/admin/backup-download'
+      fullPath: '/api/admin/backup-download'
+      preLoaderRoute: typeof ApiAdminBackupDownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/backup': {
       id: '/api/public/backup'
       path: '/api/public/backup'
@@ -1346,6 +1380,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/checkout/success/$orderId'
       preLoaderRoute: typeof AuthenticatedCheckoutSuccessOrderIdRouteImport
       parentRoute: typeof AuthenticatedCheckoutRoute
+    }
+    '/api/public/hooks/auto-backup': {
+      id: '/api/public/hooks/auto-backup'
+      path: '/api/public/hooks/auto-backup'
+      fullPath: '/api/public/hooks/auto-backup'
+      preLoaderRoute: typeof ApiPublicHooksAutoBackupRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/lovable/email/transactional/preview': {
       id: '/lovable/email/transactional/preview'
@@ -1566,9 +1607,11 @@ const rootRouteChildren: RootRouteChildren = {
   CollectionsSlugRoute: CollectionsSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
   ApiAdminBackupRoute: ApiAdminBackupRoute,
+  ApiAdminBackupDownloadRoute: ApiAdminBackupDownloadRoute,
   ApiPublicBackupRoute: ApiPublicBackupRoute,
   ApiPublicExchangeRateRoute: ApiPublicExchangeRateRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
+  ApiPublicHooksAutoBackupRoute: ApiPublicHooksAutoBackupRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
