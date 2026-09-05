@@ -273,6 +273,39 @@ export type Database = {
           },
         ]
       }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          created_at: string
+          details: Json
+          entity: string | null
+          entity_id: string | null
+          id: string
+        }
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          entity?: string | null
+          entity_id?: string | null
+          id?: string
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          entity?: string | null
+          entity_id?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
       backup_runs: {
         Row: {
           created_at: string
@@ -312,6 +345,51 @@ export type Database = {
           table_counts?: Json
           total_bytes?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      backups: {
+        Row: {
+          backup_type: string
+          created_at: string
+          created_by: string | null
+          created_by_email: string | null
+          error_message: string | null
+          id: string
+          record_counts: Json
+          size_bytes: number
+          snapshot: Json | null
+          status: string
+          total_records: number
+          version: string
+        }
+        Insert: {
+          backup_type?: string
+          created_at?: string
+          created_by?: string | null
+          created_by_email?: string | null
+          error_message?: string | null
+          id?: string
+          record_counts?: Json
+          size_bytes?: number
+          snapshot?: Json | null
+          status?: string
+          total_records?: number
+          version?: string
+        }
+        Update: {
+          backup_type?: string
+          created_at?: string
+          created_by?: string | null
+          created_by_email?: string | null
+          error_message?: string | null
+          id?: string
+          record_counts?: Json
+          size_bytes?: number
+          snapshot?: Json | null
+          status?: string
+          total_records?: number
+          version?: string
         }
         Relationships: []
       }
@@ -1548,6 +1626,47 @@ export type Database = {
         }
         Relationships: []
       }
+      restore_events: {
+        Row: {
+          backup_id: string | null
+          created_at: string
+          id: string
+          mode: string
+          performed_by: string | null
+          performed_by_email: string | null
+          status: string
+          summary: Json
+        }
+        Insert: {
+          backup_id?: string | null
+          created_at?: string
+          id?: string
+          mode: string
+          performed_by?: string | null
+          performed_by_email?: string | null
+          status: string
+          summary?: Json
+        }
+        Update: {
+          backup_id?: string | null
+          created_at?: string
+          id?: string
+          mode?: string
+          performed_by?: string | null
+          performed_by_email?: string | null
+          status?: string
+          summary?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "restore_events_backup_id_fkey"
+            columns: ["backup_id"]
+            isOneToOne: false
+            referencedRelation: "backups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       role_permissions: {
         Row: {
           id: string
@@ -1680,6 +1799,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      system_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
