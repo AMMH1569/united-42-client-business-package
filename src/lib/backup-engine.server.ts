@@ -277,10 +277,7 @@ export async function runRestore(options: {
   mode: "preview" | "full";
   actorId?: string | null;
   actorEmail?: string | null;
-}): Promise<{
-  status: string;
-  summary: Record<string, unknown>;
-}> {
+}): Promise<{ status: string; summary: Record<string, any> }> {
   const { backupId, mode } = options;
 
   const record = async (status: string, summary: Record<string, unknown>) => {
