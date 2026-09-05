@@ -6,11 +6,23 @@ export const Route = createFileRoute("/api/public/hooks/auto-backup")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const secret = process.env["LOVABLE_CRON_SECRET"];
         const provided = request.headers.get("x-cron-secret");
-        if (!secret || !provided || provided !== secret) {
-          return new Response("Unauthorized", { status: 401 });
+        if (!provided) return new Response("Unauthorized", { status: 401 });
+
+        const envSecret = process.env["LOVABLE_CRON_SECRET"];
+        let allowed = !!envSecret && provided === envSecret;
+        if (!allowed) {
+          const { supabaseAdmin } = await import(
+            "@/integrations/supabase/client.server"
+          );
+          const { data } = await supabaseAdmin
+            .from("job_secrets" as any)
+            .select("secret")
+            .eq("key", "auto-backup")
+            .maybeSingle();
+          allowed = !!(data as any)?.secret && (data as any).secret === provided;
         }
+        if (!allowed) return new Response("Unauthorized", { status: 401 });
 
         const {
           createBackup,
