@@ -169,16 +169,40 @@ function ReceiptDetailPage() {
 
   const doc = standaloneReceiptToDoc(receipt, receipt.receipt_items || []);
 
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      await generateReceiptPdf(doc, `Receipt-${receipt.receipt_number}.pdf`);
+      toast.success("Receipt saved to your device.");
+    } catch (err: any) {
+      toast.error(err?.message || "PDF generation failed");
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
         <div>
           <h2 className="font-serif text-2xl font-semibold tracking-tight">{receipt.receipt_number}</h2>
           <p className="text-sm text-muted-foreground">Standalone receipt</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>
             <Link to="/admin/receipts">Back</Link>
+          </Button>
+          <Button variant="outline" onClick={handleDownload} disabled={downloading}>
+            {downloading ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="mr-2 h-4 w-4" />
+            )}
+            Download PDF
+          </Button>
+          <Button variant="outline" onClick={() => window.print()}>
+            <Printer className="mr-2 h-4 w-4" />
+            Print
           </Button>
           <Button variant="outline" asChild>
             <Link to="/admin/receipts/$receiptId" params={{ receiptId }} search={{ edit: true }}>
