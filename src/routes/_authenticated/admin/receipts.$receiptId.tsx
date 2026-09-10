@@ -46,6 +46,14 @@ function ReceiptDetailPage() {
     onError: (err: any) => toast.error(err?.message || "Failed to update receipt"),
   });
 
+  // Auto-open the print dialog when arriving via ?print=1 (used by the receipts list "Print" action).
+  useEffect(() => {
+    if (!printRequested || !receipt || printedRef.current) return;
+    printedRef.current = true;
+    const t = setTimeout(() => window.print(), 400);
+    return () => clearTimeout(t);
+  }, [printRequested, receipt]);
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
