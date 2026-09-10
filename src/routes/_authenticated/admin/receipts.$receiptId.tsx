@@ -7,11 +7,13 @@ import { ReceiptView } from "@/components/receipt/ReceiptView";
 import { standaloneReceiptToDoc } from "@/lib/receipt-mapper";
 import { computeTotals } from "@/lib/receipt-doc";
 import { Button } from "@/components/ui/button";
-import { Loader2, Pencil, ArrowLeft } from "lucide-react";
+import { Loader2, Pencil, ArrowLeft, Download, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
+import { generateReceiptPdf } from "@/lib/receipt-pdf";
+import { useEffect, useRef, useState } from "react";
 
-type ReceiptSearch = { edit?: boolean };
+type ReceiptSearch = { edit?: boolean; print?: boolean };
 
 export const Route = createFileRoute("/_authenticated/admin/receipts/$receiptId")({
   component: ReceiptDetailPage,
