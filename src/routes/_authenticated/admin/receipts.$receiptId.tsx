@@ -25,6 +25,9 @@ function ReceiptDetailPage() {
   const editMode = Boolean(search.edit);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [downloading, setDownloading] = useState(false);
+  const printRequested = Boolean(search.print);
+  const printedRef = useRef(false);
 
   const fetchReceipt = useServerFn(getStandaloneReceipt);
   const { data: receipt, isLoading } = useQuery({
