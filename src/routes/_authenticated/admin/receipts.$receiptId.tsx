@@ -10,8 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Pencil, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 
-type ReceiptSearch = { edit?: boolean };
+type ReceiptSearch = { edit?: boolean; print?: boolean };
 
 export const Route = createFileRoute("/_authenticated/admin/receipts/$receiptId")({
   component: ReceiptDetailPage,
@@ -23,6 +24,8 @@ function ReceiptDetailPage() {
   const editMode = Boolean(search.edit);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const printRequested = Boolean(search.print);
+  const printedRef = useRef(false);
 
   const fetchReceipt = useServerFn(getStandaloneReceipt);
   const { data: receipt, isLoading } = useQuery({
@@ -40,6 +43,14 @@ function ReceiptDetailPage() {
     },
     onError: (err: any) => toast.error(err?.message || "Failed to update receipt"),
   });
+
+  // Auto-open the print dialog when arriving via ?print=1 (used by the receipts list "Print" action).
+  useEffect(() => {
+    if (!printRequested || !receipt || printedRef.current) return;
+    printedRef.current = true;
+    const t = setTimeout(() => window.print(), 400);
+    return () => clearTimeout(t);
+  }, [printRequested, receipt]);
 
   if (isLoading) {
     return (
@@ -169,12 +180,12 @@ function ReceiptDetailPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
         <div>
           <h2 className="font-serif text-2xl font-semibold tracking-tight">{receipt.receipt_number}</h2>
           <p className="text-sm text-muted-foreground">Standalone receipt</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>
             <Link to="/admin/receipts">Back</Link>
           </Button>
