@@ -7,11 +7,10 @@ import { ReceiptView } from "@/components/receipt/ReceiptView";
 import { standaloneReceiptToDoc } from "@/lib/receipt-mapper";
 import { computeTotals } from "@/lib/receipt-doc";
 import { Button } from "@/components/ui/button";
-import { Loader2, Pencil, ArrowLeft, Download, Printer } from "lucide-react";
+import { Loader2, Pencil, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
-import { generateReceiptPdf } from "@/lib/receipt-pdf";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 type ReceiptSearch = { edit?: boolean; print?: boolean };
 
@@ -179,18 +178,6 @@ function ReceiptDetailPage() {
   }
 
   const doc = standaloneReceiptToDoc(receipt, receipt.receipt_items || []);
-
-  const handleDownload = async () => {
-    setDownloading(true);
-    try {
-      await generateReceiptPdf(doc, `Receipt-${receipt.receipt_number}.pdf`);
-      toast.success("Receipt saved to your device.");
-    } catch (err: any) {
-      toast.error(err?.message || "PDF generation failed");
-    } finally {
-      setDownloading(false);
-    }
-  };
 
   return (
     <div className="space-y-4">
