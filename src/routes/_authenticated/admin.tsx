@@ -40,6 +40,7 @@ const sidebarItems = [
   { label: "Promotions", icon: Zap, href: "/admin/promotions" },
   { label: "Collections", icon: Library, href: "/admin/collections" },
   { label: "Articles", icon: FileText, href: "/admin/articles" },
+  { label: "Receipts", icon: FileText, href: "/admin/receipts" },
   { label: "AI Knowledge", icon: DbIcon, href: "/admin/knowledge" },
   { label: "Backups", icon: ShieldCheck, href: "/admin/backups" },
 
