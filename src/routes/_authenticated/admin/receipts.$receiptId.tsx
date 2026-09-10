@@ -203,18 +203,6 @@ function ReceiptDetailPage() {
           <Button variant="outline" asChild>
             <Link to="/admin/receipts">Back</Link>
           </Button>
-          <Button variant="outline" onClick={handleDownload} disabled={downloading}>
-            {downloading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Download className="mr-2 h-4 w-4" />
-            )}
-            Download PDF
-          </Button>
-          <Button variant="outline" onClick={() => window.print()}>
-            <Printer className="mr-2 h-4 w-4" />
-            Print
-          </Button>
           <Button variant="outline" asChild>
             <Link to="/admin/receipts/$receiptId" params={{ receiptId }} search={{ edit: true }}>
               <Pencil className="mr-2 h-4 w-4" />
