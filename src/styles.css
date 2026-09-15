@@ -266,7 +266,7 @@
     .print\:hidden,
     [class*="sidebar"],
     [class*="SheetContent"],
-    [role="dialog"] {
+    [role="dialog"]:not(:has(.receipt-print-area)) {
       display: none !important;
     }
 
