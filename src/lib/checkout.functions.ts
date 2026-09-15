@@ -127,8 +127,8 @@ export const createOrder = createServerFn({ method: "POST" })
       throw new Error("Stock validation failed: " + stockError.message);
     }
 
-    // 6. Record Initial History
-    await context.supabase.from("order_status_history").insert({
+    // 6. Record Initial History (privileged — customers cannot write order_status_history directly)
+    await supabaseAdmin.from("order_status_history").insert({
       order_id: order.id,
       status: "pending",
       notes: "Order placed by customer and inventory reserved",
