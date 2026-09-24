@@ -191,7 +191,7 @@ export async function sendContactInquiryEmail(input: {
       },
       body: JSON.stringify({
         from: EMAIL_FROM,
-        to: ["concierge@united42.shop"],
+        to: ["united424242@gmail.com"],
         reply_to: input.email,
         subject: `[Contact] ${input.subject} — ${input.name}`,
         html,
