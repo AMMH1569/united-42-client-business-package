@@ -64,8 +64,8 @@ function ContactPage() {
                 <span className="text-accent font-serif text-xl">A</span>
               </div>
               <div>
-                <h2 className="font-serif text-xl mb-1">Yangon Headquarters</h2>
-                <p className="text-sm text-muted-foreground">42 Merchant St, Botahtaung Township,<br />Yangon, Myanmar</p>
+                <h2 className="font-serif text-xl mb-1">Online Based</h2>
+                <p className="text-sm text-muted-foreground">Serving customers across Myanmar through our online store</p>
               </div>
             </div>
             
