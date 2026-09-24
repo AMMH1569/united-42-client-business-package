@@ -105,7 +105,7 @@ function ContactPage() {
               </div>
               <div>
                 <h2 className="font-serif text-xl mb-1">Direct Inquiry</h2>
-                <p className="text-sm text-muted-foreground">concierge@united42.shop</p>
+                <p className="text-sm text-muted-foreground">united424242@gmail.com</p>
               </div>
             </div>
           </div>
