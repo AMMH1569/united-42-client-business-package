@@ -281,9 +281,9 @@
       color: #000 !important;
     }
 
-    /* Show only the receipt area when printing a receipt page */
-    body:has(.receipt-print-area) > *:not(.receipt-print-area),
-    body:has(.receipt-print-area) > *:not(:has(.receipt-print-area)) {
+    /* Show only the receipt area when printing: hide top-level branches
+       (app root or portals) that do not contain the receipt */
+    body:has(.receipt-print-area) > *:not(.receipt-print-area):not(:has(.receipt-print-area)) {
       display: none !important;
     }
   }
