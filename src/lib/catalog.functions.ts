@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { cache } from "react";
+import { getCurrentExchangeRate } from "./commerce.server";
+import { PRODUCT_PRICE_FIXED_FEE_MMK } from "./pricing";
 
 
 const productFilterSchema = z.object({
@@ -52,8 +54,22 @@ export const getProducts = createServerFn({ method: "GET" })
     if (filters.brandId) query = query.eq('brand_id', filters.brandId);
     if (filters.categoryId) query = query.eq('category_id', filters.categoryId);
     
-    if (filters.minPrice) query = query.gte('base_price_usd', filters.minPrice);
-    if (filters.maxPrice) query = query.lte('base_price_usd', filters.maxPrice);
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+      const rate = await getCurrentExchangeRate();
+      const minMmk = filters.minPrice ?? 0;
+      const maxMmk = filters.maxPrice ?? Number.MAX_SAFE_INTEGER;
+      const minCost = Math.max(0, (minMmk - PRODUCT_PRICE_FIXED_FEE_MMK) / rate);
+      const maxCost = (maxMmk - PRODUCT_PRICE_FIXED_FEE_MMK) / rate;
+      const legacyMinUsd = minMmk / rate;
+      const legacyMaxUsd = maxMmk / rate;
+      const noCost = "or(bottle_price_sgd.is.null,bottle_price_sgd.lte.0)";
+
+      query = query.or([
+        `and(bottle_price_sgd.gt.0,bottle_price_sgd.gte.${minCost},bottle_price_sgd.lte.${maxCost})`,
+        `and(${noCost},final_price_mmk.gte.${minMmk},final_price_mmk.lte.${maxMmk})`,
+        `and(${noCost},final_price_mmk.is.null,base_price_usd.gte.${legacyMinUsd},base_price_usd.lte.${legacyMaxUsd})`,
+      ].join(","));
+    }
     
     if (filters.origin) query = query.eq('origin', filters.origin);
     if (filters.size) query = query.eq('size', filters.size);

@@ -76,7 +76,7 @@ async function send(
 export interface OrderEmailItem {
   product_name: string;
   quantity: number;
-  total_price_usd: number;
+  total_price_mmk: number;
 }
 
 export async function sendOrderConfirmationEmail(input: {
@@ -84,7 +84,6 @@ export async function sendOrderConfirmationEmail(input: {
   customerName?: string | null;
   orderNumber: string;
   orderId: string;
-  totalUsd: number;
   totalMmk: number;
   paymentMethod: string;
   items: OrderEmailItem[];
@@ -96,7 +95,6 @@ export async function sendOrderConfirmationEmail(input: {
       customerName: input.customerName ?? null,
       orderNumber: input.orderNumber,
       orderId: input.orderId,
-      totalUsd: input.totalUsd,
       totalMmk: input.totalMmk,
       paymentMethod: input.paymentMethod,
       items: input.items,

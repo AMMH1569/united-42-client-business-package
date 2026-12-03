@@ -5,7 +5,6 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { getCart } from "@/lib/cart.functions";
-import { formatMMK, getCurrentExchangeRate } from "@/lib/commerce.server";
 import { useAuth } from "@/hooks/use-auth";
 import { getUserRole } from "@/lib/auth.functions";
 import { Suspense, lazy } from "react";
@@ -21,14 +20,6 @@ export function Header() {
     queryFn: () => getCart(),
     enabled: !!session,
   });
-
-  
-  const { data: rate } = useQuery({
-    queryKey: ["exchange-rate"],
-    queryFn: () => getCurrentExchangeRate(),
-    staleTime: 1000 * 60 * 5, // 5 minutes
-  });
-
   const cartItemCount = cart?.cart_items?.length || 0;
 
   const { data: userRole } = useQuery({
@@ -176,14 +167,7 @@ export function Header() {
         <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-center gap-2 md:gap-8">
           <span>Yangon-wide delivery · Retail & wholesale supply</span>
           <span aria-hidden className="hidden md:inline h-1 w-1 rounded-full bg-border" />
-          <span className="flex items-center gap-2 min-h-[1em] min-w-[12ch]" aria-hidden={!rate}>
-            {rate ? (
-              <>
-                <span className="opacity-70">Exchange Rate:</span>
-                <span className="font-semibold text-primary">$1 USD = {formatMMK(rate)}</span>
-              </>
-            ) : null}
-          </span>
+          <span>All prices shown in MMK</span>
           <span aria-hidden className="hidden md:inline h-1 w-1 rounded-full bg-border" />
           <span className="flex items-center gap-2">
             <span className="opacity-70">Manual Verification Required</span>

@@ -361,7 +361,7 @@ export const createProduct = createServerFn({ method: "POST" })
       category_id: data.category_id && data.category_id.trim() !== "" ? data.category_id : null,
     };
 
-    // Automatic pricing: (Bottle Price SGD x 3500) + 120000 MMK -> stored as USD equivalent
+    // Automatic pricing: (product cost x current exchange rate) + 100000 MMK -> stored as USD equivalent
     await applyBottlePricePricing(context.supabase, productData);
 
 

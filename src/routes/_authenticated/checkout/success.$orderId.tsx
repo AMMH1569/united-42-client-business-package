@@ -42,6 +42,9 @@ function SuccessPage() {
     queryFn: () => getKBZPaySettings(),
   });
   const payment = order.payments?.[0];
+  const totalMmk =
+    Number(order.total_amount_mmk) ||
+    Number(order.total_amount_usd || 0) * (Number(order.usd_mmk_rate) || 3500);
 
   return (
     <div className="container mx-auto px-4 py-32 text-center max-w-2xl">
@@ -58,18 +61,10 @@ function SuccessPage() {
       {/* Order Summary Snapshot */}
       <div className="mb-12 p-6 rounded-2xl border border-border/40 bg-card/20 text-left space-y-4">
         <h3 className="text-xs uppercase tracking-[0.2em] text-muted-foreground border-b border-border/20 pb-2">Order Summary</h3>
-        <div className="flex justify-between items-center text-sm">
-          <span className="text-muted-foreground">USD Total</span>
-          <span className="font-serif text-xl">${order.total_amount_usd.toFixed(2)}</span>
-        </div>
-        <div className="flex justify-between items-center text-sm">
-          <span className="text-muted-foreground">Exchange Rate Snapshot</span>
-          <span className="text-accent font-bold">$1 = {formatMMK(order.usd_mmk_rate)}</span>
-        </div>
         <div className="flex justify-between items-center p-4 bg-accent/5 rounded-lg border border-accent/20">
           <div>
-            <span className="block font-bold text-accent uppercase tracking-widest text-[10px] mb-1">MMK Total to Pay</span>
-            <span className="font-serif text-3xl text-accent font-bold">{formatMMK(order.total_amount_mmk)}</span>
+            <span className="block font-bold text-accent uppercase tracking-widest text-[10px] mb-1">Total to Pay</span>
+            <span className="font-serif text-3xl text-accent font-bold">{formatMMK(totalMmk)}</span>
           </div>
         </div>
       </div>
@@ -80,7 +75,7 @@ function SuccessPage() {
           <p className="text-sm">To complete your purchase, please follow these steps:</p>
           <ol className="list-decimal list-inside text-sm space-y-3 text-muted-foreground">
             <li>Open your <span className="text-primary font-bold">KBZ Pay</span> app</li>
-            <li>Transfer <span className="text-accent font-bold">{formatMMK(order.total_amount_mmk)}</span> to our merchant account</li>
+            <li>Transfer <span className="text-accent font-bold">{formatMMK(totalMmk)}</span> to our merchant account</li>
             <li>Take a <span className="text-primary">screenshot</span> of the successful transaction</li>
              {/* Placeholder until order history or a dedicated payment page exists */}
              <li>Go to <Link to="/account" className="text-accent underline decoration-accent/30 hover:decoration-accent transition-all">Order History</Link> to upload your proof of payment</li>

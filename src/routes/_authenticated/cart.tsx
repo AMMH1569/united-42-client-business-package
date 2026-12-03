@@ -1,24 +1,18 @@
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getCart, updateCartItem, removeFromCart } from "@/lib/cart.functions";
-import { getCurrentExchangeRate, formatMMK } from "@/lib/commerce.server";
-import { ShoppingCart, Trash2, Minus, Plus, ArrowRight, ShieldCheck, AlertTriangle, Info } from "lucide-react";
+import { formatMMK } from "@/lib/commerce.server";
+import { ShoppingCart, Trash2, Minus, Plus, ArrowRight, ShieldCheck, AlertTriangle } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/cart")({
   loader: async ({ context }) => {
-    const [cart, rate] = await Promise.all([
-      context.queryClient.ensureQueryData({
-        queryKey: ["cart"],
-        queryFn: () => getCart(),
-      }),
-      context.queryClient.ensureQueryData({
-        queryKey: ["exchangeRate"],
-        queryFn: () => getCurrentExchangeRate(),
-      }),
-    ]);
-    return { cart, rate };
+    const cart = await context.queryClient.ensureQueryData({
+      queryKey: ["cart"],
+      queryFn: () => getCart(),
+    });
+    return { cart };
   },
   head: () => ({
     meta: [
@@ -39,11 +33,6 @@ function CartPage() {
   const { data: cart } = useSuspenseQuery({
     queryKey: ["cart"],
     queryFn: () => getCart(),
-  });
-
-  const { data: rate } = useSuspenseQuery({
-    queryKey: ["exchangeRate"],
-    queryFn: () => getCurrentExchangeRate(),
   });
 
   const handleUpdateQty = (itemId: string, newQty: number, mode: any) => {
@@ -171,8 +160,7 @@ function CartPage() {
 
                   <div className="text-right">
                     <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Subtotal</p>
-                    <p className="font-serif text-2xl font-bold text-accent">${item.subtotal.toFixed(2)}</p>
-                    <p className="text-xs text-muted-foreground italic font-medium">{formatMMK(item.subtotalMmk ?? item.subtotal * rate)}</p>
+                    <p className="font-serif text-2xl font-bold text-accent">{formatMMK(item.subtotalMmk)}</p>
                   </div>
                 </div>
               </div>
@@ -187,20 +175,13 @@ function CartPage() {
             
             <div className="space-y-4 text-sm font-sans">
               <div className="flex justify-between text-muted-foreground">
-                <span>Subtotal (USD)</span>
-                <span className="text-primary font-bold">${cart.total.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  Exchange Rate 
-                  <Info className="h-3 w-3 cursor-help" />
-                </span>
-                <span>$1 = {formatMMK(rate)}</span>
+                <span>Subtotal</span>
+                <span className="text-primary font-bold">{formatMMK(cart.totalMmk)}</span>
               </div>
               <div className="flex justify-between items-center p-4 bg-accent/5 rounded-xl border border-accent/20 my-4">
                 <div>
-                  <span className="block text-[10px] font-bold text-accent uppercase tracking-[0.2em] mb-1">MMK Equivalent</span>
-                  <span className="text-2xl font-serif text-accent font-bold">{formatMMK(cart.totalMmk ?? cart.total * rate)}</span>
+                  <span className="block text-[10px] font-bold text-accent uppercase tracking-[0.2em] mb-1">Total in MMK</span>
+                  <span className="text-2xl font-serif text-accent font-bold">{formatMMK(cart.totalMmk)}</span>
                 </div>
               </div>
               <div className="flex justify-between text-muted-foreground">
@@ -213,7 +194,7 @@ function CartPage() {
               <div className="flex justify-between text-xl font-bold">
                 <span className="font-serif">Total</span>
                 <div className="text-right">
-                  <span className="text-accent font-serif">${cart.total.toFixed(2)}</span>
+                  <span className="text-accent font-serif">{formatMMK(cart.totalMmk)}</span>
                   <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1">Excl. Delivery</p>
                 </div>
               </div>

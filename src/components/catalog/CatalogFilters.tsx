@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { formatMMK } from "@/lib/commerce.server";
 
 interface CatalogFiltersProps {
   filters: any;
@@ -39,7 +40,7 @@ export function CatalogFilters({ filters, onFilterChange }: CatalogFiltersProps)
               brandId: undefined, 
               categoryId: undefined, 
               minPrice: 0, 
-              maxPrice: 2000, 
+              maxPrice: 7000000,
               isFeatured: false, 
               isNewArrival: false,
               availability: "all"
@@ -93,15 +94,15 @@ export function CatalogFilters({ filters, onFilterChange }: CatalogFiltersProps)
       {/* Price Range */}
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Price (USD)</Label>
+          <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Price (MMK)</Label>
           <span className="text-xs font-serif text-accent font-bold">
-            ${filters.minPrice || 0} — ${filters.maxPrice || 2000}
+            {formatMMK(filters.minPrice || 0)} — {formatMMK(filters.maxPrice || 7000000)}
           </span>
         </div>
         <Slider 
-          value={[filters.minPrice || 0, filters.maxPrice || 2000]} 
-          max={2000} 
-          step={10}
+          value={[filters.minPrice || 0, filters.maxPrice || 7000000]}
+          max={7000000}
+          step={100000}
           onValueChange={(val) => onFilterChange({ minPrice: val[0], maxPrice: val[1] })}
           className="py-4"
         />

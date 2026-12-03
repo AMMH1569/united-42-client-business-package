@@ -133,6 +133,7 @@ export const getCart = createServerFn({ method: "GET" })
             wholesale_price_usd,
             base_price_usd,
             final_price_mmk,
+            bottle_price_sgd,
             inventory_count,
             min_wholesale_qty,
             product_images (
@@ -174,7 +175,13 @@ export const getCart = createServerFn({ method: "GET" })
         unitPrice: unitPrice || 0,
         subtotal,
         finalPriceMmk,
-        subtotalMmk: resolveMmk(finalPriceMmk, subtotal, rate, item.quantity)
+        subtotalMmk: resolveMmk(
+          finalPriceMmk,
+          subtotal,
+          rate,
+          item.quantity,
+          product.bottle_price_sgd,
+        )
       };
     });
 

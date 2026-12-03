@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Hero } from "@/components/home/Hero";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { getCurrentExchangeRate, formatMMK } from "@/lib/commerce.server";
 import { TrendingUp, ShieldCheck, Truck, Clock, Search, ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -49,10 +48,6 @@ export const Route = createFileRoute("/")({
         queryFn: () => getStats(),
       }),
       context.queryClient.ensureQueryData({
-        queryKey: ["exchangeRate"],
-        queryFn: () => getCurrentExchangeRate(),
-      }),
-      context.queryClient.ensureQueryData({
         queryKey: ["featuredProducts"],
         queryFn: () => getFeaturedProducts(),
       }),
@@ -80,11 +75,6 @@ function Index() {
   const { data: stats } = useSuspenseQuery({
     queryKey: ["stats"],
     queryFn: () => getStats(),
-  });
-
-  const { data: rate } = useSuspenseQuery({
-    queryKey: ["exchangeRate"],
-    queryFn: () => getCurrentExchangeRate(),
   });
 
   const { data: featured } = useSuspenseQuery({
@@ -156,8 +146,8 @@ function Index() {
                 <TrendingUp className="h-5 w-5" />
               </div>
               <div>
-                <span className="text-[8px] font-bold uppercase tracking-[0.2em] text-accent/70">Live Rate</span>
-                <p className="text-sm font-serif">$1 USD = <span className="text-accent font-bold">{formatMMK(rate)}</span></p>
+                <span className="text-[8px] font-bold uppercase tracking-[0.2em] text-accent/70">Pricing</span>
+                <p className="text-sm font-serif">All prices shown in <span className="text-accent font-bold">MMK</span></p>
 
               </div>
             </div>

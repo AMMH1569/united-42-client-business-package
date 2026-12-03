@@ -17,14 +17,13 @@ import type { TemplateEntry } from './registry'
 interface OrderItem {
   product_name?: string
   quantity?: number
-  total_price_usd?: number
+  total_price_mmk?: number
 }
 
 interface Props {
   customerName?: string | null
   orderNumber?: string
   orderId?: string
-  totalUsd?: number
   totalMmk?: number
   paymentMethod?: string
   items?: OrderItem[]
@@ -38,7 +37,6 @@ const Email = ({
   customerName,
   orderNumber = '',
   orderId = '',
-  totalUsd = 0,
   totalMmk = 0,
   paymentMethod = '',
   items = [],
@@ -68,15 +66,16 @@ const Email = ({
                     </Text>
                   </Column>
                   <Column align="right">
-                    <Text style={text}>${Number(i.total_price_usd || 0).toFixed(2)}</Text>
+                    <Text style={text}>
+                      {Math.round(Number(i.total_price_mmk || 0)).toLocaleString()} MMK
+                    </Text>
                   </Column>
                 </Row>
               ))}
             </Container>
           )}
           <Text style={total}>
-            Total: ${Number(totalUsd).toFixed(2)} USD ({Math.round(Number(totalMmk)).toLocaleString()}{' '}
-            MMK)
+            Total: {Math.round(Number(totalMmk)).toLocaleString()} MMK
           </Text>
           <Text style={text}>Payment method: {paymentMethod}</Text>
           <Button href={link} style={button}>
@@ -98,10 +97,9 @@ export const template = {
     customerName: 'Jane',
     orderNumber: 'ORD-1700000000000',
     orderId: '00000000-0000-0000-0000-000000000000',
-    totalUsd: 120,
     totalMmk: 420000,
     paymentMethod: 'KBZ Pay',
-    items: [{ product_name: 'Sample Whisky 700ml', quantity: 2, total_price_usd: 120 }],
+    items: [{ product_name: 'Sample Whisky 700ml', quantity: 2, total_price_mmk: 420000 }],
   },
 } satisfies TemplateEntry
 

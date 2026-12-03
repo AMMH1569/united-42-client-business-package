@@ -20,7 +20,13 @@ export const Route = createFileRoute("/products/$slug")({
     if (!product) return { meta: [{ title: "Not found | UNITED 42" }, { name: "robots", content: "noindex" }] };
     const title = `${product.name} | ${product.brand?.name || 'United 42'}`;
     const description = product.description?.substring(0, 160);
-    const price = product.retail_price_usd || product.base_price_usd;
+    const price = resolveMmk(
+      product.final_price_mmk,
+      product.retail_price_usd || product.base_price_usd,
+      (loaderData as any)?.exchangeRate || 3500,
+      1,
+      product.bottle_price_sgd,
+    );
     const imageUrl = product.images?.[0]?.image_url;
 
     return {
@@ -53,7 +59,7 @@ export const Route = createFileRoute("/products/$slug")({
             "offers": {
               "@type": "Offer",
               "url": `https://united42.lovable.app/products/${product.slug}`,
-              "priceCurrency": "USD",
+              "priceCurrency": "MMK",
               "price": price,
               "availability": product.stock_quantity > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
             }
@@ -63,12 +69,15 @@ export const Route = createFileRoute("/products/$slug")({
     };
   },
   loader: async ({ params, context }) => {
-    const result = await context.queryClient.ensureQueryData({
-      queryKey: ["product", params.slug],
-      queryFn: () => getProductBySlug({ data: params.slug }),
-    });
+    const [result, exchangeRate] = await Promise.all([
+      context.queryClient.ensureQueryData({
+        queryKey: ["product", params.slug],
+        queryFn: () => getProductBySlug({ data: params.slug }),
+      }),
+      getCurrentExchangeRate(),
+    ]);
     if (!(result as any)?.product) throw notFound();
-    return result;
+    return { ...result, exchangeRate };
   },
   component: ProductDetail,
 });
@@ -89,13 +98,19 @@ function ProductDetail() {
   const { data: rate } = useQuery({
     queryKey: ["exchangeRate"],
     queryFn: () => getCurrentExchangeRate(),
-    staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
   const exchangeRate = rate || 3500;
 
   // Map database fields to display names
   const retailPrice = product.retail_price_usd || product.base_price_usd;
+  const retailPriceMmk = resolveMmk(
+    product.final_price_mmk,
+    retailPrice,
+    exchangeRate,
+    1,
+    product.bottle_price_sgd,
+  );
   const wholesalePrice = product.wholesale_price_usd;
   const minWholesaleQty = product.min_wholesale_qty || 24;
 
@@ -143,13 +158,11 @@ function ProductDetail() {
             <div className="flex items-center justify-between">
               <div className={purchaseMode === 'retail' ? 'opacity-100 scale-105 transition-all' : 'opacity-40 grayscale transition-all'}>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Retail Price</span>
-                <p className="font-serif text-3xl font-bold text-accent">${retailPrice}</p>
-                <p className="text-xs text-muted-foreground/80 font-sans">{formatMMK(resolveMmk(product.final_price_mmk, retailPrice, exchangeRate))}</p>
+                <p className="font-serif text-3xl font-bold text-accent">{formatMMK(retailPriceMmk)}</p>
               </div>
               {wholesalePrice && (
                 <div className={`text-right ${purchaseMode === 'wholesale' ? 'opacity-100 scale-105 transition-all' : 'opacity-40 grayscale transition-all'}`}>
                   <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Wholesale Price</span>
-                  <p className="font-serif text-3xl font-bold text-accent">${wholesalePrice}</p>
                   <p className="text-xs text-muted-foreground/80 font-sans">{formatMMK(convertUsdToMmk(wholesalePrice, exchangeRate))}</p>
                 </div>
               )}

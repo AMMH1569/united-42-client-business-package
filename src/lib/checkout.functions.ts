@@ -59,7 +59,7 @@ export const createOrder = createServerFn({ method: "POST" })
     const validatedItems = [];
 
     for (const item of cart.cart_items) {
-      const pricing = await calculateAndValidateItem(item.product_id, item.purchasing_mode as any, item.quantity);
+      const pricing = await calculateAndValidateItem(item.product_id, item.purchasing_mode as any, item.quantity, rate);
       // Formula-priced products charge their snapshot MMK price; others convert at the live rate.
       const subtotalMmk = resolveMmk(pricing.finalPriceMmk, pricing.subtotal, rate, pricing.quantity);
       validatedItems.push({ ...pricing, ...item, subtotalMmk });
@@ -150,13 +150,12 @@ export const createOrder = createServerFn({ method: "POST" })
           customerName: userProfile?.full_name ?? null,
           orderNumber,
           orderId: order.id,
-          totalUsd: totalUsd,
           totalMmk: totalMmk,
           paymentMethod: data.paymentMethod === "kbz_pay" ? "KBZ Pay" : "Bank Transfer",
           items: validatedItems.map((i: any) => ({
             product_name: i.name,
             quantity: i.quantity,
-            total_price_usd: i.subtotal,
+            total_price_mmk: i.subtotalMmk,
           })),
         });
       }

@@ -12,6 +12,7 @@ import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useState } from "react";
 import { getBrands, getCategories } from "@/lib/catalog.functions";
+import { getCurrentExchangeRate } from "@/lib/commerce.server";
 
 export const Route = createFileRoute("/_authenticated/admin/products/new")({
   component: NewProductPage,
@@ -31,6 +32,11 @@ function NewProductPage() {
     queryKey: ["catalog", "categories"],
     queryFn: () => getCategories(),
     retry: 1,
+  });
+
+  const { data: exchangeRate } = useQuery({
+    queryKey: ["exchangeRate"],
+    queryFn: () => getCurrentExchangeRate(),
   });
 
   const [formData, setFormData] = useState({
@@ -186,7 +192,7 @@ function NewProductPage() {
                     <Label htmlFor="bottle_price_sgd">Bottle Price (SGD)</Label>
                     <Input id="bottle_price_sgd" name="bottle_price_sgd" type="number" step="0.01" value={formData.bottle_price_sgd} onChange={handleChange} />
                     <p className="text-xs text-muted-foreground">
-                      Final selling price: {formatMmkPreview(calculateFinalPriceMmk(Number(formData.bottle_price_sgd) || 0))} — (Bottle Price × 3,500) + 120,000. Saved automatically as the product selling price.
+                      Final selling price: {formatMmkPreview(calculateFinalPriceMmk(Number(formData.bottle_price_sgd) || 0, exchangeRate || 3500))} — (Product Cost × current exchange rate) + 100,000 MMK. Saved automatically as the product selling price.
                     </p>
                   </div>
                   <div className="space-y-2">

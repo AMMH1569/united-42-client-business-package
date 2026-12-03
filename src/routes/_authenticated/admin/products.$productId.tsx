@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { updateProduct } from "@/lib/management.functions";
 import { getProductBySlug } from "@/lib/catalog.functions";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { ArrowLeft, Save, Loader2, Plus, Trash2, Image as ImageIcon } from "luci
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
+import { getCurrentExchangeRate } from "@/lib/commerce.server";
 
 export const Route = createFileRoute("/_authenticated/admin/products/$productId")({
   loader: async ({ context, params }) => {
@@ -31,6 +32,11 @@ function EditProductPage() {
   const { data } = useSuspenseQuery({
     queryKey: ["admin", "product", productId],
     queryFn: () => getProductBySlug({ data: productId }),
+  });
+
+  const { data: exchangeRate } = useQuery({
+    queryKey: ["exchangeRate"],
+    queryFn: () => getCurrentExchangeRate(),
   });
 
   const product = data.product;
@@ -151,7 +157,7 @@ function EditProductPage() {
                     <Label htmlFor="bottle_price_sgd">Bottle Price (SGD)</Label>
                     <Input id="bottle_price_sgd" name="bottle_price_sgd" type="number" step="0.01" value={formData.bottle_price_sgd} onChange={handleChange} />
                     <p className="text-xs text-muted-foreground">
-                      Final selling price: {formatMmkPreview(calculateFinalPriceMmk(Number(formData.bottle_price_sgd) || 0))} — (Bottle Price × 3,500) + 120,000. Saved automatically as the product selling price.
+                      Final selling price: {formatMmkPreview(calculateFinalPriceMmk(Number(formData.bottle_price_sgd) || 0, exchangeRate || 3500))} — (Product Cost × current exchange rate) + 100,000 MMK. Saved automatically as the product selling price.
                     </p>
                   </div>
                   <div className="space-y-2">

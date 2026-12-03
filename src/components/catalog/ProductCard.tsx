@@ -24,7 +24,6 @@ export function ProductCard({ product }: ProductCardProps) {
   const { data: rate } = useQuery({
     queryKey: ["exchangeRate"],
     queryFn: () => getCurrentExchangeRate(),
-    staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
   const handleWishlist = async (e: React.MouseEvent) => {
@@ -70,6 +69,13 @@ export function ProductCard({ product }: ProductCardProps) {
   // Use base_price_usd or retail_price_usd
   const price = product.retail_price_usd || product.base_price_usd;
   const wholesalePrice = product.wholesale_price_usd;
+  const retailPriceMmk = resolveMmk(
+    product.final_price_mmk,
+    price,
+    exchangeRate,
+    1,
+    product.bottle_price_sgd,
+  );
 
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card/60 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[var(--shadow-elegant)]">
@@ -176,15 +182,13 @@ export function ProductCard({ product }: ProductCardProps) {
           <div className="flex flex-col">
             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Retail</span>
             <div className="flex flex-col">
-              <span className="font-serif text-xl font-bold text-accent">${price}</span>
-              <span className="text-[10px] text-muted-foreground/80 font-sans">{formatMMK(resolveMmk(product.final_price_mmk, price, exchangeRate))}</span>
+              <span className="font-serif text-xl font-bold text-accent">{formatMMK(retailPriceMmk)}</span>
             </div>
           </div>
           {wholesalePrice && (
             <div className="flex flex-col items-end">
               <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Wholesale</span>
               <div className="flex flex-col items-end">
-                <span className="text-sm font-medium text-muted-foreground">${wholesalePrice}</span>
                 <span className="text-[9px] text-muted-foreground/60 font-sans">{formatMMK(convertUsdToMmk(wholesalePrice, exchangeRate))}</span>
               </div>
             </div>

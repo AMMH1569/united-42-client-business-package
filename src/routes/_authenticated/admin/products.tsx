@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { calculateFinalPriceMmk, formatMmkPreview } from "@/lib/pricing";
+import { getCurrentExchangeRate } from "@/lib/commerce.server";
 import { toast } from "sonner";
 
 const PAGE_SIZE = 24;
@@ -82,6 +83,11 @@ function AdminProducts() {
   const { data: categories } = useQuery({
     queryKey: ["catalog", "categories"],
     queryFn: () => getCategories(),
+  });
+
+  const { data: exchangeRate } = useQuery({
+    queryKey: ["exchangeRate"],
+    queryFn: () => getCurrentExchangeRate(),
   });
 
   const createMutation = useMutation({
@@ -302,7 +308,7 @@ function AdminProducts() {
                   <Label htmlFor="bottle_price_sgd">Bottle Price (SGD)</Label>
                   <Input id="bottle_price_sgd" name="bottle_price_sgd" type="number" step="0.01" value={formData.bottle_price_sgd} onChange={handleChange} />
                   <p className="text-xs text-muted-foreground">
-                    Final selling price: {formatMmkPreview(calculateFinalPriceMmk(Number(formData.bottle_price_sgd) || 0))} — (Bottle Price × 3,500) + 120,000
+                    Final selling price: {formatMmkPreview(calculateFinalPriceMmk(Number(formData.bottle_price_sgd) || 0, exchangeRate || 3500))} — (Product Cost × current exchange rate) + 100,000 MMK
                   </p>
                 </div>
                 <div className="space-y-2">

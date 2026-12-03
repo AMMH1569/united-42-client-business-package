@@ -16,7 +16,7 @@ async function getUsdMmkRate(supabase: any): Promise<number> {
 
 /**
  * When a bottle price (SGD) is supplied by the admin, derive the final selling
- * price from it: (bottle x 3500) + 120000 MMK, stored as its USD equivalent so
+ * price from it: (product cost x current exchange rate) + 100000 MMK, stored as its USD equivalent so
  * the existing catalog display (USD -> MMK at the live rate) shows that amount.
  */
 export async function applyBottlePricePricing(
@@ -32,13 +32,14 @@ export async function applyBottlePricePricing(
   }
 
   const rate = await getUsdMmkRate(supabase);
-  const usd = finalMmkToUsd(calculateFinalPriceMmk(bottle), rate);
+  const finalPriceMmk = calculateFinalPriceMmk(bottle, rate);
+  const usd = finalMmkToUsd(finalPriceMmk, rate);
   if (usd <= 0) return payload;
 
   payload['bottle_price_sgd'] = bottle;
   // Snapshot the formula's MMK result: this is the source of truth for display
   // and stays fixed regardless of later exchange-rate changes.
-  payload['final_price_mmk'] = calculateFinalPriceMmk(bottle);
+  payload['final_price_mmk'] = finalPriceMmk;
   payload['base_price_usd'] = usd;
   payload['retail_price_usd'] = usd;
   return payload;

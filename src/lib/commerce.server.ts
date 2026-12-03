@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { cache } from "react";
+import { finalMmkToUsd, resolveMmk } from "./pricing";
 
 export type PurchaseMode = "retail" | "wholesale";
 
@@ -16,7 +17,7 @@ export interface PricingResult {
   inStock: boolean;
   inventoryCount: number | null;
   minWholesaleQty: number | null;
-  /** Snapshot MMK unit price for formula-priced products (null otherwise). */
+  /** Current MMK unit price for formula-priced products (null otherwise). */
   finalPriceMmk: number | null;
 }
 
@@ -26,7 +27,8 @@ export interface PricingResult {
 export async function calculateAndValidateItem(
   productId: string,
   mode: PurchaseMode,
-  quantity: number
+  quantity: number,
+  rate?: number,
 ): Promise<PricingResult> {
   // 1. Retrieve current database product info
   const { data: product, error } = await supabase
@@ -58,9 +60,22 @@ export async function calculateAndValidateItem(
 
   // 4. Calculate price based on mode
   // Never trust client prices, always use DB prices
-  const unitPrice = mode === "wholesale" 
+  const storedUnitPrice = mode === "wholesale"
     ? (product.wholesale_price_usd && product.wholesale_price_usd > 0 ? product.wholesale_price_usd : product.base_price_usd)
     : (product.retail_price_usd && product.retail_price_usd > 0 ? product.retail_price_usd : product.base_price_usd);
+  const currentRate = rate ?? await getCurrentExchangeRate();
+  const finalPriceMmk = mode === "retail"
+    ? resolveMmk(
+        product.final_price_mmk,
+        storedUnitPrice,
+        currentRate,
+        1,
+        product.bottle_price_sgd,
+      )
+    : null;
+  const unitPrice = finalPriceMmk === null
+    ? storedUnitPrice
+    : finalMmkToUsd(finalPriceMmk, currentRate);
 
   return {
     productId: product.id,
@@ -75,13 +90,13 @@ export async function calculateAndValidateItem(
     inStock: isAvailable,
     inventoryCount,
     minWholesaleQty,
-    // Only retail lines use the snapshot price; wholesale keeps USD -> live rate.
-    finalPriceMmk: mode === "retail" ? ((product as any).final_price_mmk ?? null) : null
+    // Keep internal USD totals consistent with the MMK price; wholesale stays live-rate converted.
+    finalPriceMmk
   };
 }
 
 /**
- * Get current exchange rate (cached for 1 hour internally)
+ * Get the latest exchange rate set by an admin.
  */
 export const getCurrentExchangeRate = cache(async function getCurrentExchangeRate(): Promise<number> {
   const { data, error } = await supabase

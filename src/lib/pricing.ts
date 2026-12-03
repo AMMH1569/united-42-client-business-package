@@ -1,22 +1,25 @@
 /**
- * Automatic product pricing formula (admin product create/edit only).
+ * Automatic product selling price in MMK.
  *
- * Final Selling Price (MMK) = (Bottle Price SGD x 3,500) + 120,000
+ * Final Selling Price (MMK) = (Product Cost x current exchange rate) + 100,000
  *
  * Delivery fees are charged separately and are NOT part of this formula.
  */
-export const BOTTLE_PRICE_MULTIPLIER = 3500;
-export const BOTTLE_PRICE_FIXED_FEE = 120000;
+export const PRODUCT_PRICE_FIXED_FEE_MMK = 100000;
 
-/** Final selling price in MMK derived from the SGD bottle price. */
-export function calculateFinalPriceMmk(bottlePriceSgd: number): number {
-  if (!Number.isFinite(bottlePriceSgd) || bottlePriceSgd <= 0) return 0;
-  return bottlePriceSgd * BOTTLE_PRICE_MULTIPLIER + BOTTLE_PRICE_FIXED_FEE;
+/** Final selling price in MMK derived from product cost and the current admin rate. */
+export function calculateFinalPriceMmk(productCost: number, exchangeRate: number): number {
+  if (
+    !Number.isFinite(productCost) ||
+    productCost <= 0 ||
+    !Number.isFinite(exchangeRate) ||
+    exchangeRate <= 0
+  ) return 0;
+  return productCost * exchangeRate + PRODUCT_PRICE_FIXED_FEE_MMK;
 }
 
 /**
- * The catalog stores prices in USD and converts to MMK at display time using
- * the live USD -> MMK rate, so we store the USD equivalent of the final MMK price.
+ * The legacy USD price columns are kept in sync for existing integrations.
  */
 export function finalMmkToUsd(finalMmk: number, usdMmkRate: number): number {
   if (!Number.isFinite(usdMmkRate) || usdMmkRate <= 0) return 0;
@@ -30,16 +33,22 @@ export function formatMmkPreview(amount: number): string {
 /**
  * Display/charge price in MMK for a product line.
  *
- * Products priced with the bottle-price formula carry a snapshot MMK price
- * (`final_price_mmk`) that must NOT move with the USD -> MMK exchange rate.
- * Everything else keeps the legacy live-rate conversion.
+ * Cost-based products always use the current admin rate, so a rate change
+ * immediately updates their MMK selling price. Legacy products retain their
+ * stored MMK price or are converted from their legacy USD price.
  */
 export function resolveMmk(
   finalPriceMmk: number | null | undefined,
   usdAmount: number,
   rate: number,
   quantity = 1,
+  productCost?: number | null,
 ): number {
+  const cost = Number(productCost);
+  if (Number.isFinite(cost) && cost > 0) {
+    return calculateFinalPriceMmk(cost, rate) * quantity;
+  }
+
   const snapshot = Number(finalPriceMmk);
   if (Number.isFinite(snapshot) && snapshot > 0) return snapshot * quantity;
   return usdAmount * rate;

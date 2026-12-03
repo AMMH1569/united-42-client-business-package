@@ -13,7 +13,6 @@ import {
   CheckCircle2, 
   CreditCard,
   MapPin,
-  TrendingUp,
   XCircle,
   ShoppingBag,
   FileText,
@@ -59,6 +58,7 @@ function OrderDetailsPage() {
   });
 
   const confirmedPayment = order.payment_status === "confirmed";
+  const orderRate = Number(order.usd_mmk_rate) || 3500;
 
   const fetchReceipt = useServerFn(getOrderReceiptWithData);
   const { data: receiptData, isLoading: receiptLoading } = useQuery({
@@ -255,6 +255,9 @@ function OrderDetailsPage() {
             <div className="divide-y divide-border/20">
               {order.order_items.map((item: any) => {
                 const img = item.product?.images?.[0];
+                const quantity = Number(item.quantity) || 1;
+                const itemTotalMmk = Number(item.mmk_equivalent) ||
+                  Number(item.total_price_usd || item.unit_price_usd * quantity) * orderRate;
                 return (
                 <div key={item.id} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex gap-4 items-center">
@@ -285,8 +288,8 @@ function OrderDetailsPage() {
                   </div>
                   <div className="flex items-center justify-between sm:justify-end gap-4">
                     <div className="text-right sm:text-right">
-                      <p className="font-bold">${Number(item.unit_price_usd).toFixed(2)} x {item.quantity}</p>
-                      <p className="text-xs text-muted-foreground font-serif">${(Number(item.unit_price_usd) * item.quantity).toFixed(2)}</p>
+                      <p className="font-bold">{formatMMK(itemTotalMmk / quantity)} x {item.quantity}</p>
+                      <p className="text-xs text-muted-foreground font-serif">{formatMMK(itemTotalMmk)}</p>
                     </div>
                     {item.product?.slug && (
                       <Link
@@ -304,20 +307,15 @@ function OrderDetailsPage() {
               })}
             </div>
             <div className="p-6 bg-accent/5 border-t border-border/40 space-y-4">
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-muted-foreground italic">Subtotal (USD)</span>
-                <span className="font-serif font-bold">${order.total_amount_usd.toFixed(2)}</span>
-              </div>
               <div className="flex justify-between items-center pt-4 border-t border-border/20">
                 <div>
-                  <div className="flex items-center gap-2 text-accent">
-                    <TrendingUp className="h-3 w-3" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">Rate: $1 = {formatMMK(Number(order.usd_mmk_rate || 0))}</span>
-                  </div>
-                  <span className="text-lg font-serif">Total Amount Paid</span>
+                  <span className="text-lg font-serif">Total Amount</span>
                 </div>
                 <div className="text-right">
-                  <span className="font-serif font-bold text-accent">{formatMMK(Number(order.total_amount_mmk || 0))}</span>
+                  <span className="font-serif font-bold text-accent">{formatMMK(
+                    Number(order.total_amount_mmk) ||
+                      Number(order.total_amount_usd || 0) * orderRate,
+                  )}</span>
                   <span className="text-[10px] block text-accent/60 font-bold uppercase">MMK</span>
                 </div>
               </div>
@@ -421,16 +419,11 @@ function OrderDetailsPage() {
                 </span>
               </div>
               <div className="flex justify-between items-center text-sm">
-                <span className="text-muted-foreground italic">Amount (USD)</span>
-                <span className="font-serif font-bold">${Number(order.total_amount_usd || 0).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-muted-foreground italic">Amount (MMK)</span>
-                <span className="font-serif font-bold text-accent">{formatMMK(Number(order.total_amount_mmk || 0))}</span>
-              </div>
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-muted-foreground italic">Exchange Rate</span>
-                <span className="font-bold">$1 = {formatMMK(Number(order.usd_mmk_rate || 0))}</span>
+                <span className="text-muted-foreground italic">Amount</span>
+                <span className="font-serif font-bold text-accent">{formatMMK(
+                  Number(order.total_amount_mmk) ||
+                    Number(order.total_amount_usd || 0) * orderRate,
+                )}</span>
               </div>
 
               {order.payments?.length > 0 && (
@@ -440,7 +433,11 @@ function OrderDetailsPage() {
                     <div key={payment.id} className="rounded-xl border border-border/20 p-3 space-y-1 text-xs">
                       <div className="flex justify-between">
                         <span className="uppercase tracking-tighter font-bold">{String(payment.method || '').replace('_', ' ')}</span>
-                        <span className="font-bold">{payment.currency === 'MMK' ? formatMMK(Number(payment.amount || 0)) : `$${Number(payment.amount || 0).toFixed(2)}`}</span>
+                        <span className="font-bold">{formatMMK(
+                          payment.currency === "MMK"
+                            ? Number(payment.amount || 0)
+                            : Number(payment.amount || 0) * orderRate,
+                        )}</span>
                       </div>
                       <div className="flex justify-between text-muted-foreground">
                         <span className="italic">{payment.status || 'pending'}</span>

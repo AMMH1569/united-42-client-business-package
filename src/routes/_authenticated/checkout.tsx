@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSuspenseQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCart } from "@/lib/cart.functions";
-import { getCurrentExchangeRate, formatMMK } from "@/lib/commerce.server";
+import { formatMMK } from "@/lib/commerce.server";
 import { getProfile } from "@/lib/auth.functions";
 import { getAddresses, createOrder } from "@/lib/checkout.functions";
 import { 
@@ -27,14 +27,10 @@ import { ensureOrderPayment, getOwnerPaymentDetails } from "@/lib/payments.funct
 
 export const Route = createFileRoute("/_authenticated/checkout")({
   loader: async ({ context }) => {
-    const [cart, rate, addresses] = await Promise.all([
+    const [cart, addresses] = await Promise.all([
       context.queryClient.ensureQueryData({
         queryKey: ["cart"],
         queryFn: () => getCart(),
-      }),
-      context.queryClient.ensureQueryData({
-        queryKey: ["exchangeRate"],
-        queryFn: () => getCurrentExchangeRate(),
       }),
       context.queryClient.ensureQueryData({
         queryKey: ["addresses"],
@@ -50,7 +46,7 @@ export const Route = createFileRoute("/_authenticated/checkout")({
       throw new Error("Cart is empty");
     }
 
-    return { cart, rate, addresses };
+    return { cart, addresses };
   },
   head: () => ({
     meta: [
@@ -81,11 +77,6 @@ function CheckoutPage() {
   const { data: cart } = useSuspenseQuery({
     queryKey: ["cart"],
     queryFn: () => getCart(),
-  });
-
-  const { data: rate } = useSuspenseQuery({
-    queryKey: ["exchangeRate"],
-    queryFn: () => getCurrentExchangeRate(),
   });
 
   const { data: addresses } = useSuspenseQuery({
@@ -475,7 +466,7 @@ function CheckoutPage() {
                                 {item.purchasing_mode} · {item.quantity} units
                               </span>
                             </div>
-                            <span className="font-serif font-bold">${item.subtotal.toFixed(2)}</span>
+                            <span className="font-serif font-bold">{formatMMK(item.subtotalMmk)}</span>
                           </div>
                         ))}
                       </div>
@@ -662,17 +653,13 @@ function CheckoutPage() {
               
               <div className="space-y-4 text-sm font-sans">
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Subtotal (USD)</span>
-                  <span className="text-primary font-bold">${(cart?.total ?? 0).toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Exchange Rate</span>
-                  <span>$1 = {formatMMK(rate)}</span>
+                  <span>Subtotal</span>
+                  <span className="text-primary font-bold">{formatMMK(cart?.totalMmk ?? 0)}</span>
                 </div>
                 <div className="flex justify-between items-center p-4 bg-accent/5 rounded-xl border border-accent/20 my-4">
                   <div>
-                    <span className="block text-[10px] font-bold text-accent uppercase tracking-[0.2em] mb-1">MMK Equivalent</span>
-                    <span className="text-2xl font-serif text-accent font-bold">{formatMMK(cart?.totalMmk ?? (cart?.total ?? 0) * rate)}</span>
+                    <span className="block text-[10px] font-bold text-accent uppercase tracking-[0.2em] mb-1">Total in MMK</span>
+                    <span className="text-2xl font-serif text-accent font-bold">{formatMMK(cart?.totalMmk ?? 0)}</span>
                   </div>
                 </div>
                 
@@ -681,7 +668,7 @@ function CheckoutPage() {
                 <div className="flex justify-between text-xl font-bold">
                   <span className="font-serif">Total</span>
                   <div className="text-right">
-                    <span className="text-accent font-serif">${(cart?.total ?? 0).toFixed(2)}</span>
+                    <span className="text-accent font-serif">{formatMMK(cart?.totalMmk ?? 0)}</span>
                     <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1">Free Delivery</p>
                   </div>
                 </div>
