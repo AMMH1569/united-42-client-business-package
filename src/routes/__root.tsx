@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useLocation,
 } from "@tanstack/react-router";
 import { Suspense, useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
@@ -15,6 +16,7 @@ import { MobileNav } from "@/components/layout/MobileNav";
 import { AuthProvider } from "../hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { AIAssistant } from "@/components/AIAssistant";
+import { AgeGate } from "@/components/AgeGate";
 
 import appCss from "../styles.css?url";
 import { isClientAbortError, reportLovableError } from "../lib/lovable-error-reporting";
@@ -91,10 +93,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "UNITED 42 | Premium International Liquor Merchant" },
-      { name: "description", content: "Myanmar's premier international liquor merchant. Premium spirits, whiskies, and fine wines for retail and wholesale." },
+      {
+        name: "description",
+        content:
+          "Myanmar's premier international liquor merchant. Premium spirits, whiskies, and fine wines for retail and wholesale.",
+      },
       { name: "author", content: "UNITED 42" },
       { property: "og:title", content: "UNITED 42 | Premium Spirits & Wines" },
-      { property: "og:description", content: "Premium international liquor retail and wholesale business serving customers in Myanmar." },
+      {
+        property: "og:description",
+        content:
+          "Premium international liquor retail and wholesale business serving customers in Myanmar.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@united42" },
@@ -120,7 +130,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "stylesheet",
-        href: appCss,
+        href: import.meta.env.DEV ? `${appCss}?direct` : appCss,
       },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
     ],
@@ -144,9 +154,7 @@ function RootShell({ children }: { children: ReactNode }) {
           <div className="premium-bg-particles" />
           <div className="premium-bg-vignette" />
         </div>
-        <AuthProvider>
-          {children}
-        </AuthProvider>
+        <AuthProvider>{children}</AuthProvider>
         <Scripts />
       </body>
     </html>
@@ -156,6 +164,8 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith("/admin");
 
   // Keep route guards and cached data in sync with the auth session.
   useEffect(() => {
@@ -168,7 +178,9 @@ function RootComponent() {
         try {
           dest = sessionStorage.getItem("post_auth_redirect");
           if (dest) sessionStorage.removeItem("post_auth_redirect");
-        } catch {}
+        } catch {
+          // sessionStorage can be unavailable in privacy-restricted contexts.
+        }
         if (dest && dest.startsWith("/") && !dest.startsWith("//")) {
           router.navigate({ to: dest });
         }
@@ -177,21 +189,25 @@ function RootComponent() {
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
 
-
   return (
     <QueryClientProvider client={queryClient}>
       <div className="flex min-h-screen flex-col">
-        <Header />
+        {!isAdminRoute && <Header />}
         {/* Keep main + footer in one suspense boundary so the footer never
             renders before streamed page content (prevents CLS). */}
         <Suspense fallback={<div className="min-h-screen flex-1" aria-hidden="true" />}>
           <main className="flex-1">
             <Outlet />
           </main>
-          <Footer />
+          {!isAdminRoute && <Footer />}
         </Suspense>
-        <MobileNav />
-        <AIAssistant />
+        {!isAdminRoute && (
+          <>
+            <MobileNav />
+            <AIAssistant />
+            <AgeGate />
+          </>
+        )}
       </div>
       <Toaster position="top-center" richColors />
     </QueryClientProvider>

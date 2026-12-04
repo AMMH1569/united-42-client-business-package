@@ -1,20 +1,61 @@
 import { ReceiptDoc } from "./receipt-doc";
+import { Database } from "@/integrations/supabase/types";
+
+type OrderRow = Database["public"]["Tables"]["orders"]["Row"];
+type OrderReceiptRow = Database["public"]["Tables"]["order_receipts"]["Row"];
+type OrderItemRow = Database["public"]["Tables"]["order_items"]["Row"];
+type PaymentRow = Database["public"]["Tables"]["payments"]["Row"];
+type ProductRow = Database["public"]["Tables"]["products"]["Row"];
+type StandaloneReceiptRow = Database["public"]["Tables"]["receipts"]["Row"];
+type ReceiptItemRow = Database["public"]["Tables"]["receipt_items"]["Row"];
+
+type OrderItemWithProduct = OrderItemRow & {
+  product?:
+    | (Pick<ProductRow, "images"> & {
+        product_images?: { url: string }[] | null;
+      })
+    | null;
+};
+
+type OrderWithReceiptData = OrderRow & {
+  exchange_rate?: number | null;
+  order_items?: OrderItemWithProduct[] | null;
+  payments?: PaymentRow[] | null;
+};
 
 const SITE_LOGO = "/favicon.png";
 const SITE_NAME = "United 42";
 const SITE_ADDRESS = "Myanmar";
 
-export function orderToReceiptDoc(order: any, receipt: any): ReceiptDoc {
-  const rate = order.exchange_rate_used || order.usd_mmk_rate || 3500;
+export function orderToReceiptDoc(
+  order: OrderWithReceiptData,
+  receipt: OrderReceiptRow,
+): ReceiptDoc {
+  const storedRate = Number(order.exchange_rate_used ?? order.usd_mmk_rate ?? order.exchange_rate);
+  const rate = Number.isFinite(storedRate) && storedRate > 0 ? storedRate : null;
   const currency = "MMK";
 
-  const items = (order.order_items || []).map((item: any) => {
+  const items = (order.order_items || []).map((item) => {
     const product = item.product;
     const imageUrl = product?.images?.[0] || product?.product_images?.[0]?.url || null;
-    const mmkUnit = item.mmk_equivalent && item.quantity
-      ? item.mmk_equivalent / item.quantity
-      : item.unit_price_usd * rate;
-    const mmkAmount = item.mmk_equivalent || item.total_price_usd * rate;
+    const mmkUnit =
+      item.mmk_equivalent != null && item.quantity
+        ? Number(item.mmk_equivalent) / item.quantity
+        : rate != null
+          ? Number(item.unit_price_usd) * rate
+          : null;
+    const mmkAmount =
+      item.mmk_equivalent != null
+        ? Number(item.mmk_equivalent)
+        : rate != null
+          ? Number(item.total_price_usd) * rate
+          : null;
+
+    if (mmkUnit == null || mmkAmount == null) {
+      throw new Error(
+        "Cannot generate an MMK receipt without a stored exchange rate or MMK item totals.",
+      );
+    }
 
     return {
       description: item.product_name,
@@ -25,8 +66,9 @@ export function orderToReceiptDoc(order: any, receipt: any): ReceiptDoc {
     };
   });
 
-  const subtotal = items.reduce((sum: number, i: any) => sum + i.amount, 0);
-  const total = Math.round(order.total_amount_mmk || subtotal);
+  const subtotal = items.reduce((sum, item) => sum + item.amount, 0);
+  const storedTotal = order.total_amount_mmk ?? order.total_mmk;
+  const total = Math.round(storedTotal != null ? Number(storedTotal) : subtotal);
   const shipping = Math.max(total - subtotal, 0);
 
   return {
@@ -49,12 +91,15 @@ export function orderToReceiptDoc(order: any, receipt: any): ReceiptDoc {
       address: [order.delivery_address, order.delivery_city].filter(Boolean).join(", "),
     },
     receiptDate: receipt.generated_at || receipt.created_at,
-    paymentDate: order.payments?.find((p: any) => p.status === "confirmed")?.updated_at || order.created_at,
+    paymentDate:
+      order.payments?.find((payment) => payment.status === "confirmed")?.updated_at ||
+      order.created_at,
     orderNumber: order.order_number,
     currency,
     paymentMethod: order.payment_method,
     paymentStatus: "PAID / CONFIRMED",
-    reference: order.payments?.find((p: any) => p.status === "confirmed")?.transaction_id || null,
+    reference:
+      order.payments?.find((payment) => payment.status === "confirmed")?.transaction_id || null,
     items,
     subtotal,
     discount: 0,
@@ -72,7 +117,10 @@ export function orderToReceiptDoc(order: any, receipt: any): ReceiptDoc {
   };
 }
 
-export function standaloneReceiptToDoc(receipt: any, items: any[]): ReceiptDoc {
+export function standaloneReceiptToDoc(
+  receipt: StandaloneReceiptRow,
+  items: ReceiptItemRow[],
+): ReceiptDoc {
   return {
     title: receipt.receipt_title || "Payment Receipt",
     receiptNumber: receipt.receipt_number,

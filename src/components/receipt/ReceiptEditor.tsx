@@ -93,7 +93,10 @@ export function ReceiptEditor({
   isSaving: boolean;
   submitLabel?: string;
 }) {
-  const mergeInitial = (base: ReceiptFormData, patch?: Partial<ReceiptFormData>): ReceiptFormData => {
+  const mergeInitial = (
+    base: ReceiptFormData,
+    patch?: Partial<ReceiptFormData>,
+  ): ReceiptFormData => {
     if (!patch) return base;
     return {
       ...base,
@@ -105,9 +108,8 @@ export function ReceiptEditor({
 
   const [form, setForm] = useState<ReceiptFormData>(() => mergeInitial(emptyForm(), initial));
 
-  // Re-seed the form only when a genuinely different receipt is passed in.
-  // Depending on `initial` object identity would wipe unsaved edits on every
-  // background refetch of the parent query.
+  // Re-seed only for a different receipt number; the key guard preserves edits
+  // when a background refetch returns a new object for the same receipt.
   const initialKey = initial ? `${initial.receipt_number ?? ""}` : "";
   const seededKey = useRef(initialKey);
   useEffect(() => {
@@ -115,13 +117,17 @@ export function ReceiptEditor({
     if (seededKey.current === initialKey) return;
     seededKey.current = initialKey;
     setForm(mergeInitial(emptyForm(), initial));
-  }, [initialKey]);
+  }, [initial, initialKey]);
 
   const updateField = <K extends keyof ReceiptFormData>(field: K, value: ReceiptFormData[K]) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  const updateItem = (index: number, field: keyof ReceiptFormData["items"][number], value: any) => {
+  const updateItem = (
+    index: number,
+    field: keyof ReceiptFormData["items"][number],
+    value: unknown,
+  ) => {
     setForm((prev) => {
       const items = [...prev.items];
       const item = { ...items[index], [field]: value } as ReceiptFormData["items"][number];
@@ -216,7 +222,7 @@ export function ReceiptEditor({
       toast.error("All line items need a description");
       return;
     }
-    onSubmit({ ...form, ...totals } as any);
+    onSubmit({ ...form, ...totals });
   };
 
   return (
@@ -594,7 +600,11 @@ export function ReceiptEditor({
 
         <div className="flex justify-end">
           <Button onClick={handleSave} disabled={isSaving} size="lg">
-            {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+            {isSaving ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="mr-2 h-4 w-4" />
+            )}
             {submitLabel}
           </Button>
         </div>

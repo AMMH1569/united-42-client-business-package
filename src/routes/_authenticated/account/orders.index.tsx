@@ -1,12 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getOrders } from "@/lib/auth.functions";
-import { 
-  Package, 
-  Clock, 
-  CheckCircle2, 
-  ChevronRight
-} from "lucide-react";
+import { Package, Clock, CheckCircle2, ChevronRight } from "lucide-react";
 import { formatMMK } from "@/lib/commerce.server";
 
 export const Route = createFileRoute("/_authenticated/account/orders/")({
@@ -38,60 +33,83 @@ function OrdersListPage() {
 
       {orders.length > 0 ? (
         <div className="space-y-6">
-          {orders.map((order: any) => (
-            <div 
-              key={order.id} 
+          {orders.map((order) => (
+            <div
+              key={order.id}
               className="group overflow-hidden rounded-2xl border border-border/40 bg-background/20 transition-all hover:border-accent/30"
             >
               <div className="p-6 border-b border-border/40 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 block">Order Number</span>
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 block">
+                    Order Number
+                  </span>
                   <div className="flex items-center gap-3">
                     <span className="font-mono font-bold text-lg">{order.order_number}</span>
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-tighter ${
-                      order.payment_method === 'kbz_pay' ? 'bg-accent/10 text-accent border-accent/20' : 'bg-muted/10 text-muted-foreground border-border/20'
-                    }`}>
-                      {order.payment_method.replace('_', ' ')}
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-tighter ${
+                        order.payment_method === "kbz_pay"
+                          ? "bg-accent/10 text-accent border-accent/20"
+                          : "bg-muted/10 text-muted-foreground border-border/20"
+                      }`}
+                    >
+                      {order.payment_method.replace("_", " ")}
                     </span>
                   </div>
                 </div>
                 <div className="flex items-center gap-6">
                   <div className="text-right">
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 block">Status</span>
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold border uppercase ${
-                      order.status === 'pending' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' :
-                      order.status === 'payment_review' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' :
-                      order.status === 'payment_confirmed' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
-                      order.status === 'preparing' ? 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20' :
-                      order.status === 'dispatched' ? 'bg-purple-500/10 text-purple-500 border-purple-500/20' :
-                      order.status === 'delivered' ? 'bg-emerald-500 text-white border-emerald-600' :
-                      'bg-muted/10 text-muted-foreground border-border/20'
-                    }`}>
-                      {order.status === 'delivered' ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
-                      {order.status.replace('_', ' ')}
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 block">
+                      Status
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold border uppercase ${
+                        order.status === "pending"
+                          ? "bg-amber-500/10 text-amber-500 border-amber-500/20"
+                          : order.status === "payment_review"
+                            ? "bg-blue-500/10 text-blue-500 border-blue-500/20"
+                            : order.status === "payment_confirmed"
+                              ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
+                              : order.status === "preparing"
+                                ? "bg-indigo-500/10 text-indigo-500 border-indigo-500/20"
+                                : order.status === "dispatched"
+                                  ? "bg-purple-500/10 text-purple-500 border-purple-500/20"
+                                  : order.status === "delivered"
+                                    ? "bg-emerald-500 text-white border-emerald-600"
+                                    : "bg-muted/10 text-muted-foreground border-border/20"
+                      }`}
+                    >
+                      {order.status === "delivered" ? (
+                        <CheckCircle2 className="h-3 w-3" />
+                      ) : (
+                        <Clock className="h-3 w-3" />
+                      )}
+                      {order.status.replace("_", " ")}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 block">Date</span>
-                    <span className="text-sm">{new Date(order.created_at || "").toLocaleDateString()}</span>
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 block">
+                      Date
+                    </span>
+                    <span className="text-sm">
+                      {new Date(order.created_at || "").toLocaleDateString()}
+                    </span>
                   </div>
                 </div>
               </div>
-              
+
               <div className="p-6 flex flex-wrap items-center justify-between gap-6">
                 <div className="flex-1 min-w-[200px]">
-                  <span className="text-[10px] font-bold text-accent uppercase tracking-widest mb-1 block">Total</span>
+                  <span className="text-[10px] font-bold text-accent uppercase tracking-widest mb-1 block">
+                    Total
+                  </span>
                   <span className="font-serif text-xl font-bold text-accent">
-                    {formatMMK(
-                      Number(order.total_amount_mmk) ||
-                        Number(order.total_amount_usd || 0) * (Number(order.usd_mmk_rate) || 3500),
-                    )}
+                    {formatMMK(Number(order.total_amount_mmk ?? order.total_mmk ?? 0))}
                   </span>
                 </div>
-                
+
                 <div className="flex gap-4">
-                  <Link 
-                    to="/account/orders/$orderId" 
+                  <Link
+                    to="/account/orders/$orderId"
                     params={{ orderId: order.order_number }}
                     className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-border/40 hover:border-accent text-foreground transition-all text-[10px] uppercase tracking-widest font-bold"
                   >
@@ -109,7 +127,13 @@ function OrdersListPage() {
             <Package className="h-10 w-10" />
           </div>
           <p className="text-muted-foreground">You haven't placed any orders yet.</p>
-          <Link to="/shop" search={{}} className="text-accent underline underline-offset-4 font-serif">Explore our collection</Link>
+          <Link
+            to="/shop"
+            search={{}}
+            className="text-accent underline underline-offset-4 font-serif"
+          >
+            Explore our collection
+          </Link>
         </div>
       )}
     </div>

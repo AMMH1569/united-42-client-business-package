@@ -1,15 +1,20 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { createArticle, updateArticle, deleteArticle, getAdminArticles } from "@/lib/management.functions";
+import {
+  createArticle,
+  updateArticle,
+  deleteArticle,
+  getAdminArticles,
+} from "@/lib/management.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Edit, FileText, Trash2, Calendar, User } from "lucide-react";
@@ -19,17 +24,66 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import type { Database } from "@/integrations/supabase/types";
+
+type ArticleRow = Database["public"]["Tables"]["articles"]["Row"];
+type AdminArticle = Pick<
+  ArticleRow,
+  | "id"
+  | "title"
+  | "slug"
+  | "excerpt"
+  | "published"
+  | "published_at"
+  | "created_at"
+  | "author_name"
+  | "article_type"
+>;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isAdminArticle(value: unknown): value is AdminArticle {
+  return (
+    isRecord(value) &&
+    typeof value["id"] === "string" &&
+    typeof value["title"] === "string" &&
+    typeof value["slug"] === "string" &&
+    ["excerpt", "published_at", "created_at", "author_name", "article_type"].every(
+      (key) => value[key] === null || typeof value[key] === "string",
+    ) &&
+    (value["published"] === null || typeof value["published"] === "boolean")
+  );
+}
+
+async function fetchAdminArticles(): Promise<AdminArticle[]> {
+  const result: unknown = await getAdminArticles({ data: { limit: 50 } });
+  return Array.isArray(result) ? result.filter(isAdminArticle) : [];
+}
 
 export const Route = createFileRoute("/_authenticated/admin/articles")({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["admin-articles"],
-      queryFn: () => getAdminArticles({ data: { limit: 50 } }),
+      queryFn: fetchAdminArticles,
     });
   },
-  component: AdminArticlesPage,
+  component: AdminArticlesRoute,
 });
+
+function AdminArticlesRoute() {
+  const { pathname } = useLocation();
+  return pathname.replace(/\/$/, "") === "/admin/articles" ? <AdminArticlesPage /> : <Outlet />;
+}
 
 function AdminArticlesPage() {
   const queryClient = useQueryClient();
@@ -37,7 +91,7 @@ function AdminArticlesPage() {
 
   const { data: articles } = useSuspenseQuery({
     queryKey: ["admin-articles"],
-    queryFn: () => getAdminArticles({ data: { limit: 50 } }),
+    queryFn: fetchAdminArticles,
   });
 
   const createMutation = useMutation({
@@ -47,9 +101,9 @@ function AdminArticlesPage() {
       setIsCreateOpen(false);
       toast.success("Article created successfully");
     },
-    onError: (error: any) => {
+    onError: (error) => {
       toast.error(`Error: ${error.message}`);
-    }
+    },
   });
 
   const updateMutation = useMutation({
@@ -58,9 +112,9 @@ function AdminArticlesPage() {
       queryClient.invalidateQueries({ queryKey: ["admin-articles"] });
       toast.success("Article updated successfully");
     },
-    onError: (error: any) => {
+    onError: (error) => {
       toast.error(`Error: ${error.message}`);
-    }
+    },
   });
 
   const deleteMutation = useMutation({
@@ -69,16 +123,15 @@ function AdminArticlesPage() {
       queryClient.invalidateQueries({ queryKey: ["admin-articles"] });
       toast.success("Article deleted");
     },
-    onError: (error: any) => toast.error(error.message)
+    onError: (error) => toast.error(error.message),
   });
 
-
-  const toggleStatus = (article: any) => {
+  const toggleStatus = (article: AdminArticle) => {
     updateMutation.mutate({
       data: {
         id: article.id,
-        data: { published: !article.published }
-      }
+        data: { published: !article.published },
+      },
     });
   };
 
@@ -91,7 +144,7 @@ function AdminArticlesPage() {
       excerpt: formData.get("excerpt") as string,
       content: formData.get("content") as string,
       author_name: formData.get("author_name") as string,
-      article_type: formData.get("article_type") as string || 'general',
+      article_type: (formData.get("article_type") as string) || "general",
       published: false,
     };
     createMutation.mutate({ data });
@@ -102,7 +155,9 @@ function AdminArticlesPage() {
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-3xl font-serif">Articles</h2>
-          <p className="text-muted-foreground">Manage editorial content, buying guides, and announcements</p>
+          <p className="text-muted-foreground">
+            Manage editorial content, buying guides, and announcements
+          </p>
         </div>
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
@@ -127,11 +182,20 @@ function AdminArticlesPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="excerpt">Excerpt</Label>
-                <Textarea id="excerpt" name="excerpt" placeholder="Short summary for index pages..." />
+                <Textarea
+                  id="excerpt"
+                  name="excerpt"
+                  placeholder="Short summary for index pages..."
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="content">Content</Label>
-                <Textarea id="content" name="content" className="min-h-[200px]" placeholder="Article content..." />
+                <Textarea
+                  id="content"
+                  name="content"
+                  className="min-h-[200px]"
+                  placeholder="Article content..."
+                />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -140,11 +204,17 @@ function AdminArticlesPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="article_type">Article Type</Label>
-                  <Input id="article_type" name="article_type" placeholder="guide, announcement, story..." />
+                  <Input
+                    id="article_type"
+                    name="article_type"
+                    placeholder="guide, announcement, story..."
+                  />
                 </div>
               </div>
               <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>Cancel</Button>
+                <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>
+                  Cancel
+                </Button>
                 <Button type="submit" disabled={createMutation.isPending}>
                   {createMutation.isPending ? "Creating..." : "Create Article"}
                 </Button>
@@ -167,35 +237,46 @@ function AdminArticlesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {articles.map((article: any) => (
+              {articles.map((article) => (
                 <TableRow key={article.id}>
                   <TableCell>
                     <div className="font-medium">{article.title}</div>
-                    <div className="text-xs text-muted-foreground truncate max-w-[300px]">{article.excerpt}</div>
+                    <div className="text-xs text-muted-foreground truncate max-w-[300px]">
+                      {article.excerpt}
+                    </div>
                   </TableCell>
                   <TableCell>
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                         <User className="w-3 h-3" />
-                        <span>{article.author_name || 'United 42'}</span>
+                        <span>{article.author_name || "United 42"}</span>
                       </div>
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                         <Calendar className="w-3 h-3" />
-                        <span>{new Date(article.published_at || article.created_at).toLocaleDateString()}</span>
+                        <span>
+                          {new Date(
+                            article.published_at || article.created_at || "",
+                          ).toLocaleDateString()}
+                        </span>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="text-[10px] uppercase">{article.article_type || 'General'}</Badge>
+                    <Badge variant="outline" className="text-[10px] uppercase">
+                      {article.article_type || "General"}
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Switch 
-                        checked={article.published} 
+                      <Switch
+                        checked={article.published ?? false}
                         onCheckedChange={() => toggleStatus(article)}
                         disabled={updateMutation.isPending}
                       />
-                      <Badge variant={article.published ? "default" : "secondary"} className="text-[10px] uppercase">
+                      <Badge
+                        variant={article.published ? "default" : "secondary"}
+                        className="text-[10px] uppercase"
+                      >
                         {article.published ? "Published" : "Draft"}
                       </Badge>
                     </div>
@@ -205,18 +286,17 @@ function AdminArticlesPage() {
                       <Button variant="ghost" size="icon">
                         <Edit className="w-4 h-4" />
                       </Button>
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         className="text-destructive"
                         onClick={() => {
-                          if(confirm("Delete this article?")) deleteMutation.mutate(article.id);
+                          if (confirm("Delete this article?")) deleteMutation.mutate(article.id);
                         }}
                         disabled={deleteMutation.isPending}
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
-
                     </div>
                   </TableCell>
                 </TableRow>

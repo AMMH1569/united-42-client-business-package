@@ -3,11 +3,11 @@ import { useState, useTransition } from "react";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { getExchangeRateHistory, createExchangeRate } from "@/lib/exchange-rates.functions";
 import { formatMMK } from "@/lib/commerce.server";
-import { 
-  TrendingUp, 
-  History, 
-  Plus, 
-  Save, 
+import {
+  TrendingUp,
+  History,
+  Plus,
+  Save,
   ArrowLeft,
   Calendar,
   User,
@@ -15,21 +15,53 @@ import {
   Clock,
   ChevronLeft,
   Loader2,
-  DollarSign
+  DollarSign,
 } from "lucide-react";
 import { toast } from "sonner";
+import type { Database } from "@/integrations/supabase/types";
+
+type ExchangeRateRow = Database["public"]["Tables"]["exchange_rates"]["Row"];
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
+type ExchangeRateEntry = Pick<ExchangeRateRow, "id" | "rate" | "updated_at"> & {
+  profiles: Pick<ProfileRow, "full_name"> | null;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isExchangeRateEntry(value: unknown): value is ExchangeRateEntry {
+  if (!isRecord(value)) return false;
+  const profile = value["profiles"];
+  return (
+    typeof value["id"] === "string" &&
+    typeof value["rate"] === "number" &&
+    typeof value["updated_at"] === "string" &&
+    (profile === null ||
+      (isRecord(profile) &&
+        (typeof profile["full_name"] === "string" || profile["full_name"] === null)))
+  );
+}
+
+async function fetchExchangeRateHistory(): Promise<ExchangeRateEntry[]> {
+  const result: unknown = await getExchangeRateHistory();
+  return Array.isArray(result) ? result.filter(isExchangeRateEntry) : [];
+}
 
 export const Route = createFileRoute("/_authenticated/admin/exchange-rates")({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["exchangeRateHistory"],
-      queryFn: () => getExchangeRateHistory(),
+      queryFn: fetchExchangeRateHistory,
     });
   },
   head: () => ({
     meta: [
       { title: "Exchange Rate Management | Admin | UNITED 42" },
-      { name: "description", content: "Manage USD to MMK exchange rates for UNITED 42 e-commerce platform." },
+      {
+        name: "description",
+        content: "Manage USD to MMK exchange rates for UNITED 42 e-commerce platform.",
+      },
     ],
   }),
   component: ExchangeRateAdmin,
@@ -43,7 +75,7 @@ function ExchangeRateAdmin() {
 
   const { data: history } = useSuspenseQuery({
     queryKey: ["exchangeRateHistory"],
-    queryFn: () => getExchangeRateHistory(),
+    queryFn: fetchExchangeRateHistory,
   });
 
   const currentRate = history[0];
@@ -62,8 +94,8 @@ function ExchangeRateAdmin() {
         setNewRate("");
         queryClient.invalidateQueries({ queryKey: ["exchangeRateHistory"] });
         queryClient.invalidateQueries({ queryKey: ["exchangeRate"] });
-      } catch (e: any) {
-        toast.error(e.message || "Failed to update rate");
+      } catch (e: unknown) {
+        toast.error(e instanceof Error ? e.message : "Failed to update rate");
       }
     });
   };
@@ -73,14 +105,16 @@ function ExchangeRateAdmin() {
       <div className="container mx-auto px-4 max-w-5xl">
         <div className="mb-12 flex items-center justify-between">
           <div className="space-y-1">
-            <button 
+            <button
               onClick={() => window.history.back()}
               className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-accent transition-colors mb-4"
             >
               <ChevronLeft className="h-4 w-4" /> Back to Dashboard
             </button>
             <h1 className="text-5xl font-serif">Exchange Rates</h1>
-            <p className="text-muted-foreground">Manage the active USD to MMK conversion rate for all transactions.</p>
+            <p className="text-muted-foreground">
+              Manage the active USD to MMK conversion rate for all transactions.
+            </p>
           </div>
         </div>
 
@@ -91,21 +125,30 @@ function ExchangeRateAdmin() {
               <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                 <TrendingUp className="h-24 w-24" />
               </div>
-              
-              <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-accent mb-4">Active Rate</span>
+
+              <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-accent mb-4">
+                Active Rate
+              </span>
               <div className="space-y-1 mb-8">
                 <div className="flex items-baseline gap-2">
                   <span className="text-muted-foreground font-serif">1 USD =</span>
-                  <span className="text-4xl font-serif font-bold text-accent">{currentRate ? formatMMK(currentRate.rate) : "---"}</span>
+                  <span className="text-4xl font-serif font-bold text-accent">
+                    {currentRate ? formatMMK(currentRate.rate) : "---"}
+                  </span>
                 </div>
                 <span className="text-2xl font-serif text-muted-foreground">MMK</span>
               </div>
-              
+
               {currentRate && (
                 <div className="space-y-3 text-sm text-muted-foreground border-t border-accent/10 pt-6">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-accent/60" />
-                    <span>Effective: {new Date(currentRate.updated_at).toLocaleDateString()}</span>
+                    <span>
+                      Effective:{" "}
+                      {currentRate.updated_at
+                        ? new Date(currentRate.updated_at).toLocaleDateString()
+                        : "—"}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <User className="h-4 w-4 text-accent/60" />
@@ -123,16 +166,18 @@ function ExchangeRateAdmin() {
                 <Plus className="h-6 w-6 text-accent" />
                 Update Exchange Rate
               </h2>
-              
+
               <div className="space-y-6">
                 <div className="space-y-2">
-                  <label className="text-xs uppercase tracking-widest text-muted-foreground">New Rate (1 USD to MMK)</label>
+                  <label className="text-xs uppercase tracking-widest text-muted-foreground">
+                    New Rate (1 USD to MMK)
+                  </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-muted-foreground">
                       <DollarSign className="h-5 w-5" />
                     </div>
-                    <input 
-                      type="number" 
+                    <input
+                      type="number"
                       value={newRate}
                       onChange={(e) => setNewRate(e.target.value)}
                       placeholder="e.g. 3500"
@@ -140,12 +185,13 @@ function ExchangeRateAdmin() {
                     />
                   </div>
                   <p className="text-[10px] text-muted-foreground italic mt-2">
-                    Rate must be a positive number. Changes take effect immediately for all new orders and cart calculations.
+                    Rate must be a positive number. Changes take effect immediately for all new
+                    orders and cart calculations.
                   </p>
                 </div>
 
                 <div className="flex justify-end pt-4">
-                  <button 
+                  <button
                     onClick={handleCreateRate}
                     disabled={isPending || !newRate}
                     className="flex items-center gap-2 rounded-xl bg-accent px-8 py-4 font-serif font-bold text-accent-foreground transition-all hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed group"
@@ -173,7 +219,7 @@ function ExchangeRateAdmin() {
               Rate History
             </h2>
           </div>
-          
+
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
@@ -186,12 +232,15 @@ function ExchangeRateAdmin() {
                 </tr>
               </thead>
               <tbody>
-                {history.map((rate: any, index: number) => {
+                {history.map((rate, index) => {
                   const prevRate = history[index + 1];
                   const isCurrent = index === 0;
-                  
+
                   return (
-                    <tr key={rate.id} className="border-b border-border/10 last:border-0 hover:bg-white/5 transition-colors">
+                    <tr
+                      key={rate.id}
+                      className="border-b border-border/10 last:border-0 hover:bg-white/5 transition-colors"
+                    >
                       <td className="px-8 py-6">
                         {isCurrent ? (
                           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/20 text-accent text-[10px] font-bold border border-accent/20">
@@ -220,7 +269,7 @@ function ExchangeRateAdmin() {
                         </div>
                       </td>
                       <td className="px-8 py-6 text-sm text-muted-foreground">
-                        {new Date(rate.updated_at).toLocaleString()}
+                        {rate.updated_at ? new Date(rate.updated_at).toLocaleString() : "—"}
                       </td>
                     </tr>
                   );

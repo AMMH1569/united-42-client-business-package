@@ -2,11 +2,7 @@
  * Build a lighter, correctly-sized URL for a remote/stored image.
  * Keeps the original URL untouched when no optimisation is possible.
  */
-export function optimizedImage(
-  url?: string | null,
-  width = 600,
-  quality = 70,
-): string {
+export function optimizedImage(url?: string | null, width = 600, quality = 70): string {
   if (!url) return "";
 
   try {

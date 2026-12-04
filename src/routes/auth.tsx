@@ -3,7 +3,14 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { lovable } from "@/integrations/lovable";
@@ -46,11 +53,11 @@ function AuthPage() {
         if (error) throw error;
         toast.success("Check your email for the confirmation link");
       }
-      
+
       const redirectTo = search.redirect || "/account";
       navigate({ to: redirectTo });
-    } catch (error: any) {
-      const message: string = error?.message ?? "Authentication failed";
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Authentication failed";
       setNeedsVerification(/email not confirmed/i.test(message));
       toast.error(message);
     } finally {
@@ -79,7 +86,9 @@ function AuthPage() {
     try {
       try {
         sessionStorage.setItem("post_auth_redirect", search.redirect || "/account");
-      } catch {}
+      } catch {
+        // sessionStorage can be unavailable in privacy-restricted contexts.
+      }
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: window.location.origin,
       });
@@ -88,8 +97,8 @@ function AuthPage() {
         toast.success("Sign in successful");
         navigate({ to: search.redirect || "/account" });
       }
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Authentication failed");
     }
   };
 
@@ -101,8 +110,8 @@ function AuthPage() {
             {mode === "login" ? "Welcome Back" : "Create Account"}
           </CardTitle>
           <CardDescription className="text-center font-sans">
-            {mode === "login" 
-              ? "Enter your credentials to access your account" 
+            {mode === "login"
+              ? "Enter your credentials to access your account"
               : "Join UNITED 42 for a premium experience"}
           </CardDescription>
         </CardHeader>
@@ -110,13 +119,13 @@ function AuthPage() {
           <form onSubmit={handleAuth} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input 
-                id="email" 
-                type="email" 
-                placeholder="name@example.com" 
+              <Input
+                id="email"
+                type="email"
+                placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                required 
+                required
                 className="bg-background/50"
               />
             </div>
@@ -124,32 +133,37 @@ function AuthPage() {
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Password</Label>
                 {mode === "login" && (
-                  <Link
-                    to="/forgot-password"
-                    className="text-xs text-primary hover:underline"
-                  >
+                  <Link to="/forgot-password" className="text-xs text-primary hover:underline">
                     Forgot password?
                   </Link>
                 )}
               </div>
-              <Input 
-                id="password" 
-                type="password" 
+              <Input
+                id="password"
+                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                required 
+                required
                 className="bg-background/50"
               />
             </div>
-            <Button type="submit" className="w-full bg-accent text-accent-foreground font-bold hover:bg-accent/90" disabled={isLoading}>
+            <Button
+              type="submit"
+              className="w-full bg-accent text-accent-foreground font-bold hover:bg-accent/90"
+              disabled={isLoading}
+            >
               {isLoading ? "Processing..." : mode === "login" ? "Sign In" : "Sign Up"}
             </Button>
           </form>
-          
+
           {needsVerification && mode === "login" && (
             <div className="rounded-lg border border-border bg-secondary/40 p-3 text-sm text-muted-foreground">
               This email isn't verified yet.{" "}
-              <button type="button" onClick={handleResendVerification} className="font-semibold text-primary hover:underline">
+              <button
+                type="button"
+                onClick={handleResendVerification}
+                className="font-semibold text-primary hover:underline"
+              >
                 Resend verification email
               </button>
             </div>
@@ -163,10 +177,27 @@ function AuthPage() {
               <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
             </div>
           </div>
-          
-          <Button variant="outline" type="button" className="w-full border-border/40 hover:bg-accent/10" onClick={handleGoogleLogin}>
-            <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
-              <path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path>
+
+          <Button
+            variant="outline"
+            type="button"
+            className="w-full border-border/40 hover:bg-accent/10"
+            onClick={handleGoogleLogin}
+          >
+            <svg
+              className="mr-2 h-4 w-4"
+              aria-hidden="true"
+              focusable="false"
+              data-prefix="fab"
+              data-icon="google"
+              role="img"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 488 512"
+            >
+              <path
+                fill="currentColor"
+                d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"
+              ></path>
             </svg>
             Continue with Google
           </Button>
@@ -176,7 +207,7 @@ function AuthPage() {
             {mode === "login" ? (
               <>
                 Don't have an account?{" "}
-                <button 
+                <button
                   onClick={() => setMode("signup")}
                   className="text-accent hover:underline font-bold"
                 >
@@ -186,7 +217,7 @@ function AuthPage() {
             ) : (
               <>
                 Already have an account?{" "}
-                <button 
+                <button
                   onClick={() => setMode("login")}
                   className="text-accent hover:underline font-bold"
                 >
@@ -198,8 +229,8 @@ function AuthPage() {
 
           {mode === "login" && (
             <div className="pt-2 border-t border-border/10 w-full text-center">
-              <Link 
-                to="/admin/login" 
+              <Link
+                to="/admin/login"
                 className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors font-bold"
               >
                 Admin Login

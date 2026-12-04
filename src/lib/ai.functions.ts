@@ -3,24 +3,38 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminOnly } from "./auth.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import type { Json } from "@/integrations/supabase/types";
+
+const jsonValueSchema: z.ZodType<Json> = z.lazy(() =>
+  z.union([
+    z.string(),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.array(jsonValueSchema),
+    z.record(z.string(), jsonValueSchema),
+  ]),
+);
 
 // --- Providers ---
 
 export interface AIProvider {
-  chat(messages: { role: 'user' | 'assistant' | 'system', content: string }[]): Promise<string>;
+  chat(messages: { role: "user" | "assistant" | "system"; content: string }[]): Promise<string>;
 }
 
 export class MockAIProvider implements AIProvider {
-  async chat(messages: { role: 'user' | 'assistant' | 'system', content: string }[]): Promise<string> {
+  async chat(
+    messages: { role: "user" | "assistant" | "system"; content: string }[],
+  ): Promise<string> {
     const lastMessage = messages[messages.length - 1]?.content.toLowerCase() || "";
-    
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    if (lastMessage.includes('price')) {
+
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    if (lastMessage.includes("price")) {
       return "I can help you with pricing. Please check the specific product pages for the most up-to-date retail prices. For wholesale inquiries, please ensure you are logged in as a wholesale customer to see volume pricing.";
     }
-    
-    if (lastMessage.includes('kbz') || lastMessage.includes('pay')) {
+
+    if (lastMessage.includes("kbz") || lastMessage.includes("pay")) {
       return "To pay via KBZ Pay: 1. Transfer to 09123456789. 2. Take a screenshot. 3. Upload the screenshot in your order details under 'My Account'.";
     }
 
@@ -32,47 +46,59 @@ const currentProvider: AIProvider = new MockAIProvider();
 
 // --- Knowledge Management Functions ---
 
-export const getAIKnowledge = createServerFn({ method: "GET" })
-  .handler(async () => {
-    // Public endpoint: only ever returns published entries.
-    const { data: knowledge, error } = await (supabaseAdmin
-      .from('ai_knowledge' as any) as any)
-      .select('*')
-      .eq('is_published', true)
-      .order('created_at', { ascending: false });
+export const getAIKnowledge = createServerFn({ method: "GET" }).handler(async () => {
+  // Public endpoint: only ever returns published entries.
+  const { data: knowledge, error } = await supabaseAdmin
+    .from("ai_knowledge")
+    .select("*")
+    .eq("is_published", true)
+    .order("created_at", { ascending: false });
 
-    if (error) throw new Error(error.message);
-    return (knowledge as any[]) || [];
-  });
+  if (error) throw new Error(error.message);
+  return knowledge || [];
+});
 
 export const adminListAIKnowledge = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async () => {
     const { data: knowledge, error } = await supabaseAdmin
-      .from('ai_knowledge' as any)
-      .select('*')
-      .order('created_at', { ascending: false });
+      .from("ai_knowledge")
+      .select("*")
+      .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
-    return (knowledge as any[]) || [];
+    return knowledge || [];
   });
 
 export const upsertAIKnowledge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, adminOnly])
-  .validator((data) => z.object({
-    id: z.string().uuid().optional(),
-    title: z.string().min(1),
-    content: z.string().min(1),
-    type: z.enum(['product', 'policy', 'general', 'delivery', 'payment', 'brand', 'category']),
-    is_published: z.boolean().default(true),
-    metadata: z.record(z.any()).optional(),
-  }).parse(data))
+  .validator((data) =>
+    z
+      .object({
+        id: z.string().uuid().optional(),
+        title: z.string().min(1),
+        content: z.string().min(1),
+        type: z.enum(["product", "policy", "general", "delivery", "payment", "brand", "category"]),
+        is_published: z.boolean().default(true),
+        metadata: z.record(z.string(), jsonValueSchema).optional(),
+      })
+      .parse(data),
+  )
   .handler(async ({ data, context }) => {
     const { data: result, error } = await supabaseAdmin
-      .from('ai_knowledge' as any)
-      .upsert({ ...data, updated_at: new Date().toISOString(), created_by: context.userId })
+      .from("ai_knowledge")
+      .upsert({
+        ...(data.id === undefined ? {} : { id: data.id }),
+        title: data.title,
+        content: data.content,
+        type: data.type,
+        is_published: data.is_published,
+        metadata: data.metadata ?? null,
+        updated_at: new Date().toISOString(),
+        created_by: context.userId,
+      })
       .select()
       .single();
-    
+
     if (error) throw new Error(error.message);
     return result;
   });
@@ -81,7 +107,7 @@ export const deleteAIKnowledge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, adminOnly])
   .validator((data) => z.string().uuid().parse(data))
   .handler(async ({ data: id }) => {
-    const { error } = await supabaseAdmin.from('ai_knowledge' as any).delete().eq('id', id);
+    const { error } = await supabaseAdmin.from("ai_knowledge").delete().eq("id", id);
     if (error) throw new Error(error.message);
     return { success: true };
   });
@@ -92,45 +118,52 @@ export const deleteAIKnowledge = createServerFn({ method: "POST" })
 // authenticated user id, or their client session id matches the stored one.
 async function assertConversationAccess(conversationId: string, sessionId?: string) {
   const { data: conv, error } = await supabaseAdmin
-    .from('ai_conversations' as any)
-    .select('id, user_id, session_id')
-    .eq('id', conversationId)
+    .from("ai_conversations")
+    .select("id, user_id, session_id")
+    .eq("id", conversationId)
     .maybeSingle();
 
   if (error) throw new Error(error.message);
-  if (!conv) throw new Error('Conversation not found');
+  if (!conv) throw new Error("Conversation not found");
 
-  const record = conv as any;
-  if (!sessionId || !record.session_id || record.session_id !== sessionId) {
-    throw new Error('Not authorized for this conversation');
+  if (!sessionId || !conv.session_id || conv.session_id !== sessionId) {
+    throw new Error("Not authorized for this conversation");
   }
-  return record;
+  return conv;
 }
 
 export const getConversationHistory = createServerFn({ method: "GET" })
-  .validator((data) => z.object({
-    conversationId: z.string().uuid(),
-    sessionId: z.string().min(8),
-  }).parse(data))
+  .validator((data) =>
+    z
+      .object({
+        conversationId: z.string().uuid(),
+        sessionId: z.string().min(8),
+      })
+      .parse(data),
+  )
   .handler(async ({ data }) => {
     await assertConversationAccess(data.conversationId, data.sessionId);
 
     const { data: messages, error } = await supabaseAdmin
-      .from('ai_messages' as any)
-      .select('*')
-      .eq('conversation_id', data.conversationId)
-      .order('created_at', { ascending: true });
+      .from("ai_messages")
+      .select("*")
+      .eq("conversation_id", data.conversationId)
+      .order("created_at", { ascending: true });
 
     if (error) throw new Error(error.message);
-    return (messages as any[]) || [];
+    return messages || [];
   });
 
 export const sendChatMessage = createServerFn({ method: "POST" })
-  .validator((data) => z.object({
-    conversationId: z.string().uuid().optional(),
-    message: z.string().min(1),
-    sessionId: z.string().min(8),
-  }).parse(data))
+  .validator((data) =>
+    z
+      .object({
+        conversationId: z.string().uuid().optional(),
+        message: z.string().min(1),
+        sessionId: z.string().min(8),
+      })
+      .parse(data),
+  )
   .handler(async ({ data }) => {
     let conversationId = data.conversationId;
 
@@ -140,27 +173,27 @@ export const sendChatMessage = createServerFn({ method: "POST" })
 
     if (!conversationId) {
       const { data: conv, error: convError } = await supabaseAdmin
-        .from('ai_conversations' as any)
+        .from("ai_conversations")
         .insert({ session_id: data.sessionId })
         .select()
         .single();
       if (convError) throw new Error(convError.message);
-      conversationId = (conv as any).id;
+      conversationId = conv.id;
     }
 
-    await supabaseAdmin.from('ai_messages' as any).insert({
+    await supabaseAdmin.from("ai_messages").insert({
       conversation_id: conversationId,
-      role: 'user',
-      content: data.message
+      role: "user",
+      content: data.message,
     });
 
     const { data: knowledge } = await supabaseAdmin
-      .from('ai_knowledge' as any)
-      .select('content')
-      .eq('is_published', true)
+      .from("ai_knowledge")
+      .select("content")
+      .eq("is_published", true)
       .limit(5);
-    
-    const context = (knowledge as any[])?.map((k: any) => k.content).join('\n\n') || '';
+
+    const context = knowledge?.map((knowledgeEntry) => knowledgeEntry.content).join("\n\n") || "";
 
     const systemPrompt = `
       You are the UNITED 42 AI Customer Support Assistant for a premium international liquor business in Myanmar.
@@ -177,32 +210,38 @@ export const sendChatMessage = createServerFn({ method: "POST" })
     `;
 
     const { data: history } = await supabaseAdmin
-      .from('ai_messages' as any)
-      .select('role, content')
-      .eq('conversation_id', conversationId)
-      .order('created_at', { ascending: true })
+      .from("ai_messages")
+      .select("role, content")
+      .eq("conversation_id", conversationId)
+      .order("created_at", { ascending: true })
       .limit(10);
 
     const messages = [
-      { role: 'system' as const, content: systemPrompt },
-      ...((history as any[]) || []).map((m: any) => ({ role: m.role as 'user' | 'assistant', content: m.content })),
+      { role: "system" as const, content: systemPrompt },
+      ...(history || []).map((message) => ({
+        role: message.role as "user" | "assistant",
+        content: message.content,
+      })),
     ];
 
     try {
       const aiResponse = await currentProvider.chat(messages);
 
-      const { data: savedMsg, error: saveError } = await supabaseAdmin.from('ai_messages' as any).insert({
-        conversation_id: conversationId,
-        role: 'assistant',
-        content: aiResponse
-      }).select()
-      .single();
+      const { data: savedMsg, error: saveError } = await supabaseAdmin
+        .from("ai_messages")
+        .insert({
+          conversation_id: conversationId,
+          role: "assistant",
+          content: aiResponse,
+        })
+        .select()
+        .single();
 
       if (saveError) throw new Error(saveError.message);
 
-      return { conversationId: conversationId!, message: savedMsg as any };
+      return { conversationId, message: savedMsg };
     } catch (err) {
-      console.error('AI Error:', err);
-      throw new Error('Failed to get AI response');
+      console.error("AI Error:", err);
+      throw new Error("Failed to get AI response");
     }
   });

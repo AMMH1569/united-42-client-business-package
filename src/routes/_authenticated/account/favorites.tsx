@@ -27,7 +27,7 @@ function FavoritesPage() {
   const handleRemove = async (productId: string) => {
     try {
       await toggleWishlistFn({
-        data: { product_id: productId }
+        data: { product_id: productId },
       });
       toast.success("Removed from favorites");
     } catch (e) {
@@ -39,7 +39,9 @@ function FavoritesPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div>
         <h2 className="text-3xl font-serif">Your Favorites</h2>
-        <p className="text-muted-foreground italic">Refined spirits you've selected for future enjoyment.</p>
+        <p className="text-muted-foreground italic">
+          Refined spirits you've selected for future enjoyment.
+        </p>
       </div>
 
       {items.length === 0 ? (
@@ -51,10 +53,10 @@ function FavoritesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {items.map((item: any) => (
+          {items.map((item) => (
             <div key={item.id} className="relative group">
               <ProductCard product={item.product} />
-              <button 
+              <button
                 onClick={() => handleRemove(item.product.id)}
                 className="absolute top-4 right-4 p-2 rounded-full bg-background/80 backdrop-blur border border-border opacity-0 group-hover:opacity-100 transition-opacity hover:text-destructive"
               >

@@ -10,19 +10,22 @@ The user wants to fix the "Edit" functionality in the Admin Products dashboard. 
 ## Proposed Changes
 
 ### Admin Dashboard
+
 - **Update Product Management Route (`src/routes/_authenticated/admin/products.tsx`)**
-    - Add state to track the `editingProduct`.
-    - Modify the `Dialog` component to handle both "Add" and "Edit" modes.
-    - Populate the `formData` state when an "Edit" button is clicked.
-    - Update `handleSubmit` to call `updateProduct` if `editingProduct` is set, otherwise call `createProduct`.
-    - Reset the form and clear `editingProduct` when the dialog is closed.
-    - Update the "Edit" button in the product card to trigger the modal instead of navigating.
+  - Add state to track the `editingProduct`.
+  - Modify the `Dialog` component to handle both "Add" and "Edit" modes.
+  - Populate the `formData` state when an "Edit" button is clicked.
+  - Update `handleSubmit` to call `updateProduct` if `editingProduct` is set, otherwise call `createProduct`.
+  - Reset the form and clear `editingProduct` when the dialog is closed.
+  - Update the "Edit" button in the product card to trigger the modal instead of navigating.
 
 ### Hero Section
+
 - **Update Text (`src/components/home/Hero.tsx`)**
-    - Replace the current placeholder/error text with the verbatim instructions provided by the user.
+  - Replace the current placeholder/error text with the verbatim instructions provided by the user.
 
 ## Technical Details
+
 - Use `useState` for `editingProduct`.
 - Refactor `handleSubmit` logic to branch based on `editingProduct`.
 - Ensure `updateProduct` from `@/lib/management.functions` is correctly integrated.

@@ -7,6 +7,22 @@
  */
 export const PRODUCT_PRICE_FIXED_FEE_MMK = 100000;
 
+export interface RetailPriceSource {
+  finalPriceMmk?: number | null;
+  retailPriceUsd?: number | null;
+  basePriceUsd?: number | null;
+  productCost?: number | null;
+}
+
+export function hasRetailPrice(source: RetailPriceSource): boolean {
+  return [
+    source.finalPriceMmk,
+    source.retailPriceUsd,
+    source.basePriceUsd,
+    source.productCost,
+  ].some((value) => typeof value === "number" && Number.isFinite(value) && value > 0);
+}
+
 /** Final selling price in MMK derived from product cost and the current admin rate. */
 export function calculateFinalPriceMmk(productCost: number, exchangeRate: number): number {
   if (
@@ -14,7 +30,8 @@ export function calculateFinalPriceMmk(productCost: number, exchangeRate: number
     productCost <= 0 ||
     !Number.isFinite(exchangeRate) ||
     exchangeRate <= 0
-  ) return 0;
+  )
+    return 0;
   return productCost * exchangeRate + PRODUCT_PRICE_FIXED_FEE_MMK;
 }
 

@@ -31,7 +31,8 @@ export function Footer() {
           <div className="space-y-6">
             <h3 className="font-serif text-3xl font-bold tracking-tighter">UNITED 42</h3>
             <p className="max-w-xs text-sm leading-relaxed text-muted-foreground italic">
-              International spirits and beverage essentials for retail and wholesale customers across Myanmar. Delivering excellence, verified manually.
+              International spirits and beverage essentials for retail and wholesale customers
+              across Myanmar. Delivering excellence, verified manually.
             </p>
             <div className="flex gap-4">
               <a
@@ -62,43 +63,101 @@ export function Footer() {
 
           {/* Column 2: Shop */}
           <div className="space-y-6">
-            <h4 className="text-[10px] font-bold tracking-[0.3em] text-primary uppercase">Shop Collection</h4>
+            <h4 className="text-[10px] font-bold tracking-[0.3em] text-primary uppercase">
+              Shop Collection
+            </h4>
             <ul className="space-y-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              <li><Link to="/shop" search={{}} className="hover:text-accent transition-colors">All Products</Link></li>
-              <li><Link to="/brands" className="hover:text-accent transition-colors">Featured Brands</Link></li>
-              <li><Link to="/categories" className="hover:text-accent transition-colors">Categories</Link></li>
-              <li><Link to="/promotions" className="hover:text-accent transition-colors">Promotions</Link></li>
-              <li><Link to="/wholesale" className="hover:text-accent transition-colors">Wholesale Portal</Link></li>
+              <li>
+                <Link to="/shop" search={{}} className="hover:text-accent transition-colors">
+                  All Products
+                </Link>
+              </li>
+              <li>
+                <Link to="/brands" className="hover:text-accent transition-colors">
+                  Featured Brands
+                </Link>
+              </li>
+              <li>
+                <Link to="/categories" className="hover:text-accent transition-colors">
+                  Categories
+                </Link>
+              </li>
+              <li>
+                <Link to="/promotions" className="hover:text-accent transition-colors">
+                  Promotions
+                </Link>
+              </li>
+              <li>
+                <Link to="/wholesale" className="hover:text-accent transition-colors">
+                  Wholesale Portal
+                </Link>
+              </li>
             </ul>
           </div>
 
           {/* Column 3: Company */}
           <div className="space-y-6">
-            <h4 className="text-[10px] font-bold tracking-[0.3em] text-primary uppercase">Information</h4>
+            <h4 className="text-[10px] font-bold tracking-[0.3em] text-primary uppercase">
+              Information
+            </h4>
             <ul className="space-y-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              <li><Link to="/about" className="hover:text-accent transition-colors">About UNITED 42</Link></li>
-              <li><Link to="/contact" className="hover:text-accent transition-colors">Contact Us</Link></li>
-              <li><Link to="/faq" className="hover:text-accent transition-colors">FAQ</Link></li>
-              <li><Link to="/privacy-policy" className="hover:text-accent transition-colors">Privacy Policy</Link></li>
-              <li><Link to="/terms-of-service" className="hover:text-accent transition-colors">Terms of Service</Link></li>
+              <li>
+                <Link to="/about" className="hover:text-accent transition-colors">
+                  About UNITED 42
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="hover:text-accent transition-colors">
+                  Contact Us
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq" className="hover:text-accent transition-colors">
+                  FAQ
+                </Link>
+              </li>
+              <li>
+                <Link to="/privacy-policy" className="hover:text-accent transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms-of-service" className="hover:text-accent transition-colors">
+                  Terms of Service
+                </Link>
+              </li>
             </ul>
           </div>
 
           {/* Column 4: Contact */}
           <div className="space-y-6">
-            <h4 className="text-[10px] font-bold tracking-[0.3em] text-primary uppercase">Direct Contact</h4>
+            <h4 className="text-[10px] font-bold tracking-[0.3em] text-primary uppercase">
+              Direct Contact
+            </h4>
             <ul className="space-y-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">
               <li className="flex items-center gap-3">
                 <Phone className="h-4 w-4 text-accent" />
-                <a href="tel:+9595092762" className="hover:text-accent transition-colors">+95 9 509 2762</a>
+                <a href="tel:+9595092762" className="hover:text-accent transition-colors">
+                  +95 9 509 2762
+                </a>
               </li>
               <li className="flex items-center gap-3">
                 <ViberIcon className="h-4 w-4 text-accent" />
-                <a href="viber://chat?number=+9595092762" className="hover:text-accent transition-colors">Viber: +95 9 509 2762</a>
+                <a
+                  href="viber://chat?number=+9595092762"
+                  className="hover:text-accent transition-colors"
+                >
+                  Viber: +95 9 509 2762
+                </a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="h-4 w-4 text-accent" />
-                <a href="mailto:united424242@gmail.com" className="hover:text-accent transition-colors">united424242@gmail.com</a>
+                <a
+                  href="mailto:united424242@gmail.com"
+                  className="hover:text-accent transition-colors"
+                >
+                  united424242@gmail.com
+                </a>
               </li>
               <li className="flex items-start gap-3">
                 <MapPin className="h-4 w-4 mt-0.5 text-accent" />

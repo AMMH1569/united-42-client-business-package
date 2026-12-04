@@ -41,11 +41,11 @@ function ProfilePage() {
         data: {
           full_name: formData.full_name,
           phone: formData.phone,
-        }
+        },
       });
       toast.success("Profile updated successfully");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update profile");
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to update profile");
     } finally {
       setIsSubmitting(false);
     }
@@ -55,7 +55,9 @@ function ProfilePage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div>
         <h2 className="text-3xl font-serif">Profile Information</h2>
-        <p className="text-muted-foreground italic">Update your personal details and contact information.</p>
+        <p className="text-muted-foreground italic">
+          Update your personal details and contact information.
+        </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-8 max-w-2xl">
@@ -64,9 +66,9 @@ function ProfilePage() {
             <Label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold flex items-center gap-2">
               <User className="h-3 w-3" /> Full Name
             </Label>
-            <Input 
+            <Input
               value={formData.full_name}
-              onChange={(e) => setFormData(prev => ({ ...prev, full_name: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, full_name: e.target.value }))}
               placeholder="Your full name"
               className="h-12 bg-background/50 border-border/50 rounded-xl"
             />
@@ -76,9 +78,9 @@ function ProfilePage() {
             <Label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold flex items-center gap-2">
               <Phone className="h-3 w-3" /> Phone Number
             </Label>
-            <Input 
+            <Input
               value={formData.phone}
-              onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
               placeholder="e.g. +95 9..."
               className="h-12 bg-background/50 border-border/50 rounded-xl"
             />
@@ -88,22 +90,28 @@ function ProfilePage() {
             <Label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold flex items-center gap-2">
               <Mail className="h-3 w-3" /> Email Address
             </Label>
-            <Input 
+            <Input
               value={formData.email}
               disabled
               className="h-12 bg-muted/50 border-border/30 rounded-xl text-muted-foreground cursor-not-allowed"
             />
-            <p className="text-[10px] text-muted-foreground italic">Email address cannot be changed for security reasons.</p>
+            <p className="text-[10px] text-muted-foreground italic">
+              Email address cannot be changed for security reasons.
+            </p>
           </div>
         </div>
 
         <div className="pt-4">
-          <Button 
-            type="submit" 
+          <Button
+            type="submit"
             disabled={isSubmitting}
             className="h-14 px-8 rounded-xl font-bold uppercase tracking-widest text-xs gap-2"
           >
-            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            {isSubmitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
             Save Changes
           </Button>
         </div>

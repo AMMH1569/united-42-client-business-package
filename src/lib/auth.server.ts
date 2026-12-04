@@ -9,40 +9,40 @@ export type AppRole = Database["public"]["Enums"]["app_role"];
  * Usage: .middleware([requireSupabaseAuth, restrictToRole(['admin'])])
  */
 export const restrictToRole = (role: AppRole | AppRole[]) => {
-  return createMiddleware().server(async ({ next, context }) => {
-    // This middleware expects to be preceded by requireSupabaseAuth
-    const ctx = context as any;
-    if (!ctx.supabase || !ctx.userId) {
-      throw new Error('Unauthorized: Authentication required before role check');
-    }
-
-    const roles = Array.isArray(role) ? role : [role];
-    
-    // Check roles using the user's supabase client (applies RLS)
-    const { data, error } = await ctx.supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', ctx.userId);
-      
-    if (error || !data || data.length === 0) {
-      throw new Error('Forbidden: No roles assigned');
-    }
-    
-    const userRoles = data.map((r: any) => r.role as AppRole);
-    const hasRequiredRole = roles.some(r => userRoles.includes(r));
-    
-    if (!hasRequiredRole) {
-      throw new Error('Forbidden: Insufficient permissions');
-    }
-    
-    return next({
-      context: {
-        ...ctx,
-        userRoles
+  return createMiddleware({ type: "function" })
+    .middleware([requireSupabaseAuth])
+    .server(async ({ next, context }) => {
+      // This middleware expects to be preceded by requireSupabaseAuth
+      if (!context.supabase || !context.userId) {
+        throw new Error("Unauthorized: Authentication required before role check");
       }
+
+      const roles = Array.isArray(role) ? role : [role];
+
+      // Check roles using the user's supabase client (applies RLS)
+      const { data, error } = await context.supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", context.userId);
+
+      if (error || !data || data.length === 0) {
+        throw new Error("Forbidden: No roles assigned");
+      }
+
+      const userRoles = data.map((row) => row.role);
+      const hasRequiredRole = roles.some((r) => userRoles.includes(r));
+
+      if (!hasRequiredRole) {
+        throw new Error("Forbidden: Insufficient permissions");
+      }
+
+      return next({
+        context: {
+          ...context,
+          userRoles,
+        },
+      });
     });
-  });
 };
 
-export const adminOnly = restrictToRole(['admin']);
-
+export const adminOnly = restrictToRole(["admin"]);

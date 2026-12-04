@@ -11,14 +11,15 @@ function AccountSettingsPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div>
         <h2 className="text-3xl font-serif">Account Settings</h2>
-        <p className="text-muted-foreground italic">Manage your account preferences and security.</p>
+        <p className="text-muted-foreground italic">
+          Manage your account preferences and security.
+        </p>
       </div>
 
       <div className="space-y-6">
         <ChangePasswordCard title="Password & Security" />
         <TwoFactorCard />
       </div>
-
     </div>
   );
 }

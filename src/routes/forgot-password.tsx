@@ -3,7 +3,14 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
@@ -27,8 +34,8 @@ function ForgotPasswordPage() {
       if (error) throw error;
       setSent(true);
       toast.success("Password reset email sent. Check your inbox.");
-    } catch (error: any) {
-      toast.error(error?.message ?? "Failed to send reset email");
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to send reset email");
     } finally {
       setIsLoading(false);
     }
@@ -46,7 +53,8 @@ function ForgotPasswordPage() {
         <CardContent className="font-sans">
           {sent ? (
             <div className="rounded-lg border border-border bg-secondary/40 p-4 text-sm text-muted-foreground text-center">
-              If an account exists for <strong>{email}</strong>, you will receive a password reset email shortly.
+              If an account exists for <strong>{email}</strong>, you will receive a password reset
+              email shortly.
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -62,7 +70,11 @@ function ForgotPasswordPage() {
                   className="bg-background/50"
                 />
               </div>
-              <Button type="submit" className="w-full bg-accent text-accent-foreground font-bold hover:bg-accent/90" disabled={isLoading}>
+              <Button
+                type="submit"
+                className="w-full bg-accent text-accent-foreground font-bold hover:bg-accent/90"
+                disabled={isLoading}
+              >
                 {isLoading ? "Sending..." : "Send Reset Link"}
               </Button>
             </form>

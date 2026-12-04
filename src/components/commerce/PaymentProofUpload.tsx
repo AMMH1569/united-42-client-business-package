@@ -37,7 +37,8 @@ export function PaymentProofUpload({ paymentId, orderId, onSuccess }: PaymentPro
     setIsUploading(true);
     try {
       const { data: userData, error: userError } = await supabase.auth.getUser();
-      if (userError || !userData.user) throw new Error("You must be signed in to upload a payment proof");
+      if (userError || !userData.user)
+        throw new Error("You must be signed in to upload a payment proof");
 
       const fileExt = file.name.split(".").pop();
       const fileName = `${Date.now()}.${fileExt}`;
@@ -67,9 +68,9 @@ export function PaymentProofUpload({ paymentId, orderId, onSuccess }: PaymentPro
       setIsSuccess(true);
       toast.success("Payment proof uploaded successfully!");
       if (onSuccess) onSuccess();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Upload error:", error);
-      toast.error(error.message || "Failed to upload payment proof");
+      toast.error(error instanceof Error ? error.message : "Failed to upload payment proof");
     } finally {
       setIsUploading(false);
     }
@@ -83,7 +84,9 @@ export function PaymentProofUpload({ paymentId, orderId, onSuccess }: PaymentPro
         </div>
         <div className="text-center">
           <h3 className="font-serif text-xl text-emerald-500">Upload Complete</h3>
-          <p className="text-sm text-muted-foreground mt-1">Our team will verify your payment shortly.</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Our team will verify your payment shortly.
+          </p>
         </div>
       </div>
     );
@@ -96,13 +99,13 @@ export function PaymentProofUpload({ paymentId, orderId, onSuccess }: PaymentPro
           <div className="flex flex-col items-center space-y-4 w-full">
             <div className="relative">
               <div className="h-32 w-32 rounded-xl overflow-hidden border border-border/50">
-                <img 
-                  src={URL.createObjectURL(file)} 
-                  alt="Preview" 
+                <img
+                  src={URL.createObjectURL(file)}
+                  alt="Preview"
                   className="h-full w-full object-cover"
                 />
               </div>
-              <button 
+              <button
                 onClick={() => setFile(null)}
                 className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-background border border-border flex items-center justify-center text-muted-foreground hover:text-foreground shadow-sm"
               >
@@ -115,8 +118,8 @@ export function PaymentProofUpload({ paymentId, orderId, onSuccess }: PaymentPro
                 {(file.size / 1024 / 1024).toFixed(2)} MB
               </p>
             </div>
-            <Button 
-              onClick={handleUpload} 
+            <Button
+              onClick={handleUpload}
               disabled={isUploading}
               className="w-full max-w-[200px] bg-accent hover:bg-accent/90"
             >
@@ -135,9 +138,9 @@ export function PaymentProofUpload({ paymentId, orderId, onSuccess }: PaymentPro
           </div>
         ) : (
           <>
-            <input 
-              type="file" 
-              accept="image/*" 
+            <input
+              type="file"
+              accept="image/*"
               onChange={handleFileChange}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
@@ -147,19 +150,23 @@ export function PaymentProofUpload({ paymentId, orderId, onSuccess }: PaymentPro
               </div>
               <div className="text-center">
                 <p className="font-serif text-lg">Click to upload screenshot</p>
-                <p className="text-xs text-muted-foreground mt-1 italic">JPG, PNG or GIF (max 5MB)</p>
+                <p className="text-xs text-muted-foreground mt-1 italic">
+                  JPG, PNG or GIF (max 5MB)
+                </p>
               </div>
             </div>
           </>
         )}
       </div>
-      
+
       <div className="flex items-start gap-3 p-4 rounded-xl bg-accent/5 border border-accent/10">
         <FileText className="h-5 w-5 text-accent shrink-0 mt-0.5" />
         <div className="text-[11px] leading-relaxed text-muted-foreground italic">
-          Please ensure your screenshot clearly shows the <span className="text-accent font-bold">Transaction ID</span>, 
-          <span className="text-accent font-bold">Date</span>, and <span className="text-accent font-bold">Amount</span>. 
-          Manual verification usually takes 1-2 hours during business hours.
+          Please ensure your screenshot clearly shows the{" "}
+          <span className="text-accent font-bold">Transaction ID</span>,
+          <span className="text-accent font-bold">Date</span>, and{" "}
+          <span className="text-accent font-bold">Amount</span>. Manual verification usually takes
+          1-2 hours during business hours.
         </div>
       </div>
     </div>

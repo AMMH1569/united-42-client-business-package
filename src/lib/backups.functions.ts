@@ -3,19 +3,34 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminOnly } from "./auth.server";
 
-function actorFrom(context: any) {
+function actorFrom(context: unknown) {
+  if (typeof context !== "object" || context === null || !("userId" in context)) {
+    throw new Error("Authenticated user context is required for backups");
+  }
+  const userId = context.userId;
+  if (typeof userId !== "string") {
+    throw new Error("Authenticated user ID is unavailable for backups");
+  }
+  const claims = "claims" in context ? context.claims : null;
+  const actorEmail =
+    typeof claims === "object" &&
+    claims !== null &&
+    "email" in claims &&
+    typeof claims.email === "string"
+      ? claims.email
+      : null;
+
   return {
-    actorId: context.userId as string | null,
-    actorEmail: (context.claims?.email as string | undefined) ?? null,
+    actorId: userId,
+    actorEmail,
   };
 }
 
 export const createBackupNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ context }) => {
-    const { createBackup, getBackupSettings, applyRetention } = await import(
-      "./backup-engine.server"
-    );
+    const { createBackup, getBackupSettings, applyRetention } =
+      await import("./backup-engine.server");
     const backup = await createBackup({ type: "manual", ...actorFrom(context) });
     const settings = await getBackupSettings();
     await applyRetention(settings.retention_count);
@@ -23,9 +38,7 @@ export const createBackupNow = createServerFn({ method: "POST" })
   });
 
 export const verifyBackupFn = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) =>
-    z.object({ backupId: z.string().uuid() }).parse(data),
-  )
+  .inputValidator((data: unknown) => z.object({ backupId: z.string().uuid() }).parse(data))
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data }) => {
     const { verifyBackup } = await import("./backup-engine.server");
@@ -69,9 +82,7 @@ export const saveBackupConfig = createServerFn({ method: "POST" })
   )
   .middleware([requireSupabaseAuth, adminOnly])
   .handler(async ({ data, context }) => {
-    const { saveBackupSettings, applyRetention } = await import(
-      "./backup-engine.server"
-    );
+    const { saveBackupSettings, applyRetention } = await import("./backup-engine.server");
     await saveBackupSettings(data, { id: context.userId });
     await applyRetention(data.retention_count);
     return { success: true };

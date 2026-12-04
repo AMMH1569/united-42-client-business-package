@@ -14,4 +14,3 @@ export function formatCurrency(amount: number, currency: string = "USD") {
     currency: "USD",
   }).format(amount);
 }
-

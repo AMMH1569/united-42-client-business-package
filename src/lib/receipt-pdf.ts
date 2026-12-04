@@ -22,6 +22,13 @@ async function urlToDataUrl(url?: string | null): Promise<string | null> {
   }
 }
 
+function getTableFinalY(pdf: jsPDF): number | undefined {
+  if (!("lastAutoTable" in pdf)) return undefined;
+  const table = pdf.lastAutoTable;
+  if (typeof table !== "object" || table === null || !("finalY" in table)) return undefined;
+  return typeof table.finalY === "number" ? table.finalY : undefined;
+}
+
 export async function generateReceiptPdf(doc: ReceiptDoc, filename?: string): Promise<void> {
   const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
   const pageWidth = Number(pdf.internal.pageSize.getWidth());
@@ -58,7 +65,7 @@ export async function generateReceiptPdf(doc: ReceiptDoc, filename?: string): Pr
     [doc.business.phone, doc.business.email].filter(Boolean).join("  ·  "),
     doc.business.website,
     doc.business.taxId ? `Tax ID: ${doc.business.taxId}` : null,
-  ].filter(Boolean) as string[];
+  ].filter((line): line is string => Boolean(line));
   contactLines.forEach((line, idx) => {
     pdf.text(line, margin + (logoData ? 30 : 0), 27 + idx * 4);
   });
@@ -76,7 +83,12 @@ export async function generateReceiptPdf(doc: ReceiptDoc, filename?: string): Pr
   if (doc.orderNumber) {
     pdf.text(`Order No: ${doc.orderNumber}`, pageWidth - margin, 32, { align: "right" });
   }
-  pdf.text(`Receipt Date: ${formatReceiptDate(doc.receiptDate)}`, pageWidth - margin, doc.orderNumber ? 37 : 32, { align: "right" });
+  pdf.text(
+    `Receipt Date: ${formatReceiptDate(doc.receiptDate)}`,
+    pageWidth - margin,
+    doc.orderNumber ? 37 : 32,
+    { align: "right" },
+  );
 
   y = 50;
 
@@ -93,7 +105,7 @@ export async function generateReceiptPdf(doc: ReceiptDoc, filename?: string): Pr
     doc.customer.company,
     doc.customer.address,
     [doc.customer.phone, doc.customer.email].filter(Boolean).join("  ·  "),
-  ].filter(Boolean) as string[];
+  ].filter((line): line is string => Boolean(line));
   customerLines.forEach((line, idx) => {
     pdf.text(line, margin, y + 6 + idx * 5);
   });
@@ -109,7 +121,7 @@ export async function generateReceiptPdf(doc: ReceiptDoc, filename?: string): Pr
     `Currency: ${doc.currency}`,
     doc.reference ? `Ref: ${doc.reference}` : null,
     doc.paymentDate ? `Paid On: ${formatReceiptDate(doc.paymentDate)}` : null,
-  ].filter(Boolean) as string[];
+  ].filter((line): line is string => Boolean(line));
   paymentLines.forEach((line, idx) => {
     pdf.text(line, rightX, y + 6 + idx * 5, { align: "right" });
   });
@@ -152,12 +164,10 @@ export async function generateReceiptPdf(doc: ReceiptDoc, filename?: string): Pr
     },
   });
 
-  const finalY = (pdf as any).lastAutoTable?.finalY || y + 20;
+  const finalY = getTableFinalY(pdf) || y + 20;
 
   // Totals
-  const totals: [string, string][] = [
-    ["Subtotal", formatReceiptMoney(doc.subtotal, doc.currency)],
-  ];
+  const totals: [string, string][] = [["Subtotal", formatReceiptMoney(doc.subtotal, doc.currency)]];
   if (doc.showDiscount && doc.discount > 0) {
     totals.push(["Discount", `-${formatReceiptMoney(doc.discount, doc.currency)}`]);
   }
@@ -187,7 +197,7 @@ export async function generateReceiptPdf(doc: ReceiptDoc, filename?: string): Pr
       pdf.setLineWidth(0.5);
       pdf.line(totalsX, ty + 2, pageWidth - margin, ty + 2);
     }
-    ty += (isTotal ? 8 : 6);
+    ty += isTotal ? 8 : 6;
   });
 
   // Notes

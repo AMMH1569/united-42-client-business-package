@@ -25,8 +25,7 @@ const MAX_PROOF_FILES = 500;
 
 function csvEscape(value: unknown): string {
   if (value === null || value === undefined) return "";
-  const raw =
-    typeof value === "object" ? JSON.stringify(value) : String(value);
+  const raw = typeof value === "object" ? JSON.stringify(value) : String(value);
   if (/[",\n\r]/.test(raw)) {
     return `"${raw.replace(/"/g, '""')}"`;
   }
@@ -48,17 +47,17 @@ export function rowsToCsv(rows: Record<string, unknown>[]): string {
   return lines.join("\r\n");
 }
 
-async function fetchAllRows(table: string): Promise<Record<string, unknown>[]> {
+async function fetchAllRows(table: BackupTable): Promise<Record<string, unknown>[]> {
   const all: Record<string, unknown>[] = [];
   let from = 0;
   // Paginate so large tables are exported completely.
   for (;;) {
     const { data, error } = await supabaseAdmin
-      .from(table as any)
+      .from(table)
       .select("*")
       .range(from, from + PAGE_SIZE - 1);
     if (error) throw new Error(`${table}: ${error.message}`);
-    const page = (data ?? []) as unknown as Record<string, unknown>[];
+    const page = data ?? [];
     all.push(...page);
     if (page.length < PAGE_SIZE) break;
     from += PAGE_SIZE;
@@ -66,10 +65,7 @@ async function fetchAllRows(table: string): Promise<Record<string, unknown>[]> {
   return all;
 }
 
-async function listStorageFiles(
-  bucket: string,
-  prefix = "",
-): Promise<string[]> {
+async function listStorageFiles(bucket: string, prefix = ""): Promise<string[]> {
   const paths: string[] = [];
   const { data, error } = await supabaseAdmin.storage
     .from(bucket)
@@ -118,9 +114,7 @@ export async function buildBackupArchive(options?: {
       files[`database/${table}.csv`] = strToU8(rowsToCsv(rows));
     } catch (err) {
       tableCounts[table] = -1;
-      warnings.push(
-        `Table ${table} failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      warnings.push(`Table ${table} failed: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -132,16 +126,12 @@ export async function buildBackupArchive(options?: {
     try {
       const paths = await listStorageFiles("payment-proofs");
       for (const path of paths.slice(0, MAX_PROOF_FILES)) {
-        const { data, error } = await supabaseAdmin.storage
-          .from("payment-proofs")
-          .download(path);
+        const { data, error } = await supabaseAdmin.storage.from("payment-proofs").download(path);
         if (error || !data) {
           warnings.push(`Proof ${path}: ${error?.message ?? "download failed"}`);
           continue;
         }
-        files[`payment-proofs/${path}`] = new Uint8Array(
-          await data.arrayBuffer(),
-        );
+        files[`payment-proofs/${path}`] = new Uint8Array(await data.arrayBuffer());
         storageFileCount += 1;
       }
       if (paths.length > MAX_PROOF_FILES) {
@@ -150,9 +140,7 @@ export async function buildBackupArchive(options?: {
         );
       }
     } catch (err) {
-      warnings.push(
-        `Payment proofs failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      warnings.push(`Payment proofs failed: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -185,7 +173,7 @@ export async function buildBackupArchive(options?: {
 
 export async function startBackupRun(destination: string): Promise<string | null> {
   const { data, error } = await supabaseAdmin
-    .from("backup_runs" as any)
+    .from("backup_runs")
     .insert({ status: "running", destination })
     .select("id")
     .maybeSingle();
@@ -193,7 +181,7 @@ export async function startBackupRun(destination: string): Promise<string | null
     console.error("[backup] failed to record run start:", error.message);
     return null;
   }
-  return (data as any)?.id ?? null;
+  return data?.id ?? null;
 }
 
 export async function finishBackupRun(
@@ -208,7 +196,7 @@ export async function finishBackupRun(
 ): Promise<void> {
   if (!runId) return;
   const { error } = await supabaseAdmin
-    .from("backup_runs" as any)
+    .from("backup_runs")
     .update({
       status: fields.status,
       finished_at: new Date().toISOString(),

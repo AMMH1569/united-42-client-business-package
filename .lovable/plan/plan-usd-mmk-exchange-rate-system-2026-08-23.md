@@ -10,24 +10,29 @@ Implement a centralized, production-ready exchange rate system for UNITED 42 to 
 ## Proposed Changes
 
 ### Database & Schema
+
 - No changes required to `types.ts`; the `exchange_rates` table and `orders`/`order_items` snapshot columns already exist.
 - **Verification**: Ensure `exchange_rates` table has RLS enabled with `admin` write access.
 
 ### Centralized Logic (`src/lib/commerce.server.ts`)
+
 - **getCurrentExchangeRate**: Fetches the latest active rate from the `exchange_rates` table with a stable fallback (3,500 MMK).
 - **formatMMK**: Standardized MMK currency formatting (e.g., "3,500 MMK").
 - **convertUsdToMmk**: Pure conversion utility.
 
 ### Admin Management (`src/routes/admin/exchange-rates.tsx`)
+
 - **Interface**: Create a dedicated management view for administrators.
 - **Functions**: Implement `getExchangeRateHistory` and `createExchangeRate` server functions with `adminOnly` protection.
 - **Audit Log**: Display a history of all rate changes, including who made the update and when.
 
 ### Data Immutability (`src/lib/checkout.functions.ts`)
-- **Transactional Snapshots**: Ensure `createOrder` fetches the *current* rate at the moment of checkout and stores it in `orders.usd_mmk_rate` and `order_items.exchange_rate`.
+
+- **Transactional Snapshots**: Ensure `createOrder` fetches the _current_ rate at the moment of checkout and stores it in `orders.usd_mmk_rate` and `order_items.exchange_rate`.
 - **Validation**: Re-verify all price calculations server-side using the captured rate before committing the order.
 
 ### Customer UI Enhancements
+
 - **Global Header**: Display the active exchange rate in the announcement bar.
 - **Product Catalog**: Show MMK equivalents next to USD prices in `ProductCard` and `ProductDetail`.
 - **Checkout Flow**: Display the total MMK amount to be paid (KBZ Pay requirement) based on the locked rate.

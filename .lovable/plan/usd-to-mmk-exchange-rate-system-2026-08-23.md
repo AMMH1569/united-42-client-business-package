@@ -5,6 +5,7 @@ Implement a centralized exchange rate management system that ensures consistent 
 ## Technical Details
 
 ### 1. Database Schema
+
 - **Table**: `exchange_rates`
   - `id` (uuid, PK)
   - `from_currency` (text, default 'USD')
@@ -20,6 +21,7 @@ Implement a centralized exchange rate management system that ensures consistent 
   - `order_items` table includes `exchange_rate` and `mmk_equivalent` (line subtotal in MMK).
 
 ### 2. Backend Logic
+
 - Centralized conversion utilities in `src/lib/commerce.server.ts`:
   - `getCurrentExchangeRate()`: Fetches the latest rate from the DB.
   - `formatMMK(value)`: Formats numbers for MMK display (e.g., 3,500).
@@ -29,6 +31,7 @@ Implement a centralized exchange rate management system that ensures consistent 
   - `createExchangeRate(rate)`: Adds a new active rate (requires admin).
 
 ### 3. UI Components
+
 - **Header**: Live rate display in the top announcement bar.
 - **Product Listing & Detail**: Dual currency display for Retail and Wholesale prices.
 - **Cart & Checkout**: Real-time conversion of subtotals and totals.
@@ -37,6 +40,7 @@ Implement a centralized exchange rate management system that ensures consistent 
 - **Admin Management**: Dedicated route `/admin/exchange-rates` for updating the rate and viewing history.
 
 ### 4. Data Immutability
+
 - Orders snapshot the exchange rate at the exact moment of creation.
 - Cart and Checkout use the live rate.
 - Historical orders never recalculate based on current rates; they always show the rate stored at the time of purchase.

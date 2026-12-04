@@ -23,6 +23,37 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Download, Eye, Printer, Search, ReceiptText } from "lucide-react";
 import { toast } from "sonner";
 
+type InvoiceReceipt = Parameters<typeof orderToReceiptDoc>[1];
+type InvoiceOrder = Parameters<typeof orderToReceiptDoc>[0];
+type InvoiceHistoryRow = InvoiceReceipt & { order: InvoiceOrder };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isNullableString(value: unknown): boolean {
+  return value === null || typeof value === "string";
+}
+
+function isInvoiceHistoryRow(value: unknown): value is InvoiceHistoryRow {
+  if (!isRecord(value) || !isRecord(value["order"])) return false;
+  const order = value["order"];
+  return (
+    typeof value["receipt_number"] === "string" &&
+    typeof value["created_at"] === "string" &&
+    isNullableString(value["generated_at"]) &&
+    typeof value["order_id"] === "string" &&
+    typeof order["order_number"] === "string" &&
+    typeof order["created_at"] === "string" &&
+    Array.isArray(order["order_items"]) &&
+    Array.isArray(order["payments"])
+  );
+}
+
+function errorMessage(error: unknown): string | undefined {
+  return error instanceof Error ? error.message : undefined;
+}
+
 export const Route = createFileRoute("/_authenticated/admin/invoices")({
   component: InvoiceHistoryPage,
   head: () => ({
@@ -46,15 +77,23 @@ export const Route = createFileRoute("/_authenticated/admin/invoices")({
 
 function InvoiceHistoryPage() {
   const fetchHistory = useServerFn(getOrderReceiptHistory);
-  const { data: rows = [], isLoading, error } = useQuery({
+  const {
+    data: rows = [],
+    isLoading,
+    error,
+  } = useQuery<InvoiceHistoryRow[]>({
     queryKey: ["order-receipt-history"],
-    queryFn: () => fetchHistory({}),
+    queryFn: async () => {
+      const result: unknown = await fetchHistory({});
+      return Array.isArray(result) ? result.filter(isInvoiceHistoryRow) : [];
+    },
   });
 
   const [search, setSearch] = useState("");
-  const [preview, setPreview] = useState<any | null>(null);
+  const [preview, setPreview] = useState<InvoiceHistoryRow | null>(null);
+  const historyRows = rows;
 
-  const filtered = (rows as any[]).filter((r) => {
+  const filtered = historyRows.filter((r) => {
     const q = search.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -65,27 +104,27 @@ function InvoiceHistoryPage() {
     );
   });
 
-  const totalValue = (rows as any[]).reduce(
-    (sum, r) => sum + (Number(r.order?.total_amount_mmk) || 0),
+  const totalValue = historyRows.reduce(
+    (sum, row) => sum + (Number(row.order.total_amount_mmk) || 0),
     0,
   );
-  const thisMonth = (rows as any[]).filter((r) => {
-    const d = new Date(r.generated_at || r.created_at);
+  const thisMonth = historyRows.filter((row) => {
+    const d = new Date(row.generated_at || row.created_at);
     const now = new Date();
     return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
   }).length;
 
-  const handleDownload = async (row: any) => {
+  const handleDownload = async (row: InvoiceHistoryRow) => {
     try {
       const doc = orderToReceiptDoc(row.order, row);
       await generateReceiptPdf(doc, `Receipt-${row.receipt_number}.pdf`);
       toast.success("Receipt saved to your device");
-    } catch (err: any) {
-      toast.error(err?.message || "PDF generation failed");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err) || "PDF generation failed");
     }
   };
 
-  const handlePrint = (row: any) => {
+  const handlePrint = (row: InvoiceHistoryRow) => {
     setPreview(row);
     setTimeout(() => window.print(), 400);
   };
@@ -96,7 +135,7 @@ function InvoiceHistoryPage() {
         <div>
           <h2 className="font-serif text-2xl font-semibold tracking-tight">Invoice History</h2>
           <p className="text-sm text-muted-foreground">
-            Receipts automatically issued once a customer payment is confirmed.
+            Automatically issued receipts for confirmed customer payments.
           </p>
         </div>
       </div>
@@ -108,21 +147,17 @@ function InvoiceHistoryPage() {
               Total invoices
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold">{rows.length}</CardContent>
+          <CardContent className="text-2xl font-semibold">{historyRows.length}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              This month
-            </CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">This month</CardTitle>
           </CardHeader>
           <CardContent className="text-2xl font-semibold">{thisMonth}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total value
-            </CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total value</CardTitle>
           </CardHeader>
           <CardContent className="text-2xl font-semibold">
             {formatReceiptMoney(totalValue, "MMK")}
@@ -145,12 +180,10 @@ function InvoiceHistoryPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="py-12 text-center text-sm text-muted-foreground">
-              Loading invoices…
-            </div>
+            <div className="py-12 text-center text-sm text-muted-foreground">Loading invoices…</div>
           ) : error ? (
             <div className="py-12 text-center text-sm text-destructive">
-              {(error as any)?.message || "Could not load invoices"}
+              {errorMessage(error) || "Could not load invoices"}
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-12 text-center">
@@ -195,8 +228,10 @@ function InvoiceHistoryPage() {
                         {formatReceiptDate(row.generated_at || row.created_at)}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right">
-                        {formatReceiptMoney(Number(row.order?.total_amount_mmk) || 0, "MMK")}
-                        <Badge variant="secondary" className="ml-2">PAID</Badge>
+                        {formatReceiptMoney(Number(row.order.total_amount_mmk) || 0, "MMK")}
+                        <Badge variant="secondary" className="ml-2">
+                          PAID
+                        </Badge>
                       </TableCell>
                       <TableCell>
                         <div className="flex justify-end gap-1">

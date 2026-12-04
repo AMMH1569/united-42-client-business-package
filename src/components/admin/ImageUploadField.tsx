@@ -1,27 +1,8 @@
 import { useRef, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ImageIcon, Loader2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
-
-const BUCKET = "product-media";
-const MAX_SIZE = 10 * 1024 * 1024;
-
-export async function uploadProductMedia(file: File, folder: string): Promise<string> {
-  if (!file.type.startsWith("image/")) {
-    throw new Error("Please choose an image file");
-  }
-  if (file.size > MAX_SIZE) {
-    throw new Error("Image must be smaller than 10MB");
-  }
-  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-  const path = `${folder}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage
-    .from(BUCKET)
-    .upload(path, file, { contentType: file.type, upsert: false });
-  if (error) throw new Error(error.message);
-  return `/api/media?path=${encodeURIComponent(path)}`;
-}
+import { uploadProductMedia } from "./product-media-upload";
 
 interface ImageUploadFieldProps {
   /** Hidden input name so FormData picks up the resulting URL */
@@ -43,8 +24,8 @@ export function ImageUploadField({ name, value, onChange, folder, label }: Image
       const url = await uploadProductMedia(file, folder);
       onChange(url);
       toast.success("Image uploaded");
-    } catch (err: any) {
-      toast.error(err.message || "Upload failed");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -101,7 +82,11 @@ export function ImageUploadField({ name, value, onChange, folder, label }: Image
           disabled={uploading}
           onClick={() => inputRef.current?.click()}
         >
-          {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+          {uploading ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Upload className="h-3.5 w-3.5" />
+          )}
           Replace image
         </Button>
       ) : null}
@@ -125,8 +110,8 @@ export function ImageUploadButton({ onUploaded, folder }: ImageUploadButtonProps
     try {
       onUploaded(await uploadProductMedia(file, folder));
       toast.success("Image uploaded");
-    } catch (err: any) {
-      toast.error(err.message || "Upload failed");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";

@@ -15,8 +15,8 @@ function UnauthorizedPage() {
       </div>
       <h1 className="text-4xl font-serif mb-4">Access Restricted</h1>
       <p className="text-muted-foreground max-w-md mb-10 italic">
-        You do not have the necessary permissions to view this collection. 
-        This area is reserved for authorized personnel only.
+        You do not have the necessary permissions to view this collection. This area is reserved for
+        authorized personnel only.
       </p>
       <div className="flex flex-col sm:flex-row gap-4">
         <Button asChild className="gap-2">

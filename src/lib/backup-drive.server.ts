@@ -72,11 +72,7 @@ export async function uploadBackupToDrive(
   if (!c) throw new Error("Google Drive connector is not linked to this project.");
 
   const rootId = await ensureFolder(c, "United42-Backups");
-  const dayId = await ensureFolder(
-    c,
-    new Date().toISOString().slice(0, 10),
-    rootId,
-  );
+  const dayId = await ensureFolder(c, new Date().toISOString().slice(0, 10), rootId);
 
   const boundary = `u42-${crypto.randomUUID()}`;
   const meta = JSON.stringify({ name: fileName, parents: [dayId] });

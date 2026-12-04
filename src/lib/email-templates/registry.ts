@@ -1,15 +1,15 @@
-import type { ComponentType } from 'react'
-import { template as orderConfirmation } from './order-confirmation'
-import { template as paymentResult } from './payment-result'
-import { template as orderStatus } from './order-status'
+import type { ComponentType } from "react";
+import { template as orderConfirmation } from "./order-confirmation.template";
+import { template as paymentResult } from "./payment-result.template";
+import { template as orderStatus } from "./order-status.template";
 
 export interface TemplateEntry {
-  component: ComponentType<any>
-  subject: string | ((data: Record<string, any>) => string)
-  displayName?: string
-  previewData?: Record<string, any>
+  component: ComponentType<unknown>;
+  subject: string | ((data: Record<string, unknown>) => string);
+  displayName?: string;
+  previewData?: Record<string, unknown>;
   /** Fixed recipient — overrides caller-provided recipientEmail when set. */
-  to?: string
+  to?: string;
 }
 
 /**
@@ -17,7 +17,7 @@ export interface TemplateEntry {
  * Import and register new templates here after creating them in this directory.
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
-  'order-confirmation': orderConfirmation,
-  'payment-result': paymentResult,
-  'order-status': orderStatus,
-}
+  "order-confirmation": orderConfirmation,
+  "payment-result": paymentResult,
+  "order-status": orderStatus,
+};

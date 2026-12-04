@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { createHash } from "node:crypto";
 
 /**
  * Password-only admin sign-in.
@@ -15,15 +17,30 @@ export const adminPasswordLogin = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { createClient } = await import("@supabase/supabase-js");
+    const request = getRequest();
+    const forwardedFor = request.headers.get("x-forwarded-for");
+    const clientIp =
+      request.headers.get("cf-connecting-ip") ??
+      request.headers.get("x-real-ip") ??
+      forwardedFor?.split(",")[0]?.trim() ??
+      "unknown";
+    const ipHash = createHash("sha256").update(clientIp).digest("hex");
 
     const { data: adminRoles, error: rolesError } = await supabaseAdmin
       .from("user_roles")
       .select("user_id")
-      .eq("role", "admin");
+      .in("role", ["admin", "super_admin"]);
 
-    if (rolesError || !adminRoles?.length) {
-      return { ok: false as const };
-    }
+    if (rolesError) throw new Error(`Could not load admin accounts: ${rolesError.message}`);
+
+    const { data: allowed, error: limitError } = await supabaseAdmin.rpc(
+      "consume_admin_login_attempt",
+      { p_ip_hash: ipHash },
+    );
+    if (limitError)
+      throw new Error(`Could not check admin login rate limit: ${limitError.message}`);
+    if (!allowed) return { ok: false as const };
+    if (!adminRoles.length) return { ok: false as const };
 
     const authClient = createClient(
       process.env["SUPABASE_URL"]!,
@@ -32,7 +49,10 @@ export const adminPasswordLogin = createServerFn({ method: "POST" })
     );
 
     for (const row of adminRoles) {
-      const { data: userData } = await supabaseAdmin.auth.admin.getUserById(row.user_id);
+      const { data: userData, error: userError } = await supabaseAdmin.auth.admin.getUserById(
+        row.user_id,
+      );
+      if (userError) throw new Error(`Could not load an admin account: ${userError.message}`);
       const email = userData?.user?.email;
       if (!email) continue;
 
@@ -42,6 +62,13 @@ export const adminPasswordLogin = createServerFn({ method: "POST" })
       });
 
       if (!error && signIn.session) {
+        const { error: clearError } = await supabaseAdmin
+          .from("admin_login_attempts")
+          .delete()
+          .eq("ip_hash", ipHash);
+        if (clearError)
+          throw new Error(`Could not clear admin login attempts: ${clearError.message}`);
+
         return {
           ok: true as const,
           access_token: signIn.session.access_token,

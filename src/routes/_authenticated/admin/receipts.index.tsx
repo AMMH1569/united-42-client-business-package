@@ -51,6 +51,43 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatReceiptMoney, formatReceiptDate } from "@/lib/receipt-doc";
+import type { Database } from "@/integrations/supabase/types";
+
+type ReceiptRow = Database["public"]["Tables"]["receipts"]["Row"];
+type ReceiptItemRow = Database["public"]["Tables"]["receipt_items"]["Row"];
+type StandaloneReceipt = ReceiptRow & { receipt_items: ReceiptItemRow[] };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isStandaloneReceipt(value: unknown): value is StandaloneReceipt {
+  if (!isRecord(value)) return false;
+  const items: unknown = value["receipt_items"];
+  return (
+    typeof value["id"] === "string" &&
+    typeof value["receipt_number"] === "string" &&
+    typeof value["customer_name"] === "string" &&
+    typeof value["business_name"] === "string" &&
+    typeof value["created_at"] === "string" &&
+    typeof value["receipt_date"] === "string" &&
+    typeof value["currency"] === "string" &&
+    typeof value["payment_method"] === "string" &&
+    typeof value["payment_status"] === "string" &&
+    typeof value["total_amount"] === "number" &&
+    Array.isArray(items) &&
+    items.every(
+      (item: unknown) =>
+        isRecord(item) &&
+        typeof item["id"] === "string" &&
+        typeof item["receipt_id"] === "string" &&
+        typeof item["description"] === "string" &&
+        typeof item["quantity"] === "number" &&
+        typeof item["unit_price"] === "number" &&
+        typeof item["amount"] === "number",
+    )
+  );
+}
 
 export const Route = createFileRoute("/_authenticated/admin/receipts/")({
   component: ReceiptsPage,
@@ -58,10 +95,13 @@ export const Route = createFileRoute("/_authenticated/admin/receipts/")({
 
 function ReceiptsPage() {
   const queryClient = useQueryClient();
-  const fetchReceipts = useServerFn(getStandaloneReceipts);
+  const fetchReceiptsFn = useServerFn(getStandaloneReceipts);
   const { data: receipts = [], isLoading } = useQuery({
     queryKey: ["standalone-receipts"],
-    queryFn: () => fetchReceipts({}),
+    queryFn: async () => {
+      const result: unknown = await fetchReceiptsFn({});
+      return Array.isArray(result) ? result.filter(isStandaloneReceipt) : [];
+    },
   });
 
   const [search, setSearch] = useState("");
@@ -77,7 +117,7 @@ function ReceiptsPage() {
       queryClient.invalidateQueries({ queryKey: ["standalone-receipts"] });
       setDeleteId(null);
     },
-    onError: (err: any) => toast.error(err?.message || "Failed to delete receipt"),
+    onError: (err) => toast.error(err?.message || "Failed to delete receipt"),
   });
 
   const duplicate = useMutation({
@@ -86,15 +126,14 @@ function ReceiptsPage() {
       toast.success("Receipt duplicated");
       queryClient.invalidateQueries({ queryKey: ["standalone-receipts"] });
     },
-    onError: (err: any) => toast.error(err?.message || "Failed to duplicate receipt"),
+    onError: (err) => toast.error(err?.message || "Failed to duplicate receipt"),
   });
 
-  const filtered = receipts.filter((r: any) => {
-    const matchesSearch =
-      [r.receipt_number, r.customer_name, r.business_name]
-        .join(" ")
-        .toLowerCase()
-        .includes(search.toLowerCase());
+  const filtered = receipts.filter((r) => {
+    const matchesSearch = [r.receipt_number, r.customer_name, r.business_name]
+      .join(" ")
+      .toLowerCase()
+      .includes(search.toLowerCase());
     const matchesStatus = statusFilter === "all" || r.payment_status === statusFilter;
     const matchesMethod = methodFilter === "all" || r.payment_method === methodFilter;
     const matchesCurrency = currencyFilter === "all" || r.currency === currencyFilter;
@@ -102,20 +141,20 @@ function ReceiptsPage() {
   });
 
   const totalCount = receipts.length;
-  const thisMonthCount = receipts.filter((r: any) => {
+  const thisMonthCount = receipts.filter((r) => {
     const d = new Date(r.created_at);
     const now = new Date();
     return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
   }).length;
-  const totalReceived = receipts.reduce((sum: number, r: any) => sum + (Number(r.total_amount) || 0), 0);
-  const draftCount = receipts.filter((r: any) => r.payment_status?.toLowerCase() === "draft").length;
+  const totalReceived = receipts.reduce((sum, r) => sum + (Number(r.total_amount) || 0), 0);
+  const draftCount = receipts.filter((r) => r.payment_status?.toLowerCase() === "draft").length;
 
-  const handleDownload = async (receipt: any) => {
+  const handleDownload = async (receipt: StandaloneReceipt) => {
     try {
       const doc = standaloneReceiptToDoc(receipt, receipt.receipt_items || []);
       await generateReceiptPdf(doc, `Receipt-${receipt.receipt_number}.pdf`);
-    } catch (err: any) {
-      toast.error(err?.message || "PDF generation failed");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "PDF generation failed");
     }
   };
 
@@ -254,7 +293,7 @@ function ReceiptsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((r: any) => (
+              {filtered.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell className="font-medium">{r.receipt_number}</TableCell>
                   <TableCell>
@@ -286,7 +325,11 @@ function ReceiptsPage() {
                           </Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem asChild>
-                          <Link to="/admin/receipts/$receiptId" params={{ receiptId: r.id }} search={{ edit: true }}>
+                          <Link
+                            to="/admin/receipts/$receiptId"
+                            params={{ receiptId: r.id }}
+                            search={{ edit: true }}
+                          >
                             <FileText className="mr-2 h-4 w-4" />
                             Edit
                           </Link>
@@ -299,7 +342,9 @@ function ReceiptsPage() {
                           <Download className="mr-2 h-4 w-4" />
                           Download PDF
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => window.open(`/admin/receipts/${r.id}?print=1`, "_blank")}>
+                        <DropdownMenuItem
+                          onClick={() => window.open(`/admin/receipts/${r.id}?print=1`, "_blank")}
+                        >
                           <Printer className="mr-2 h-4 w-4" />
                           Print
                         </DropdownMenuItem>

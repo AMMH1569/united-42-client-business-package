@@ -1,31 +1,107 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getDashboardStats } from "@/lib/management.functions";
-import { 
-  TrendingUp, 
-  Users, 
-  Package, 
-  ShoppingCart, 
+import {
+  TrendingUp,
+  Users,
+  Package,
+  ShoppingCart,
   AlertCircle,
   Clock,
   ArrowRight,
-  ChevronRight
+  ChevronRight,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { formatCurrency } from "@/lib/utils";
+import { formatMMK } from "@/lib/commerce.server";
 import { format } from "date-fns";
 import { Link } from "@tanstack/react-router";
+import type { Database } from "@/integrations/supabase/types";
+
+type OrderRow = Database["public"]["Tables"]["orders"]["Row"];
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
+type DashboardRecentOrder = Pick<
+  OrderRow,
+  "id" | "order_number" | "status" | "total_amount_mmk" | "created_at"
+> & { profiles: Pick<ProfileRow, "full_name"> | null };
+type DashboardStats = {
+  totalRevenue: number;
+  totalOrders: number;
+  productsCount: number;
+  customersCount: number;
+  lowStockCount: number;
+  outOfStockCount: number;
+  recentOrders: DashboardRecentOrder[];
+  pendingPaymentsCount: number;
+  lowStockThreshold: number;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isDashboardRecentOrder(value: unknown): value is DashboardRecentOrder {
+  if (!isRecord(value)) return false;
+  const profile = value["profiles"];
+  return (
+    typeof value["id"] === "string" &&
+    (typeof value["order_number"] === "string" || value["order_number"] === null) &&
+    typeof value["status"] === "string" &&
+    (typeof value["total_amount_mmk"] === "number" || value["total_amount_mmk"] === null) &&
+    typeof value["created_at"] === "string" &&
+    (profile === null ||
+      (isRecord(profile) &&
+        (typeof profile["full_name"] === "string" || profile["full_name"] === null)))
+  );
+}
+
+async function fetchDashboardStats(): Promise<DashboardStats> {
+  const result: unknown = await getDashboardStats();
+  const recentOrders: unknown = isRecord(result) ? result["recentOrders"] : null;
+  if (
+    !isRecord(result) ||
+    ![
+      "totalRevenue",
+      "totalOrders",
+      "productsCount",
+      "customersCount",
+      "lowStockCount",
+      "outOfStockCount",
+      "pendingPaymentsCount",
+      "lowStockThreshold",
+    ].every((key) => typeof result[key] === "number") ||
+    !Array.isArray(recentOrders)
+  ) {
+    throw new Error("Dashboard data is invalid");
+  }
+
+  return {
+    totalRevenue: Number(result["totalRevenue"]),
+    totalOrders: Number(result["totalOrders"]),
+    productsCount: Number(result["productsCount"]),
+    customersCount: Number(result["customersCount"]),
+    lowStockCount: Number(result["lowStockCount"]),
+    outOfStockCount: Number(result["outOfStockCount"]),
+    pendingPaymentsCount: Number(result["pendingPaymentsCount"]),
+    lowStockThreshold: Number(result["lowStockThreshold"]),
+    recentOrders: recentOrders.filter(isDashboardRecentOrder),
+  };
+}
 
 export const Route = createFileRoute("/_authenticated/admin/dashboard")({
   component: AdminDashboard,
 });
 
 function AdminDashboard() {
-  const { data: stats, isLoading, error, refetch } = useQuery({
+  const {
+    data: stats,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ["admin", "stats"],
-    queryFn: () => getDashboardStats(),
+    queryFn: fetchDashboardStats,
     refetchInterval: 30000, // Auto-refresh every 30 seconds for "live" feel
     retry: 1,
   });
@@ -52,37 +128,34 @@ function AdminDashboard() {
     );
   }
 
-
-
-
   const cards = [
-    { 
-      label: "Total Revenue", 
-      value: formatCurrency(stats.totalRevenue), 
-      icon: TrendingUp, 
+    {
+      label: "Total Revenue (MMK)",
+      value: formatMMK(stats.totalRevenue),
+      icon: TrendingUp,
       color: "text-emerald-500",
-      description: "Lifetime revenue (USD)"
+      description: "Lifetime revenue (MMK)",
     },
-    { 
-      label: "Active Orders", 
-      value: stats.totalOrders, 
-      icon: ShoppingCart, 
+    {
+      label: "Active Orders",
+      value: stats.totalOrders,
+      icon: ShoppingCart,
       color: "text-blue-500",
-      description: `${stats.pendingPaymentsCount} awaiting payment`
+      description: `${stats.pendingPaymentsCount} awaiting payment`,
     },
-    { 
-      label: "Total Customers", 
-      value: stats.customersCount, 
-      icon: Users, 
+    {
+      label: "Total Customers",
+      value: stats.customersCount,
+      icon: Users,
       color: "text-purple-500",
-      description: "Registered profiles"
+      description: "Registered profiles",
     },
-    { 
-      label: "Total Products", 
-      value: stats.productsCount, 
-      icon: Package, 
+    {
+      label: "Total Products",
+      value: stats.productsCount,
+      icon: Package,
       color: "text-amber-500",
-      description: `${stats.lowStockCount} low stock alerts`
+      description: `${stats.lowStockCount} low stock alerts (including out of stock)`,
     },
   ];
 
@@ -121,8 +194,15 @@ function AdminDashboard() {
               <CardTitle className="font-serif">Recent Orders</CardTitle>
               <CardDescription>Latest transactions across the platform</CardDescription>
             </div>
-            <Button variant="ghost" size="sm" asChild className="text-xs uppercase tracking-widest font-bold">
-              <Link to="/admin/orders">View All <ArrowRight className="ml-2 h-3 w-3" /></Link>
+            <Button
+              variant="ghost"
+              size="sm"
+              asChild
+              className="text-xs uppercase tracking-widest font-bold"
+            >
+              <Link to="/admin/orders">
+                View All <ArrowRight className="ml-2 h-3 w-3" />
+              </Link>
             </Button>
           </CardHeader>
           <CardContent className="p-0">
@@ -130,26 +210,40 @@ function AdminDashboard() {
               <table className="w-full text-left text-xs">
                 <thead className="border-b bg-muted/30">
                   <tr>
-                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Order</th>
-                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Customer</th>
-                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Status</th>
-                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Total</th>
-                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">Date</th>
+                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">
+                      Order
+                    </th>
+                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">
+                      Customer
+                    </th>
+                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">
+                      Status
+                    </th>
+                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">
+                      Total
+                    </th>
+                    <th className="px-6 py-3 font-bold uppercase tracking-widest text-[10px]">
+                      Date
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {stats.recentOrders.map((order: any) => (
+                  {stats.recentOrders.map((order) => (
                     <tr key={order.id} className="hover:bg-muted/20 transition-colors">
-                      <td className="px-6 py-4 font-bold">{order.order_number || order.id.slice(0, 8)}</td>
+                      <td className="px-6 py-4 font-bold">
+                        {order.order_number || order.id.slice(0, 8)}
+                      </td>
                       <td className="px-6 py-4">{order.profiles?.full_name || "Guest"}</td>
                       <td className="px-6 py-4 capitalize">
                         <Badge variant="outline" className="text-[9px] font-bold px-1.5 py-0 h-4">
                           {order.status}
                         </Badge>
                       </td>
-                      <td className="px-6 py-4 font-bold">{formatCurrency(Number(order.total_amount_usd ?? 0))}</td>
+                      <td className="px-6 py-4 font-bold">
+                        {formatMMK(Number(order.total_amount_mmk ?? 0))}
+                      </td>
                       <td className="px-6 py-4 text-muted-foreground">
-                        {format(new Date(order.created_at), "MMM d")}
+                        {order.created_at ? format(new Date(order.created_at), "MMM d") : "—"}
                       </td>
                     </tr>
                   ))}
@@ -166,28 +260,47 @@ function AdminDashboard() {
               <CardTitle className="font-serif">Inventory Alerts</CardTitle>
               <CardDescription>Products requiring immediate attention</CardDescription>
             </div>
-            <Button variant="ghost" size="sm" asChild className="text-xs uppercase tracking-widest font-bold text-amber-500">
-              <Link to="/admin/inventory">Restock <ArrowRight className="ml-2 h-3 w-3" /></Link>
+            <Button
+              variant="ghost"
+              size="sm"
+              asChild
+              className="text-xs uppercase tracking-widest font-bold text-amber-500"
+            >
+              <Link to="/admin/inventory">
+                Restock <ArrowRight className="ml-2 h-3 w-3" />
+              </Link>
             </Button>
           </CardHeader>
           <CardContent className="p-0">
             <div className="space-y-0 divide-y divide-border/10">
               {stats.outOfStockCount > 0 && (
-                <div className="flex items-center gap-3 p-4 bg-red-500/5 hover:bg-red-500/10 transition-colors cursor-pointer" onClick={() => window.location.href='/admin/inventory'}>
+                <div
+                  className="flex items-center gap-3 p-4 bg-red-500/5 hover:bg-red-500/10 transition-colors cursor-pointer"
+                  onClick={() => (window.location.href = "/admin/inventory")}
+                >
                   <AlertCircle className="h-5 w-5 text-red-500 shrink-0" />
                   <div className="flex-1">
-                    <p className="text-sm font-bold">{stats.outOfStockCount} Products Out of Stock</p>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Critical Action Required</p>
+                    <p className="text-sm font-bold">
+                      {stats.outOfStockCount} Products Out of Stock
+                    </p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                      Critical Action Required
+                    </p>
                   </div>
                   <ChevronRight className="h-4 w-4 text-muted-foreground" />
                 </div>
               )}
-                  {stats.lowStockCount > 0 && (
-                <div className="flex items-center gap-3 p-4 bg-amber-500/5 hover:bg-amber-500/10 transition-colors cursor-pointer" onClick={() => window.location.href='/admin/inventory'}>
+              {stats.lowStockCount > 0 && (
+                <div
+                  className="flex items-center gap-3 p-4 bg-amber-500/5 hover:bg-amber-500/10 transition-colors cursor-pointer"
+                  onClick={() => (window.location.href = "/admin/inventory")}
+                >
                   <Clock className="h-5 w-5 text-amber-500 shrink-0" />
                   <div className="flex-1">
                     <p className="text-sm font-bold">{stats.lowStockCount} Low Stock Items</p>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Running below threshold ({stats.lowStockThreshold} units)</p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                      Running below threshold ({stats.lowStockThreshold} units)
+                    </p>
                   </div>
                   <ChevronRight className="h-4 w-4 text-muted-foreground" />
                 </div>
@@ -206,6 +319,6 @@ function AdminDashboard() {
 }
 
 // Helper function for class merging
-function cn(...classes: any[]) {
+function cn(...classes: unknown[]) {
   return classes.filter(Boolean).join(" ");
 }

@@ -18,7 +18,7 @@ function isValidEmail(email: unknown): email is string {
 async function send(
   templateName: string,
   to: string,
-  templateData: Record<string, any>,
+  templateData: Record<string, unknown>,
   idempotencyKey: string,
 ): Promise<SendResult> {
   if (!isValidEmail(to)) return { sent: false, reason: "invalid recipient" };
@@ -36,13 +36,9 @@ async function send(
   }
 
   try {
-    const html = await render(
-      React.createElement(entry.component, templateData),
-    );
+    const html = await render(React.createElement(entry.component, templateData));
     const subject =
-      typeof entry.subject === "function"
-        ? entry.subject(templateData)
-        : entry.subject;
+      typeof entry.subject === "function" ? entry.subject(templateData) : entry.subject;
 
     const response = await fetch(RESEND_ENDPOINT, {
       method: "POST",
@@ -163,10 +159,7 @@ export async function sendContactInquiryEmail(input: {
   }
 
   const escape = (value: string) =>
-    value
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+    value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;line-height:1.6">

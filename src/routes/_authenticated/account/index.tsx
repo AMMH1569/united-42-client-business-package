@@ -1,14 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getProfile, getOrders, getAddresses, getWishlist } from "@/lib/auth.functions";
-import { 
-  Package, 
-  MapPin, 
-  Heart, 
-  User,
-  ArrowRight,
-  ChevronRight
-} from "lucide-react";
+import { Package, MapPin, Heart, User, ArrowRight, ChevronRight } from "lucide-react";
 import { formatMMK } from "@/lib/commerce.server";
 
 export const Route = createFileRoute("/_authenticated/account/")({
@@ -67,21 +60,27 @@ function AccountDashboard() {
             <Package className="h-5 w-5 text-muted-foreground" />
             <span className="text-2xl font-serif font-bold">{orders?.length || 0}</span>
           </div>
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Total Orders</p>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+            Total Orders
+          </p>
         </div>
         <div className="p-6 rounded-2xl border border-border/40 bg-background/20 space-y-2">
           <div className="flex items-center justify-between">
             <Heart className="h-5 w-5 text-muted-foreground" />
             <span className="text-2xl font-serif font-bold">{wishlist?.length || 0}</span>
           </div>
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Favorites</p>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+            Favorites
+          </p>
         </div>
         <div className="p-6 rounded-2xl border border-border/40 bg-background/20 space-y-2">
           <div className="flex items-center justify-between">
             <MapPin className="h-5 w-5 text-muted-foreground" />
             <span className="text-2xl font-serif font-bold">{addresses?.length || 0}</span>
           </div>
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Saved Addresses</p>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+            Saved Addresses
+          </p>
         </div>
       </div>
 
@@ -89,18 +88,25 @@ function AccountDashboard() {
       <section className="space-y-6">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-serif">Account Overview</h2>
-          <Link to="/account/profile" className="text-xs font-bold uppercase tracking-widest text-accent flex items-center gap-2">
+          <Link
+            to="/account/profile"
+            className="text-xs font-bold uppercase tracking-widest text-accent flex items-center gap-2"
+          >
             Edit Profile <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
         <div className="p-8 rounded-2xl border border-border/40 bg-background/20 grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="space-y-1">
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Full Name</span>
-            <p className="text-xl">{profile?.full_name || '---'}</p>
+            <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+              Full Name
+            </span>
+            <p className="text-xl">{profile?.full_name || "---"}</p>
           </div>
           <div className="space-y-1">
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Email Address</span>
-            <p className="text-xl text-muted-foreground">{profile?.email || '---'}</p>
+            <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+              Email Address
+            </span>
+            <p className="text-xl text-muted-foreground">{profile?.email || "---"}</p>
           </div>
         </div>
       </section>
@@ -109,16 +115,19 @@ function AccountDashboard() {
       <section className="space-y-6">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-serif">Recent Orders</h2>
-          <Link to="/account/orders" className="text-xs font-bold uppercase tracking-widest text-accent flex items-center gap-2">
+          <Link
+            to="/account/orders"
+            className="text-xs font-bold uppercase tracking-widest text-accent flex items-center gap-2"
+          >
             View All <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
-        
+
         {recentOrders.length > 0 ? (
           <div className="space-y-4">
-            {recentOrders.map((order: any) => (
-              <Link 
-                key={order.id} 
+            {recentOrders.map((order) => (
+              <Link
+                key={order.id}
                 to="/account/orders/$orderId"
                 params={{ orderId: order.order_number }}
                 className="flex items-center justify-between p-6 rounded-xl border border-border/40 bg-background/10 hover:border-accent/30 transition-all group"
@@ -128,14 +137,22 @@ function AccountDashboard() {
                     <Package className="h-6 w-6" />
                   </div>
                   <div>
-                    <p className="font-bold font-mono uppercase tracking-tighter">#{order.order_number}</p>
-                    <p className="text-xs text-muted-foreground">{new Date(order.created_at || "").toLocaleDateString()}</p>
+                    <p className="font-bold font-mono uppercase tracking-tighter">
+                      #{order.order_number}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {new Date(order.created_at || "").toLocaleDateString()}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-8">
                   <div className="text-right hidden sm:block">
-                    <p className="text-xs font-bold text-accent uppercase tracking-widest">{formatMMK(Number(order.total_amount_mmk || 0))}</p>
-                    <p className="text-[10px] text-muted-foreground uppercase">{order.status.replace('_', ' ')}</p>
+                    <p className="text-xs font-bold text-accent uppercase tracking-widest">
+                      {formatMMK(Number(order.total_amount_mmk || 0))}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground uppercase">
+                      {order.status.replace("_", " ")}
+                    </p>
                   </div>
                   <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-accent transition-colors" />
                 </div>

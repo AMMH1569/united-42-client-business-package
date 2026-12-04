@@ -1,9 +1,11 @@
 # Fix the UNITED 42 automatic payment receipt workflow
 
 ## Goal
+
 Make a confirmed United 42 order reliably produce exactly one persisted automatic payment receipt, immediately available to the owner and the order owner, without changing the independent standalone receipt maker.
 
 ## Implementation
+
 1. **Make confirmation and receipt creation atomic**
    - Add a database function that verifies the signed-in caller is an admin, locks the selected payment/order, updates payment and order status, writes status history, and inserts/returns the automatic receipt in one transaction.
    - Use `INSERT ... ON CONFLICT (order_id)` so retries return the existing receipt rather than creating duplicates.
@@ -28,6 +30,7 @@ Make a confirmed United 42 order reliably produce exactly one persisted automati
    - Regression-check standalone create/save/view/edit/duplicate/delete and PDF/print entry points.
 
 ## Verification
+
 - Inspect database constraints, policies, and grants after migration.
 - Execute the real signed-in admin confirmation server action against a test payment and verify the stored receipt/order owner.
 - Retry confirmation and verify the receipt count remains one.

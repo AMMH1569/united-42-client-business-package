@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAdminSettings, updateAdminSetting } from "@/lib/settings.functions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,11 @@ import { Save, Loader2, Globe, Truck, DollarSign, AlertCircle } from "lucide-rea
 import { useState } from "react";
 import { toast } from "sonner";
 import { ChangePasswordCard } from "@/components/account/ChangePasswordCard";
+import { convertUsdToMmk, formatMMK, getCurrentExchangeRate } from "@/lib/commerce.server";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
 
 export const Route = createFileRoute("/_authenticated/admin/settings/")({
   component: AdminSettingsPage,
@@ -16,31 +21,38 @@ export const Route = createFileRoute("/_authenticated/admin/settings/")({
 
 function AdminSettingsPage() {
   const queryClient = useQueryClient();
+  const { data: exchangeRate } = useQuery({
+    queryKey: ["exchangeRate"],
+    queryFn: () => getCurrentExchangeRate(),
+  });
   const { data: settings = {} } = useSuspenseQuery({
     queryKey: ["admin", "settings"],
     queryFn: () => getAdminSettings(),
   });
 
-  const typedSettings = settings as Record<string, any>;
+  const typedSettings = isRecord(settings) ? settings : {};
+
+  const settingValue = (key: string, fallback: string) => {
+    const value = typedSettings[key];
+    return typeof value === "string" || typeof value === "number" ? String(value) : fallback;
+  };
 
   const updateMutation = useMutation({
-
-    mutationFn: (vars: { key: string; value: any }) => updateAdminSetting({ data: vars }),
+    mutationFn: (vars: { key: string; value: unknown }) => updateAdminSetting({ data: vars }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "settings"] });
       toast.success("Setting updated");
     },
-    onError: (err: any) => toast.error(err.message)
+    onError: (err) => toast.error(err.message),
   });
 
   const [formValues, setFormValues] = useState<Record<string, string>>({
-    site_name: typedSettings["site_name"] || "UNITED 42",
-    contact_email: typedSettings["contact_email"] || "support@united42.com",
-    delivery_fee_mmk: typedSettings["delivery_fee_mmk"] || "5000",
-    free_delivery_threshold_usd: typedSettings["free_delivery_threshold_usd"] || "100",
-    low_stock_threshold: typedSettings["low_stock_threshold"] || "10",
+    site_name: settingValue("site_name", "UNITED 42"),
+    contact_email: settingValue("contact_email", "support@united42.com"),
+    delivery_fee_mmk: settingValue("delivery_fee_mmk", "5000"),
+    free_delivery_threshold_usd: settingValue("free_delivery_threshold_usd", "100"),
+    low_stock_threshold: settingValue("low_stock_threshold", "5"),
   });
-
 
   const handleSave = (key: string) => {
     updateMutation.mutate({ key, value: formValues[key] });
@@ -50,7 +62,9 @@ function AdminSettingsPage() {
     <div className="space-y-6">
       <div>
         <h2 className="text-3xl font-serif">General Settings</h2>
-        <p className="text-muted-foreground">Configure global store parameters and business details</p>
+        <p className="text-muted-foreground">
+          Configure global store parameters and business details
+        </p>
       </div>
 
       <div className="grid gap-6">
@@ -66,24 +80,44 @@ function AdminSettingsPage() {
               <div className="space-y-2">
                 <Label>Store Name</Label>
                 <div className="flex gap-2">
-                  <Input 
-                    value={formValues["site_name"]} 
-                    onChange={(e) => setFormValues(prev => ({ ...prev, site_name: e.target.value }))}
+                  <Input
+                    value={formValues["site_name"]}
+                    onChange={(e) =>
+                      setFormValues((prev) => ({ ...prev, site_name: e.target.value }))
+                    }
                   />
-                  <Button size="sm" onClick={() => handleSave("site_name")} disabled={updateMutation.isPending}>
-                    {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  <Button
+                    size="sm"
+                    onClick={() => handleSave("site_name")}
+                    disabled={updateMutation.isPending}
+                  >
+                    {updateMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4" />
+                    )}
                   </Button>
                 </div>
               </div>
               <div className="space-y-2">
                 <Label>Contact Email</Label>
                 <div className="flex gap-2">
-                  <Input 
-                    value={formValues["contact_email"]} 
-                    onChange={(e) => setFormValues(prev => ({ ...prev, contact_email: e.target.value }))}
+                  <Input
+                    value={formValues["contact_email"]}
+                    onChange={(e) =>
+                      setFormValues((prev) => ({ ...prev, contact_email: e.target.value }))
+                    }
                   />
-                  <Button size="sm" onClick={() => handleSave("contact_email")} disabled={updateMutation.isPending}>
-                    {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  <Button
+                    size="sm"
+                    onClick={() => handleSave("contact_email")}
+                    disabled={updateMutation.isPending}
+                  >
+                    {updateMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4" />
+                    )}
                   </Button>
                 </div>
               </div>
@@ -103,29 +137,67 @@ function AdminSettingsPage() {
               <div className="space-y-2">
                 <Label>Standard Delivery Fee (MMK)</Label>
                 <div className="flex gap-2">
-                  <Input 
+                  <Input
                     type="number"
-                    value={formValues["delivery_fee_mmk"]} 
-                    onChange={(e) => setFormValues(prev => ({ ...prev, delivery_fee_mmk: e.target.value }))}
+                    value={formValues["delivery_fee_mmk"]}
+                    onChange={(e) =>
+                      setFormValues((prev) => ({ ...prev, delivery_fee_mmk: e.target.value }))
+                    }
                   />
-                  <Button size="sm" onClick={() => handleSave("delivery_fee_mmk")} disabled={updateMutation.isPending}>
-                    {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  <Button
+                    size="sm"
+                    onClick={() => handleSave("delivery_fee_mmk")}
+                    disabled={updateMutation.isPending}
+                  >
+                    {updateMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4" />
+                    )}
                   </Button>
                 </div>
               </div>
               <div className="space-y-2">
                 <Label>Free Delivery Threshold (USD)</Label>
+                <p className="text-xs text-muted-foreground">
+                  Converted using the current USD-to-MMK exchange rate; the stored value remains in
+                  USD.
+                </p>
                 <div className="flex gap-2">
-                  <Input 
+                  <Input
                     type="number"
-                    value={formValues["free_delivery_threshold_usd"]} 
-                    onChange={(e) => setFormValues(prev => ({ ...prev, free_delivery_threshold_usd: e.target.value }))}
+                    value={formValues["free_delivery_threshold_usd"]}
+                    onChange={(e) =>
+                      setFormValues((prev) => ({
+                        ...prev,
+                        free_delivery_threshold_usd: e.target.value,
+                      }))
+                    }
                   />
-                  <Button size="sm" onClick={() => handleSave("free_delivery_threshold_usd")} disabled={updateMutation.isPending}>
-                    {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  <Button
+                    size="sm"
+                    onClick={() => handleSave("free_delivery_threshold_usd")}
+                    disabled={updateMutation.isPending}
+                  >
+                    {updateMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4" />
+                    )}
                   </Button>
                 </div>
-
+                {exchangeRate &&
+                  Number.isFinite(Number(formValues["free_delivery_threshold_usd"])) && (
+                    <p className="text-xs text-muted-foreground">
+                      Approximately{" "}
+                      {formatMMK(
+                        convertUsdToMmk(
+                          Number(formValues["free_delivery_threshold_usd"]),
+                          exchangeRate,
+                        ),
+                      )}
+                    </p>
+                  )}
               </div>
             </div>
           </CardContent>
@@ -143,13 +215,23 @@ function AdminSettingsPage() {
               <div className="space-y-2">
                 <Label>Low Stock Threshold (Units)</Label>
                 <div className="flex gap-2">
-                  <Input 
+                  <Input
                     type="number"
-                    value={formValues["low_stock_threshold"]} 
-                    onChange={(e) => setFormValues(prev => ({ ...prev, low_stock_threshold: e.target.value }))}
+                    value={formValues["low_stock_threshold"]}
+                    onChange={(e) =>
+                      setFormValues((prev) => ({ ...prev, low_stock_threshold: e.target.value }))
+                    }
                   />
-                  <Button size="sm" onClick={() => handleSave("low_stock_threshold")} disabled={updateMutation.isPending}>
-                    {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  <Button
+                    size="sm"
+                    onClick={() => handleSave("low_stock_threshold")}
+                    disabled={updateMutation.isPending}
+                  >
+                    {updateMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4" />
+                    )}
                   </Button>
                 </div>
               </div>

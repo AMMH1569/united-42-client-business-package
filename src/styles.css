@@ -101,7 +101,6 @@
   --shadow-elegant: 0 18px 40px -24px oklch(0.3 0.02 250 / 0.18);
 }
 
-
 .dark {
   --background: oklch(0.16 0.008 250);
   --foreground: oklch(0.97 0.004 250);
@@ -132,7 +131,6 @@
   --sidebar-ring: oklch(0.78 0.09 88);
 }
 
-
 @layer base {
   * {
     border-color: var(--color-border);
@@ -145,7 +143,13 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  h1, h2, h3, h4, h5, h6, .font-serif {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-serif {
     font-family: var(--font-serif);
     font-weight: 500;
   }
@@ -187,7 +191,7 @@
     inset: -50%;
     width: 200%;
     height: 200%;
-    background-image: 
+    background-image:
       radial-gradient(circle at 50% 50%, oklch(0.78 0.09 88 / 0.06), transparent 60%),
       radial-gradient(circle at 20% 30%, oklch(0.78 0.09 88 / 0.04), transparent 40%),
       radial-gradient(circle at 80% 70%, oklch(0.78 0.09 88 / 0.04), transparent 40%);
@@ -231,22 +235,36 @@
   }
 
   @keyframes atmospheric-drift {
-    0% { transform: translate(-5%, -5%) scale(1); }
-    100% { transform: translate(5%, 5%) scale(1.1); }
+    0% {
+      transform: translate(-5%, -5%) scale(1);
+    }
+    100% {
+      transform: translate(5%, 5%) scale(1.1);
+    }
   }
 
   @keyframes wave-flow {
-    0% { transform: translate3d(0, 0, 0); }
-    100% { transform: translate3d(50%, 50%, 0); }
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(50%, 50%, 0);
+    }
   }
 
   @keyframes particle-drift {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(-80px); }
+    0% {
+      transform: translateY(0);
+    }
+    100% {
+      transform: translateY(-80px);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .premium-bg-layer, .premium-bg-waves, .premium-bg-particles {
+    .premium-bg-layer,
+    .premium-bg-waves,
+    .premium-bg-particles {
       animation: none !important;
     }
   }
@@ -254,7 +272,8 @@
 
 @layer base {
   @media print {
-    html, body {
+    html,
+    body {
       background: #fff !important;
       color: #000 !important;
     }

@@ -9,12 +9,9 @@ export const Route = createFileRoute("/api/admin/backup")({
         const token = authHeader.replace(/^Bearer\s+/i, "").trim();
         if (!token) return new Response("Unauthorized", { status: 401 });
 
-        const { supabaseAdmin } = await import(
-          "@/integrations/supabase/client.server"
-        );
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-        const { data: userData, error: userError } =
-          await supabaseAdmin.auth.getUser(token);
+        const { data: userData, error: userError } = await supabaseAdmin.auth.getUser(token);
         const userId = userData?.user?.id;
         if (userError || !userId) {
           return new Response("Unauthorized", { status: 401 });
@@ -28,11 +25,8 @@ export const Route = createFileRoute("/api/admin/backup")({
           .maybeSingle();
         if (!roleRow) return new Response("Forbidden", { status: 403 });
 
-        const {
-          buildBackupArchive,
-          startBackupRun,
-          finishBackupRun,
-        } = await import("@/lib/backup.server");
+        const { buildBackupArchive, startBackupRun, finishBackupRun } =
+          await import("@/lib/backup.server");
 
         const runId = await startBackupRun("manual_download");
         try {
@@ -42,9 +36,7 @@ export const Route = createFileRoute("/api/admin/backup")({
             tableCounts: result.tableCounts,
             storageFileCount: result.storageFileCount,
             totalBytes: result.totalBytes,
-            errorMessage: result.warnings.length
-              ? result.warnings.join(" | ")
-              : null,
+            errorMessage: result.warnings.length ? result.warnings.join(" | ") : null,
           });
           // Copy into a standalone ArrayBuffer so the body is sent as exact
           // binary bytes (no view/offset issues, no text encoding).

@@ -1,5 +1,11 @@
 import { useState, ReactNode } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -38,7 +44,7 @@ export function AddAddressDialog({ trigger, onCreated }: Props) {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const created: any = await addAddressFn({
+      const created: unknown = await addAddressFn({
         data: {
           label: form.label || null,
           full_name: form.full_name,
@@ -65,9 +71,16 @@ export function AddAddressDialog({ trigger, onCreated }: Props) {
         state: "",
         postal_code: "",
       });
-      if (created?.id) onCreated?.(created.id);
-    } catch (err: any) {
-      toast.error(err?.message || "Failed to save address");
+      if (
+        typeof created === "object" &&
+        created !== null &&
+        "id" in created &&
+        typeof created.id === "string"
+      ) {
+        onCreated?.(created.id);
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to save address");
     } finally {
       setIsSubmitting(false);
     }

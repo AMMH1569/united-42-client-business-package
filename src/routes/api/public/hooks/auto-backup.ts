@@ -12,30 +12,24 @@ export const Route = createFileRoute("/api/public/hooks/auto-backup")({
         const envSecret = process.env["LOVABLE_CRON_SECRET"];
         let allowed = !!envSecret && provided === envSecret;
         if (!allowed) {
-          const { supabaseAdmin } = await import(
-            "@/integrations/supabase/client.server"
-          );
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { data } = await supabaseAdmin
-            .from("job_secrets" as any)
+            .from("job_secrets")
             .select("secret")
             .eq("key", "auto-backup")
             .maybeSingle();
-          allowed = !!(data as any)?.secret && (data as any).secret === provided;
+          allowed = Boolean(data?.secret && data.secret === provided);
         }
         if (!allowed) return new Response("Unauthorized", { status: 401 });
 
-        const {
-          createBackup,
-          getBackupSettings,
-          applyRetention,
-        } = await import("@/lib/backup-engine.server");
+        const { createBackup, getBackupSettings, applyRetention } =
+          await import("@/lib/backup-engine.server");
 
         const settings = await getBackupSettings();
         if (!settings.auto_enabled) {
-          return new Response(
-            JSON.stringify({ ok: true, skipped: "automatic backups disabled" }),
-            { headers: { "Content-Type": "application/json" } },
-          );
+          return new Response(JSON.stringify({ ok: true, skipped: "automatic backups disabled" }), {
+            headers: { "Content-Type": "application/json" },
+          });
         }
 
         try {
@@ -56,9 +50,7 @@ export const Route = createFileRoute("/api/public/hooks/auto-backup")({
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err);
           console.error("[auto-backup] failed:", message);
-          const { sendBackupFailureAlert } = await import(
-            "@/lib/backup.server"
-          );
+          const { sendBackupFailureAlert } = await import("@/lib/backup.server");
           await sendBackupFailureAlert(message);
           return new Response(JSON.stringify({ ok: false, error: message }), {
             status: 500,

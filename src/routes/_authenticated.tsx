@@ -8,8 +8,10 @@ export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async ({ location }) => {
     // Check session on both client and server (middleware will handle actual data protection)
-    const { data: { session } } = await supabase.auth.getSession();
-    
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
     const isAdminRoute = location.pathname.startsWith("/admin");
     const isLoginPage = location.pathname === "/admin/login";
     const isAccountRoute = location.pathname.startsWith("/account");
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/_authenticated")({
           },
         });
       }
-      
+
       if (!isAdminRoute) {
         throw redirect({
           to: "/auth",
@@ -43,8 +45,8 @@ export const Route = createFileRoute("/_authenticated")({
         .select("role")
         .eq("user_id", session.user.id);
 
-      const hasAdminRole = roles?.some(r => r.role === "admin");
-      
+      const hasAdminRole = roles?.some((r) => r.role === "admin");
+
       if (isAdminRoute && !hasAdminRole) {
         console.log("User is not admin, redirecting to /unauthorized");
         // Deny access to normal customers and redirect to unauthorized

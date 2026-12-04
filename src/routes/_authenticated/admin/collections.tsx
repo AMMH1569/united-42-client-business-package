@@ -1,15 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { createCollection, updateCollectionProducts, deleteCollection, getAdminCollections } from "@/lib/management.functions";
+import {
+  createCollection,
+  updateCollectionProducts,
+  deleteCollection,
+  getAdminCollections,
+} from "@/lib/management.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Edit, Library, Trash2 } from "lucide-react";
@@ -19,14 +24,46 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
+import type { Database } from "@/integrations/supabase/types";
+
+type CollectionRow = Database["public"]["Tables"]["collections"]["Row"];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isCollectionRow(value: unknown): value is CollectionRow {
+  return (
+    isRecord(value) &&
+    typeof value["id"] === "string" &&
+    typeof value["name"] === "string" &&
+    typeof value["slug"] === "string" &&
+    ["description", "image_url", "type", "created_at", "updated_at"].every(
+      (key) => value[key] === null || typeof value[key] === "string",
+    ) &&
+    (value["is_published"] === null || typeof value["is_published"] === "boolean")
+  );
+}
+
+async function fetchAdminCollections(): Promise<CollectionRow[]> {
+  const result: unknown = await getAdminCollections();
+  return Array.isArray(result) ? result.filter(isCollectionRow) : [];
+}
 
 export const Route = createFileRoute("/_authenticated/admin/collections")({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
       queryKey: ["admin-collections"],
-      queryFn: () => getAdminCollections(),
+      queryFn: fetchAdminCollections,
     });
   },
   component: AdminCollectionsPage,
@@ -39,7 +76,7 @@ function AdminCollectionsPage() {
 
   const { data: collections } = useSuspenseQuery({
     queryKey: ["admin-collections"],
-    queryFn: () => getAdminCollections(),
+    queryFn: fetchAdminCollections,
   });
 
   const createMutation = useMutation({
@@ -50,9 +87,9 @@ function AdminCollectionsPage() {
       toast.success("Collection created successfully");
       setImageUrl("");
     },
-    onError: (error: any) => {
+    onError: (error) => {
       toast.error(`Error: ${error.message}`);
-    }
+    },
   });
 
   const deleteMutation = useMutation({
@@ -61,9 +98,8 @@ function AdminCollectionsPage() {
       queryClient.invalidateQueries({ queryKey: ["admin-collections"] });
       toast.success("Collection deleted");
     },
-    onError: (error: any) => toast.error(error.message)
+    onError: (error) => toast.error(error.message),
   });
-
 
   const handleCreate = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -73,7 +109,7 @@ function AdminCollectionsPage() {
       slug: formData.get("slug") as string,
       description: formData.get("description") as string,
       image_url: formData.get("image_url") as string,
-      type: formData.get("type") as string || 'custom',
+      type: (formData.get("type") as string) || "custom",
       is_published: true,
     };
     createMutation.mutate({ data });
@@ -109,7 +145,11 @@ function AdminCollectionsPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
-                <Textarea id="description" name="description" placeholder="Editorial description..." />
+                <Textarea
+                  id="description"
+                  name="description"
+                  placeholder="Editorial description..."
+                />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -127,7 +167,9 @@ function AdminCollectionsPage() {
                 </div>
               </div>
               <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>Cancel</Button>
+                <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>
+                  Cancel
+                </Button>
                 <Button type="submit" disabled={createMutation.isPending}>
                   {createMutation.isPending ? "Creating..." : "Create Collection"}
                 </Button>
@@ -150,7 +192,7 @@ function AdminCollectionsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {collections.map((coll: any) => (
+              {collections.map((coll) => (
                 <TableRow key={coll.id}>
                   <TableCell>
                     {coll.image_url ? (
@@ -166,12 +208,17 @@ function AdminCollectionsPage() {
                     <div className="text-xs text-muted-foreground">/{coll.slug}</div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="text-[10px] uppercase">{coll.type || 'Custom'}</Badge>
+                    <Badge variant="outline" className="text-[10px] uppercase">
+                      {coll.type || "Custom"}
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Switch checked={coll.is_published} disabled />
-                      <Badge variant={coll.is_published ? "default" : "secondary"} className="text-[10px] uppercase">
+                      <Switch checked={coll.is_published ?? false} disabled />
+                      <Badge
+                        variant={coll.is_published ? "default" : "secondary"}
+                        className="text-[10px] uppercase"
+                      >
                         {coll.is_published ? "Published" : "Draft"}
                       </Badge>
                     </div>
@@ -181,18 +228,17 @@ function AdminCollectionsPage() {
                       <Button variant="ghost" size="icon">
                         <Edit className="w-4 h-4" />
                       </Button>
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         className="text-destructive"
                         onClick={() => {
-                          if(confirm("Delete this collection?")) deleteMutation.mutate(coll.id);
+                          if (confirm("Delete this collection?")) deleteMutation.mutate(coll.id);
                         }}
                         disabled={deleteMutation.isPending}
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
-
                     </div>
                   </TableCell>
                 </TableRow>

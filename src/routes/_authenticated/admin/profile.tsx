@@ -41,11 +41,11 @@ function AdminProfilePage() {
         data: {
           full_name: formData.full_name,
           phone: formData.phone,
-        }
+        },
       });
       toast.success("Admin profile updated successfully");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update profile");
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to update profile");
     } finally {
       setIsSubmitting(false);
     }
@@ -59,19 +59,24 @@ function AdminProfilePage() {
         </div>
         <div>
           <h2 className="text-3xl font-serif">Admin Account</h2>
-          <p className="text-muted-foreground italic">Manage your administrative profile and security.</p>
+          <p className="text-muted-foreground italic">
+            Manage your administrative profile and security.
+          </p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-8 max-w-2xl bg-background/50 border border-primary/10 rounded-2xl p-8 backdrop-blur-sm">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-8 max-w-2xl bg-background/50 border border-primary/10 rounded-2xl p-8 backdrop-blur-sm"
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="space-y-3">
             <Label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold flex items-center gap-2">
               <User className="h-3 w-3" /> Admin Name
             </Label>
-            <Input 
+            <Input
               value={formData.full_name}
-              onChange={(e) => setFormData(prev => ({ ...prev, full_name: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, full_name: e.target.value }))}
               placeholder="Your full name"
               className="h-12 bg-background/50 border-border/50 rounded-xl"
             />
@@ -81,9 +86,9 @@ function AdminProfilePage() {
             <Label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold flex items-center gap-2">
               <Phone className="h-3 w-3" /> Contact Phone
             </Label>
-            <Input 
+            <Input
               value={formData.phone}
-              onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
               placeholder="e.g. +95 9..."
               className="h-12 bg-background/50 border-border/50 rounded-xl"
             />
@@ -93,7 +98,7 @@ function AdminProfilePage() {
             <Label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold flex items-center gap-2">
               <Mail className="h-3 w-3" /> Admin Email
             </Label>
-            <Input 
+            <Input
               value={formData.email}
               disabled
               className="h-12 bg-muted/50 border-border/30 rounded-xl text-muted-foreground cursor-not-allowed font-mono"
@@ -108,12 +113,16 @@ function AdminProfilePage() {
           <p className="text-xs text-muted-foreground max-w-[300px]">
             Any changes to administrative accounts are logged for security purposes.
           </p>
-          <Button 
-            type="submit" 
+          <Button
+            type="submit"
             disabled={isSubmitting}
             className="h-14 px-8 rounded-xl font-bold uppercase tracking-widest text-xs gap-2"
           >
-            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            {isSubmitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
             Update Profile
           </Button>
         </div>

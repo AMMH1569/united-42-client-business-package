@@ -11,8 +11,39 @@ import { Loader2, Pencil, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import type { Database } from "@/integrations/supabase/types";
 
 type ReceiptSearch = { edit?: boolean; print?: boolean };
+type ReceiptRow = Database["public"]["Tables"]["receipts"]["Row"];
+type ReceiptItemRow = Database["public"]["Tables"]["receipt_items"]["Row"];
+type ReceiptWithItems = ReceiptRow & { receipt_items: ReceiptItemRow[] };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isReceiptWithItems(value: unknown): value is ReceiptWithItems {
+  if (!isRecord(value)) return false;
+  const items: unknown = value["receipt_items"];
+  return (
+    typeof value["id"] === "string" &&
+    typeof value["receipt_number"] === "string" &&
+    typeof value["customer_name"] === "string" &&
+    typeof value["business_name"] === "string" &&
+    typeof value["receipt_date"] === "string" &&
+    Array.isArray(items) &&
+    items.every(
+      (item: unknown) =>
+        isRecord(item) &&
+        typeof item["id"] === "string" &&
+        typeof item["receipt_id"] === "string" &&
+        typeof item["description"] === "string" &&
+        typeof item["quantity"] === "number" &&
+        typeof item["unit_price"] === "number" &&
+        typeof item["amount"] === "number",
+    )
+  );
+}
 
 export const Route = createFileRoute("/_authenticated/admin/receipts/$receiptId")({
   component: ReceiptDetailPage,
@@ -27,10 +58,13 @@ function ReceiptDetailPage() {
   const printRequested = Boolean(search.print);
   const printedRef = useRef(false);
 
-  const fetchReceipt = useServerFn(getStandaloneReceipt);
+  const fetchReceiptFn = useServerFn(getStandaloneReceipt);
   const { data: receipt, isLoading } = useQuery({
     queryKey: ["standalone-receipt", receiptId],
-    queryFn: () => fetchReceipt({ data: { id: receiptId } }),
+    queryFn: async () => {
+      const result: unknown = await fetchReceiptFn({ data: { id: receiptId } });
+      return isReceiptWithItems(result) ? result : null;
+    },
   });
 
   const update = useMutation({
@@ -41,7 +75,7 @@ function ReceiptDetailPage() {
       queryClient.invalidateQueries({ queryKey: ["standalone-receipts"] });
       navigate({ to: "/admin/receipts/$receiptId", params: { receiptId } });
     },
-    onError: (err: any) => toast.error(err?.message || "Failed to update receipt"),
+    onError: (err) => toast.error(err?.message || "Failed to update receipt"),
   });
 
   // Auto-open the print dialog when arriving via ?print=1 (used by the receipts list "Print" action).
@@ -101,7 +135,7 @@ function ReceiptDetailPage() {
     tax: receipt.tax,
     shipping: receipt.shipping,
     amount_received: receipt.amount_received,
-    items: (receipt.receipt_items || []).map((item: any) => ({
+    items: (receipt.receipt_items || []).map((item) => ({
       description: item.description,
       quantity: item.quantity,
       unit_price: item.unit_price,
@@ -182,7 +216,9 @@ function ReceiptDetailPage() {
     <div className="space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
         <div>
-          <h2 className="font-serif text-2xl font-semibold tracking-tight">{receipt.receipt_number}</h2>
+          <h2 className="font-serif text-2xl font-semibold tracking-tight">
+            {receipt.receipt_number}
+          </h2>
           <p className="text-sm text-muted-foreground">Standalone receipt</p>
         </div>
         <div className="flex flex-wrap gap-2">

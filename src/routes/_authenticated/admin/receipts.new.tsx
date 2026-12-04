@@ -20,7 +20,7 @@ function NewReceiptPage() {
       toast.success("Receipt created successfully.");
       navigate({ to: "/admin/receipts/$receiptId", params: { receiptId: receipt.id } });
     },
-    onError: (err: any) => toast.error(err?.message || "Failed to create receipt"),
+    onError: (err) => toast.error(err?.message || "Failed to create receipt"),
   });
 
   const handleSubmit = (form: ReceiptFormData) => {

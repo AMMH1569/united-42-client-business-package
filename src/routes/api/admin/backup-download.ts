@@ -15,11 +15,8 @@ export const Route = createFileRoute("/api/admin/backup-download")({
           .trim();
         if (!token) return new Response("Unauthorized", { status: 401 });
 
-        const { supabaseAdmin } = await import(
-          "@/integrations/supabase/client.server"
-        );
-        const { data: userData, error: userError } =
-          await supabaseAdmin.auth.getUser(token);
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: userData, error: userError } = await supabaseAdmin.auth.getUser(token);
         const userId = userData?.user?.id;
         if (userError || !userId) {
           return new Response("Unauthorized", { status: 401 });
@@ -32,9 +29,7 @@ export const Route = createFileRoute("/api/admin/backup-download")({
           .maybeSingle();
         if (!roleRow) return new Response("Forbidden", { status: 403 });
 
-        const { loadSnapshot, writeAuditLog } = await import(
-          "@/lib/backup-engine.server"
-        );
+        const { loadSnapshot, writeAuditLog } = await import("@/lib/backup-engine.server");
         const { snapshot, row } = await loadSnapshot(backupId);
         if (!row) return new Response("Backup not found", { status: 404 });
         if (!snapshot) {

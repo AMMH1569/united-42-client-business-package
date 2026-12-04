@@ -22,24 +22,24 @@ Implement the complete content management, promotions, and curated collections s
 ### 2. Server Functions
 
 - **Management (`src/lib/management.functions.ts`)**:
-    - CRUD for Promotions, Collections, and Articles.
-    - Association management (assigning products to collections/promotions).
+  - CRUD for Promotions, Collections, and Articles.
+  - Association management (assigning products to collections/promotions).
 - **Content Retrieval (`src/lib/content.functions.ts`)**:
-    - `getActivePromotions`, `getPromotionBySlug`.
-    - `getCollections`, `getCollectionBySlug`.
-    - `getArticles`, `getArticleBySlug`.
+  - `getActivePromotions`, `getPromotionBySlug`.
+  - `getCollections`, `getCollectionBySlug`.
+  - `getArticles`, `getArticleBySlug`.
 
 ### 3. Frontend Routes
 
 - **Storefront**:
-    - `src/routes/promotions.tsx` (Enhanced).
-    - `src/routes/collections.$slug.tsx`.
-    - `src/routes/articles.tsx` (Index).
-    - `src/routes/articles.$slug.tsx`.
+  - `src/routes/promotions.tsx` (Enhanced).
+  - `src/routes/collections.$slug.tsx`.
+  - `src/routes/articles.tsx` (Index).
+  - `src/routes/articles.$slug.tsx`.
 - **Admin Dashboard**:
-    - `src/routes/_authenticated/admin/promotions.tsx` (CRUD UI).
-    - `src/routes/_authenticated/admin/collections.tsx` (CRUD UI).
-    - `src/routes/_authenticated/admin/articles.tsx` (CRUD UI).
+  - `src/routes/_authenticated/admin/promotions.tsx` (CRUD UI).
+  - `src/routes/_authenticated/admin/collections.tsx` (CRUD UI).
+  - `src/routes/_authenticated/admin/articles.tsx` (CRUD UI).
 
 ### 4. SEO & Performance
 
@@ -50,6 +50,7 @@ Implement the complete content management, promotions, and curated collections s
 ## Verification Plan
 
 ### Manual Verification
+
 1. Access `/admin` to verify new menu items appear.
 2. Create a test Promotion, Collection, and Article in the admin UI.
 3. Verify they appear on their respective public routes (`/promotions`, `/collections/$slug`, `/articles`).

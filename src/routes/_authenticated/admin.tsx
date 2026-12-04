@@ -1,25 +1,32 @@
-import { createFileRoute, Outlet, Link, useLocation, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Outlet,
+  Link,
+  useLocation,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { 
-  LayoutDashboard, 
-  Package, 
-  Tag, 
-  Layers, 
-  Inbox, 
-  CreditCard, 
-  Users, 
-  RefreshCcw, 
-  Zap, 
-  Library, 
-  FileText, 
-  Database as DbIcon, 
-  Settings, 
+import {
+  LayoutDashboard,
+  Package,
+  Tag,
+  Layers,
+  Inbox,
+  CreditCard,
+  Users,
+  RefreshCcw,
+  Zap,
+  Library,
+  FileText,
+  Database as DbIcon,
+  Settings,
   Search,
   ChevronRight,
   LogOut,
   Menu,
   ShieldCheck,
-  ReceiptText
+  ReceiptText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -53,7 +60,49 @@ const sidebarItems = [
 
 export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminLayout,
+  errorComponent: AdminErrorBoundary,
 });
+
+function AdminErrorBoundary({ error, reset }: { error: unknown; reset: () => void }) {
+  const router = useRouter();
+  const [retryError, setRetryError] = React.useState<string | null>(null);
+
+  const retry = async () => {
+    setRetryError(null);
+    try {
+      await router.invalidate();
+      reset();
+    } catch (retryFailure) {
+      setRetryError(
+        retryFailure instanceof Error ? retryFailure.message : "The request could not be retried.",
+      );
+    }
+  };
+
+  return (
+    <div className="flex min-h-[50vh] items-center justify-center p-8">
+      <div role="alert" className="max-w-lg space-y-3 text-center">
+        <h2 className="text-xl font-semibold">This admin page couldn’t load</h2>
+        <p className="text-sm text-muted-foreground">
+          {error instanceof Error ? error.message : "An unexpected error occurred."}
+        </p>
+        {retryError && <p className="text-sm text-destructive">{retryError}</p>}
+        <Button onClick={() => void retry()}>Retry</Button>
+      </div>
+    </div>
+  );
+}
+
+function getAdminPageTitle(pathname: string): string {
+  if (pathname === "/admin/products/new") return "Add Product";
+  if (/^\/admin\/products\/[^/]+$/.test(pathname)) return "Edit Product";
+  if (pathname === "/admin/articles/new") return "New Article";
+  if (/^\/admin\/orders\/[^/]+$/.test(pathname)) return "Order Details";
+  if (pathname === "/admin/receipts/new") return "New Receipt";
+  if (/^\/admin\/receipts\/[^/]+$/.test(pathname)) return "Receipt Details";
+
+  return sidebarItems.find((item) => item.href === pathname)?.label || "Admin Panel";
+}
 
 function AdminLayout() {
   const location = useLocation();
@@ -126,11 +175,11 @@ function AdminLayout() {
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      
+
       toast.success("Logged out successfully");
       navigate({ to: "/admin/login" });
-    } catch (error: any) {
-      toast.error(error.message || "Failed to log out");
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to log out");
     }
   };
 
@@ -140,10 +189,12 @@ function AdminLayout() {
       <aside className="hidden w-64 shrink-0 border-r border-border/60 bg-sidebar md:block">
         <div className="h-full flex flex-col">
           <div className="border-b border-border/60 px-6 py-5">
-            <h2 className="text-sm font-bold tracking-widest uppercase text-primary">Admin Control</h2>
+            <h2 className="text-sm font-bold tracking-widest uppercase text-primary">
+              Admin Control
+            </h2>
             <p className="text-[10px] text-muted-foreground uppercase mt-1">United 42 Management</p>
           </div>
-          
+
           <ScrollArea className="flex-1 py-4">
             <nav className="px-2 space-y-1">
               {sidebarItems.map((item) => {
@@ -154,9 +205,9 @@ function AdminLayout() {
                     to={item.href}
                     className={cn(
                       "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                      isActive 
-                        ? "bg-primary/12 text-primary" 
-                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      isActive
+                        ? "bg-primary/12 text-primary"
+                        : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                     )}
                   >
                     <item.icon className="h-4 w-4" />
@@ -168,11 +219,14 @@ function AdminLayout() {
           </ScrollArea>
 
           <div className="p-4 border-t space-y-2">
-            <Link to="/" className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors">
+            <Link
+              to="/"
+              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors"
+            >
               <ChevronRight className="h-3 w-3 rotate-180" />
               Back to Storefront
             </Link>
-            <button 
+            <button
               onClick={handleLogout}
               className="w-full flex items-center gap-2 text-xs text-red-500 hover:text-red-600 transition-colors pt-2 border-t border-border/50"
             >
@@ -187,18 +241,24 @@ function AdminLayout() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-border/60 bg-background/80 px-6 backdrop-blur-xl">
           <h1 className="font-serif text-xl tracking-tight">
-            {sidebarItems.find(i => i.href === location.pathname)?.label || "Admin Panel"}
+            {getAdminPageTitle(location.pathname)}
           </h1>
           <div className="flex items-center gap-4">
             <div className="relative hidden sm:block">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <input 
-                type="search" 
-                placeholder="Search..." 
+              <input
+                type="search"
+                placeholder="Search..."
                 className="h-10 w-64 rounded-lg border border-border bg-secondary/50 pl-9 text-sm outline-none transition-colors focus:border-primary"
               />
             </div>
-            <Button variant="ghost" size="icon" onClick={handleLogout} title="Logout" className="text-muted-foreground hover:text-red-500">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleLogout}
+              title="Logout"
+              className="text-muted-foreground hover:text-red-500"
+            >
               <LogOut className="h-5 w-5" />
             </Button>
 
@@ -208,11 +268,19 @@ function AdminLayout() {
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent data-admin-panel side="right" className="w-[280px] border-l border-border bg-sidebar p-0">
+              <SheetContent
+                data-admin-panel
+                side="right"
+                className="w-[280px] border-l border-border bg-sidebar p-0"
+              >
                 <div className="flex h-full flex-col">
                   <div className="border-b border-border/60 px-6 py-5">
-                    <h2 className="text-sm font-bold uppercase tracking-widest text-primary">Admin Control</h2>
-                    <p className="mt-1 text-[10px] uppercase text-muted-foreground">United 42 Management</p>
+                    <h2 className="text-sm font-bold uppercase tracking-widest text-primary">
+                      Admin Control
+                    </h2>
+                    <p className="mt-1 text-[10px] uppercase text-muted-foreground">
+                      United 42 Management
+                    </p>
                   </div>
                   <ScrollArea className="flex-1 py-4">
                     <nav className="space-y-1 px-2">
@@ -227,7 +295,7 @@ function AdminLayout() {
                               "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                               isActive
                                 ? "bg-primary/12 text-primary"
-                                : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                                : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                             )}
                           >
                             <item.icon className="h-4 w-4" />
@@ -238,7 +306,11 @@ function AdminLayout() {
                     </nav>
                   </ScrollArea>
                   <div className="space-y-2 border-t p-4">
-                    <Link to="/" onClick={() => setIsMobileNavOpen(false)} className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-primary">
+                    <Link
+                      to="/"
+                      onClick={() => setIsMobileNavOpen(false)}
+                      className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-primary"
+                    >
                       <ChevronRight className="h-3 w-3 rotate-180" />
                       Back to Storefront
                     </Link>

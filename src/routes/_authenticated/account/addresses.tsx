@@ -80,20 +80,26 @@ function AddressesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {addresses.map((addr: any) => (
-            <div 
-              key={addr.id} 
+          {addresses.map((addr) => (
+            <div
+              key={addr.id}
               className={`p-6 rounded-2xl border transition-all relative group ${
-                addr.is_default ? 'border-accent bg-accent/5' : 'border-border/40 bg-background/20 hover:border-accent/30'
+                addr.is_default
+                  ? "border-accent bg-accent/5"
+                  : "border-border/40 bg-background/20 hover:border-accent/30"
               }`}
             >
               <div className="flex justify-between mb-4">
-                <span className={`text-[10px] font-bold uppercase tracking-[0.2em] ${addr.is_default ? 'text-accent' : 'text-muted-foreground'}`}>
-                  {addr.is_default ? "Default Address" : (addr.label || "Shipping Address")}
+                <span
+                  className={`text-[10px] font-bold uppercase tracking-[0.2em] ${addr.is_default ? "text-accent" : "text-muted-foreground"}`}
+                >
+                  {addr.is_default ? "Default Address" : addr.label || "Shipping Address"}
                 </span>
-                <MapPin className={`h-4 w-4 ${addr.is_default ? 'text-accent' : 'text-muted-foreground/40'}`} />
+                <MapPin
+                  className={`h-4 w-4 ${addr.is_default ? "text-accent" : "text-muted-foreground/40"}`}
+                />
               </div>
-              
+
               <div className="space-y-1">
                 <p className="font-bold text-lg">{addr.full_name}</p>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -103,23 +109,31 @@ function AddressesPage() {
                 <div className="mt-3 space-y-0.5">
                   <p className="text-sm">{addr.address_line1}</p>
                   {addr.address_line2 && <p className="text-sm">{addr.address_line2}</p>}
-                  <p className="text-sm">{addr.city}, {addr.state} {addr.postal_code}</p>
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-2">{addr.country}</p>
+                  <p className="text-sm">
+                    {addr.city}, {addr.state} {addr.postal_code}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-2">
+                    {addr.country}
+                  </p>
                 </div>
               </div>
 
               <div className="mt-6 flex gap-4 border-t border-border/20 pt-4">
                 {!addr.is_default && (
-                  <button 
+                  <button
                     disabled={isProcessing === addr.id}
                     onClick={() => handleSetDefault(addr.id)}
                     className="text-[10px] font-bold uppercase text-accent hover:text-primary transition-colors flex items-center gap-1"
                   >
-                    {isProcessing === addr.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />}
+                    {isProcessing === addr.id ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="h-3 w-3" />
+                    )}
                     Set Default
                   </button>
                 )}
-                <button 
+                <button
                   disabled={isProcessing === addr.id}
                   onClick={() => handleDelete(addr.id)}
                   className="text-[10px] font-bold uppercase text-muted-foreground hover:text-destructive transition-colors flex items-center gap-1 ml-auto"

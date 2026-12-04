@@ -3,7 +3,14 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
@@ -41,8 +48,8 @@ function ResetPasswordPage() {
       if (error) throw error;
       toast.success("Password updated successfully");
       navigate({ to: "/auth" });
-    } catch (error: any) {
-      toast.error(error?.message ?? "Failed to reset password");
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to reset password");
     } finally {
       setIsLoading(false);
     }
@@ -91,7 +98,11 @@ function ResetPasswordPage() {
                   className="bg-background/50"
                 />
               </div>
-              <Button type="submit" className="w-full bg-accent text-accent-foreground font-bold hover:bg-accent/90" disabled={isLoading}>
+              <Button
+                type="submit"
+                className="w-full bg-accent text-accent-foreground font-bold hover:bg-accent/90"
+                disabled={isLoading}
+              >
                 {isLoading ? "Updating..." : "Update Password"}
               </Button>
             </form>

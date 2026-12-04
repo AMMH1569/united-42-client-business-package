@@ -5,7 +5,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { adminPasswordLogin } from "@/lib/admin-login.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { ChevronLeft, Eye, EyeOff } from "lucide-react";
@@ -43,8 +50,8 @@ function AdminLoginPage() {
 
       toast.success("Admin access granted");
       navigate({ to: "/admin/dashboard" });
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Sign-in failed");
     } finally {
       setIsLoading(false);
     }
@@ -55,7 +62,10 @@ function AdminLoginPage() {
       <Card className="w-full max-w-md bg-card/30 backdrop-blur-sm border-border/40">
         <CardHeader className="space-y-1 text-center">
           <div className="mb-6 flex justify-center">
-            <Link to="/" className="font-serif text-2xl tracking-tighter hover:opacity-80 transition-opacity">
+            <Link
+              to="/"
+              className="font-serif text-2xl tracking-tighter hover:opacity-80 transition-opacity"
+            >
               UNITED 42
             </Link>
           </div>
@@ -66,16 +76,15 @@ function AdminLoginPage() {
         </CardHeader>
         <CardContent className="space-y-4 font-sans">
           <form onSubmit={handleAdminAuth} className="space-y-4">
-
             <div className="space-y-2">
               <Label htmlFor="password">Admin Password</Label>
               <div className="relative">
-                <Input 
-                  id="password" 
-                  type={showPassword ? "text" : "password"} 
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  required 
+                  required
                   className="bg-background/50 border-border/40 pr-10"
                 />
                 <button
@@ -87,14 +96,18 @@ function AdminLoginPage() {
                 </button>
               </div>
             </div>
-            <Button type="submit" className="w-full bg-primary text-primary-foreground font-bold hover:bg-primary/90 py-6 uppercase tracking-widest text-xs" disabled={isLoading}>
+            <Button
+              type="submit"
+              className="w-full bg-primary text-primary-foreground font-bold hover:bg-primary/90 py-6 uppercase tracking-widest text-xs"
+              disabled={isLoading}
+            >
               {isLoading ? "Signing In..." : "Sign In"}
             </Button>
           </form>
         </CardContent>
         <CardFooter className="flex flex-col space-y-4 border-t border-border/10 pt-6">
-          <Link 
-            to="/auth" 
+          <Link
+            to="/auth"
             className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors font-bold flex items-center gap-1 justify-center"
           >
             <ChevronLeft className="h-3 w-3" /> Back to Customer Login

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
 /**
  * Shared server-only helper: creates (or returns) the United 42 automatic
@@ -20,10 +21,10 @@ export function orderNumberToReceiptNumber(orderNumber: string): string {
 }
 
 export async function ensureOrderReceipt(
-  supabase: SupabaseClient<any, any, any>,
+  supabase: SupabaseClient<Database>,
   orderId: string,
   createdBy?: string | null,
-): Promise<any> {
+): Promise<Database["public"]["Tables"]["order_receipts"]["Row"]> {
   // 1. Existing receipt wins (idempotent)
   const { data: existing, error: findError } = await supabase
     .from("order_receipts")
@@ -80,10 +81,12 @@ export async function ensureOrderReceipt(
  * confirmed but the receipt row is missing (e.g. it failed at confirmation
  * time), create it with the service-role client since customers cannot insert.
  */
-export async function ensureOrderReceiptPrivileged(orderId: string): Promise<any | null> {
+export async function ensureOrderReceiptPrivileged(
+  orderId: string,
+): Promise<Database["public"]["Tables"]["order_receipts"]["Row"] | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    return await ensureOrderReceipt(supabaseAdmin as any, orderId, null);
+    return await ensureOrderReceipt(supabaseAdmin, orderId, null);
   } catch (err) {
     console.error("[receipt] privileged ensure failed:", err);
     return null;

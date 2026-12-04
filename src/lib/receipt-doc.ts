@@ -81,11 +81,9 @@ export function computeTotals(input: {
   shipping?: number;
   amountReceived?: number;
 }) {
-  const clamp = (n: number | undefined) => (Number.isFinite(n) && (n as number) > 0 ? (n as number) : 0);
-  const subtotal = input.items.reduce(
-    (sum, i) => sum + clamp(i.quantity) * clamp(i.unitPrice),
-    0
-  );
+  const clamp = (n: number | undefined) =>
+    Number.isFinite(n) && (n as number) > 0 ? (n as number) : 0;
+  const subtotal = input.items.reduce((sum, i) => sum + clamp(i.quantity) * clamp(i.unitPrice), 0);
   const discount = Math.min(clamp(input.discount), subtotal);
   const tax = clamp(input.tax);
   const shipping = clamp(input.shipping);

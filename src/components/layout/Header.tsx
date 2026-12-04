@@ -5,11 +5,13 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { getCart } from "@/lib/cart.functions";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth } from "@/hooks/use-auth-context";
 import { getUserRole } from "@/lib/auth.functions";
 import { Suspense, lazy } from "react";
 
-const SearchOverlay = lazy(() => import("../search/SearchOverlay").then(m => ({ default: m.SearchOverlay })));
+const SearchOverlay = lazy(() =>
+  import("../search/SearchOverlay").then((m) => ({ default: m.SearchOverlay })),
+);
 
 export function Header() {
   const { session } = useAuth();
@@ -28,12 +30,24 @@ export function Header() {
     enabled: !!session,
   });
 
-  const profileLink = !session 
-    ? "/auth" 
-    : userRole === "admin" 
-      ? "/admin/dashboard" 
-      : "/account";
-
+  const profileLink = !session ? "/auth" : userRole === "admin" ? "/admin/dashboard" : "/account";
+  const navigationItems = [
+    { label: "Home", to: "/" },
+    { label: "Shop", to: "/shop" },
+    { label: "Brands", to: "/brands" },
+    { label: "Categories", to: "/categories" },
+    { label: "Promotions", to: "/promotions" },
+    { label: "Wholesale", to: "/wholesale" },
+    { label: "Journal", to: "/articles" },
+    { label: "About", to: "/about" },
+    { label: "Contact", to: "/contact" },
+  ] as const;
+  const mobileNavigationItems = [
+    ...navigationItems,
+    { label: "Favorites", to: "/account/favorites" },
+    { label: "Track Order", to: "/account/orders" },
+    { label: "Account", to: profileLink },
+  ] as const;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur-xl">
@@ -47,21 +61,10 @@ export function Header() {
 
         {/* Center: Desktop Navigation */}
         <div className="hidden lg:flex lg:items-center lg:gap-7">
-          {[
-            { label: "Home", to: "/" },
-            { label: "Shop", to: "/shop", search: {} },
-            { label: "Brands", to: "/brands" },
-            { label: "Categories", to: "/categories" },
-            { label: "Promotions", to: "/promotions" },
-            { label: "Wholesale", to: "/wholesale" },
-            { label: "Journal", to: "/articles" },
-            { label: "About", to: "/about" },
-            { label: "Contact", to: "/contact" },
-          ].map((item) => (
+          {navigationItems.map((item) => (
             <Link
               key={item.to}
-              to={item.to as any}
-              search={(item as any).search}
+              to={item.to}
               className="relative text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
             >
               {item.label}
@@ -78,59 +81,62 @@ export function Header() {
           >
             <Search className="h-5 w-5" aria-hidden />
           </button>
-          
+
           {isSearchOpen && (
             <Suspense>
               <SearchOverlay onClose={() => setIsSearchOpen(false)} />
             </Suspense>
           )}
-          <Link to="/account/favorites" aria-label="View favorites" className="hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:block">
+          <Link
+            to="/account/favorites"
+            aria-label="View favorites"
+            className="hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:block"
+          >
             <Heart className="h-5 w-5" aria-hidden />
           </Link>
-          <Link to="/cart" aria-label="View cart" className="relative rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+          <Link
+            to="/cart"
+            aria-label="View cart"
+            className="relative rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
             <ShoppingCart className="h-5 w-5" aria-hidden />
             {cartItemCount > 0 && (
               <span className="absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
                 {cartItemCount}
               </span>
             )}
-
           </Link>
-          <Link to={profileLink as any} aria-label="Account" className="hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:block">
+          <Link
+            to={profileLink}
+            aria-label="Account"
+            className="hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:block"
+          >
             <User className="h-5 w-5" aria-hidden />
           </Link>
 
           {/* Mobile Menu Trigger */}
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild>
-              <button aria-label="Open menu" className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden">
+              <button
+                aria-label="Open menu"
+                className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden"
+              >
                 <Menu className="h-6 w-6" aria-hidden />
               </button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] border-l border-border bg-background p-0">
+            <SheetContent
+              side="right"
+              className="w-[300px] border-l border-border bg-background p-0"
+            >
               <div className="flex flex-col h-full">
                 <div className="flex items-center border-b p-4">
                   <span className="font-serif text-xl font-bold">UNITED 42</span>
                 </div>
                 <div className="flex-1 overflow-y-auto py-4">
-                  {[
-                    { label: "Home", to: "/" },
-                    { label: "Shop", to: "/shop", search: {} },
-                    { label: "Brands", to: "/brands" },
-                    { label: "Categories", to: "/categories" },
-                    { label: "Promotions", to: "/promotions" },
-                    { label: "Wholesale", to: "/wholesale" },
-                    { label: "Journal", to: "/articles" },
-                    { label: "About", to: "/about" },
-                    { label: "Contact", to: "/contact" },
-                    { label: "Favorites", to: "/account/favorites" },
-                    { label: "Track Order", to: "/account/orders" },
-                    { label: "Account", to: profileLink },
-                  ].map((item) => (
+                  {mobileNavigationItems.map((item) => (
                     <Link
                       key={item.label}
-                      to={item.to as any}
-                      search={(item as any).search}
+                      to={item.to}
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="flex items-center justify-between px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] border-b border-border/40 transition-colors hover:bg-secondary/60"
                     >
@@ -138,18 +144,18 @@ export function Header() {
                       <ChevronRight className="h-3 w-3 text-muted-foreground" />
                     </Link>
                   ))}
-                  
+
                   {/* Mobile Search */}
                   <div className="p-6">
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <input 
-                        type="text" 
+                      <input
+                        type="text"
                         placeholder="Search collection..."
                         className="w-full rounded-lg border border-border bg-secondary/50 py-3 pl-10 pr-4 text-sm outline-none transition-colors focus:border-primary"
                         onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            window.location.href = `/shop?searchTerm=${encodeURIComponent(e.currentTarget.value)}`;
+                          if (e.key === "Enter") {
+                            window.location.href = `/shop?q=${encodeURIComponent(e.currentTarget.value)}`;
                             setIsMobileMenuOpen(false);
                           }
                         }}
@@ -174,7 +180,6 @@ export function Header() {
           </span>
         </div>
       </div>
-
     </header>
   );
 }

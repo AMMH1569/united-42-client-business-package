@@ -6,7 +6,10 @@ import DOMPurify from "dompurify";
  */
 function stripDangerousMarkup(html: string): string {
   return html
-    .replace(/<\s*(script|style|iframe|object|embed|link|meta|form|base)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(
+      /<\s*(script|style|iframe|object|embed|link|meta|form|base)\b[\s\S]*?<\s*\/\s*\1\s*>/gi,
+      "",
+    )
     .replace(/<\s*(script|style|iframe|object|embed|link|meta|form|base)\b[^>]*>/gi, "")
     .replace(/\son[a-z-]+\s*=\s*"[^"]*"/gi, "")
     .replace(/\son[a-z-]+\s*=\s*'[^']*'/gi, "")

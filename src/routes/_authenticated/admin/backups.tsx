@@ -51,28 +51,35 @@ export const Route = createFileRoute("/_authenticated/admin/backups")({
   component: BackupsAdmin,
 });
 
-type Backup = {
-  id: string;
-  backup_type: string;
-  status: string;
-  version: string;
-  record_counts: Record<string, number> | null;
-  total_records: number;
-  size_bytes: number;
-  error_message: string | null;
-  created_by_email: string | null;
-  created_at: string;
-};
+import type { Database } from "@/integrations/supabase/types";
 
-type RestoreEvent = {
-  id: string;
-  backup_id: string | null;
-  mode: string;
-  status: string;
-  summary: Record<string, any> | null;
-  performed_by_email: string | null;
-  created_at: string;
-};
+type Backup = Pick<
+  Database["public"]["Tables"]["backups"]["Row"],
+  | "id"
+  | "backup_type"
+  | "status"
+  | "version"
+  | "record_counts"
+  | "total_records"
+  | "size_bytes"
+  | "error_message"
+  | "created_by_email"
+  | "created_at"
+>;
+type RestoreEvent = Pick<
+  Database["public"]["Tables"]["restore_events"]["Row"],
+  "id" | "backup_id" | "mode" | "status" | "summary" | "performed_by_email" | "created_at"
+>;
+
+function getErrorMessage(error: unknown): string | undefined {
+  return error instanceof Error ? error.message : undefined;
+}
+
+function getRestoreError(summary: RestoreEvent["summary"]): string | null {
+  if (typeof summary !== "object" || summary === null || Array.isArray(summary)) return null;
+  const error = summary["error"];
+  return typeof error === "string" ? error : null;
+}
 
 function formatBytes(bytes: number): string {
   if (!bytes) return "—";
@@ -116,14 +123,14 @@ function BackupsAdmin() {
     queryKey: ["backups"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("backups" as any)
+        .from("backups")
         .select(
           "id, backup_type, status, version, record_counts, total_records, size_bytes, error_message, created_by_email, created_at",
         )
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) throw error;
-      return (data ?? []) as unknown as Backup[];
+      return data ?? [];
     },
   });
 
@@ -131,12 +138,12 @@ function BackupsAdmin() {
     queryKey: ["restore-events"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("restore_events" as any)
+        .from("restore_events")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(20);
       if (error) throw error;
-      return (data ?? []) as unknown as RestoreEvent[];
+      return data ?? [];
     },
   });
 
@@ -148,8 +155,7 @@ function BackupsAdmin() {
   const [retention, setRetention] = useState<string>("");
   const [autoEnabled, setAutoEnabled] = useState<boolean | null>(null);
   const config = configQuery.data;
-  const retentionValue =
-    retention !== "" ? retention : String(config?.retention_count ?? 30);
+  const retentionValue = retention !== "" ? retention : String(config?.retention_count ?? 30);
   const autoValue = autoEnabled ?? config?.auto_enabled ?? true;
 
   const refreshAll = () => {
@@ -163,8 +169,8 @@ function BackupsAdmin() {
       const res = await createBackupNow();
       toast.success(`Backup saved — ${res.totalRecords} records`);
       refreshAll();
-    } catch (err: any) {
-      toast.error(err?.message ?? "Backup failed");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err) ?? "Backup failed");
       refreshAll();
     } finally {
       setCreating(false);
@@ -194,8 +200,8 @@ function BackupsAdmin() {
       a.remove();
       URL.revokeObjectURL(url);
       toast.success("Backup downloaded");
-    } catch (err: any) {
-      toast.error(err?.message ?? "Download failed");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err) ?? "Download failed");
     } finally {
       setBusyId(null);
     }
@@ -207,8 +213,8 @@ function BackupsAdmin() {
       const res = await verifyBackupFn({ data: { backupId: backup.id } });
       if (res.valid) toast.success(res.message);
       else toast.error(res.message);
-    } catch (err: any) {
-      toast.error(err?.message ?? "Verification failed");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err) ?? "Verification failed");
     } finally {
       setBusyId(null);
     }
@@ -217,13 +223,32 @@ function BackupsAdmin() {
   const handlePreview = async (backup: Backup) => {
     setBusyId(backup.id);
     try {
-      const res: any = await restoreBackupFn({
+      const res: unknown = await restoreBackupFn({
         data: { backupId: backup.id, mode: "preview" },
       });
-      setPreview({ id: backup.id, rows: res.summary.comparison ?? [] });
+      const summary =
+        typeof res === "object" && res !== null && "summary" in res ? res.summary : null;
+      const comparison =
+        typeof summary === "object" &&
+        summary !== null &&
+        "comparison" in summary &&
+        Array.isArray(summary.comparison)
+          ? summary.comparison.filter(
+              (row: unknown): row is { table: string; inBackup: number; live: number } =>
+                typeof row === "object" &&
+                row !== null &&
+                "table" in row &&
+                typeof row.table === "string" &&
+                "inBackup" in row &&
+                typeof row.inBackup === "number" &&
+                "live" in row &&
+                typeof row.live === "number",
+            )
+          : [];
+      setPreview({ id: backup.id, rows: comparison });
       refreshAll();
-    } catch (err: any) {
-      toast.error(err?.message ?? "Preview failed");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err) ?? "Preview failed");
     } finally {
       setBusyId(null);
     }
@@ -240,8 +265,8 @@ function BackupsAdmin() {
       setRestoreTarget(null);
       setConfirmText("");
       refreshAll();
-    } catch (err: any) {
-      toast.error(err?.message ?? "Restore failed");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err) ?? "Restore failed");
       refreshAll();
     } finally {
       setBusyId(null);
@@ -259,8 +284,8 @@ function BackupsAdmin() {
       toast.success("Backup settings saved");
       queryClient.invalidateQueries({ queryKey: ["backup-config"] });
       refreshAll();
-    } catch (err: any) {
-      toast.error(err?.message ?? "Could not save settings");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err) ?? "Could not save settings");
     }
   };
 
@@ -273,8 +298,8 @@ function BackupsAdmin() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Backups</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Complete point-in-time copies of every business table — orders,
-            payments, customers, receipts, products and more.
+            Complete point-in-time copies of every business table — orders, payments, customers,
+            receipts, products and more.
           </p>
         </div>
         <Button onClick={handleCreate} disabled={creating}>
@@ -308,9 +333,7 @@ function BackupsAdmin() {
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <HardDrive className="h-4 w-4" /> Latest size
           </div>
-          <p className="mt-2 text-lg font-medium">
-            {last ? formatBytes(last.size_bytes) : "—"}
-          </p>
+          <p className="mt-2 text-lg font-medium">{last ? formatBytes(last.size_bytes) : "—"}</p>
         </div>
       </section>
 
@@ -341,8 +364,8 @@ function BackupsAdmin() {
           </Button>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          Older automatic backups keep their history entry, but their stored data
-          is cleared to keep the database small.
+          Older automatic backups keep their history entry, but their stored data is cleared to keep
+          the database small.
         </p>
       </section>
 
@@ -383,9 +406,7 @@ function BackupsAdmin() {
                     {b.total_records} records · {formatBytes(b.size_bytes)} ·{" "}
                     {b.created_by_email ?? "system"}
                   </p>
-                  {b.error_message && (
-                    <p className="text-xs text-destructive">{b.error_message}</p>
-                  )}
+                  {b.error_message && <p className="text-xs text-destructive">{b.error_message}</p>}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button
@@ -433,17 +454,13 @@ function BackupsAdmin() {
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Restore history</h2>
         {(restoreQuery.data ?? []).length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No restores have been run.
-          </p>
+          <p className="text-sm text-muted-foreground">No restores have been run.</p>
         ) : (
           <div className="divide-y divide-border rounded-lg border border-border bg-card">
             {(restoreQuery.data ?? []).map((r) => (
               <div key={r.id} className="flex flex-col gap-1 p-4">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="font-medium">
-                    {new Date(r.created_at).toLocaleString()}
-                  </span>
+                  <span className="font-medium">{new Date(r.created_at).toLocaleString()}</span>
                   <Badge variant="outline" className="capitalize">
                     {r.mode}
                   </Badge>
@@ -459,7 +476,7 @@ function BackupsAdmin() {
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {r.performed_by_email ?? "system"}
-                  {r.summary?.["error"] ? ` · ${r.summary["error"]}` : ""}
+                  {getRestoreError(r.summary) ? ` · ${getRestoreError(r.summary)}` : ""}
                 </p>
               </div>
             ))}
@@ -485,29 +502,21 @@ function BackupsAdmin() {
               <div key={row.table} className="grid grid-cols-3 gap-2">
                 <span className="truncate">{row.table}</span>
                 <span className="text-right">{row.inBackup}</span>
-                <span className="text-right">
-                  {row.live < 0 ? "—" : row.live}
-                </span>
+                <span className="text-right">{row.live < 0 ? "—" : row.live}</span>
               </div>
             ))}
           </div>
         </DialogContent>
       </Dialog>
 
-      <Dialog
-        open={!!restoreTarget}
-        onOpenChange={(o) => !o && setRestoreTarget(null)}
-      >
+      <Dialog open={!!restoreTarget} onOpenChange={(o) => !o && setRestoreTarget(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Restore this backup?</DialogTitle>
             <DialogDescription>
-              A safety copy of your current data is saved first. Then the rows
-              from{" "}
-              {restoreTarget
-                ? new Date(restoreTarget.created_at).toLocaleString()
-                : ""}{" "}
-              are written back. Type RESTORE to confirm.
+              A safety copy of your current data is saved first. Then the rows from{" "}
+              {restoreTarget ? new Date(restoreTarget.created_at).toLocaleString() : ""} are written
+              back. Type RESTORE to confirm.
             </DialogDescription>
           </DialogHeader>
           <Input

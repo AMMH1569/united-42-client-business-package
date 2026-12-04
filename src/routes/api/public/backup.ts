@@ -9,8 +9,7 @@ export const Route = createFileRoute("/api/public/backup")({
       POST: async ({ request }) => {
         const secret = process.env["LOVABLE_CRON_SECRET"];
         const provided =
-          request.headers.get("x-cron-secret") ??
-          request.headers.get("x-backup-secret");
+          request.headers.get("x-cron-secret") ?? request.headers.get("x-backup-secret");
 
         if (!secret || !provided || provided !== secret) {
           return new Response("Unauthorized", { status: 401 });
@@ -19,15 +18,10 @@ export const Route = createFileRoute("/api/public/backup")({
         const [
           { buildBackupArchive, startBackupRun, finishBackupRun, sendBackupFailureAlert },
           { isDriveConfigured, uploadBackupToDrive },
-        ] = await Promise.all([
-          import("@/lib/backup.server"),
-          import("@/lib/backup-drive.server"),
-        ]);
+        ] = await Promise.all([import("@/lib/backup.server"), import("@/lib/backup-drive.server")]);
 
         const driveReady = isDriveConfigured();
-        const runId = await startBackupRun(
-          driveReady ? "google_drive" : "not_configured",
-        );
+        const runId = await startBackupRun(driveReady ? "google_drive" : "not_configured");
 
         if (!driveReady) {
           const message =
@@ -42,23 +36,17 @@ export const Route = createFileRoute("/api/public/backup")({
 
         try {
           const result = await buildBackupArchive();
-          const { fileId } = await uploadBackupToDrive(
-            result.fileName,
-            result.archive,
-          );
+          const { fileId } = await uploadBackupToDrive(result.fileName, result.archive);
           await finishBackupRun(runId, {
             status: "success",
             tableCounts: result.tableCounts,
             storageFileCount: result.storageFileCount,
             totalBytes: result.totalBytes,
-            errorMessage: result.warnings.length
-              ? result.warnings.join(" | ")
-              : null,
+            errorMessage: result.warnings.length ? result.warnings.join(" | ") : null,
           });
-          return new Response(
-            JSON.stringify({ ok: true, fileId, fileName: result.fileName }),
-            { headers: { "Content-Type": "application/json" } },
-          );
+          return new Response(JSON.stringify({ ok: true, fileId, fileName: result.fileName }), {
+            headers: { "Content-Type": "application/json" },
+          });
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err);
           console.error("[backup] scheduled run failed:", message);

@@ -15,8 +15,8 @@ export function ChangePasswordCard({ title = "Password" }: { title?: string }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newPassword.length < 8) {
-      toast.error("New password must be at least 8 characters");
+    if (newPassword.length < 12) {
+      toast.error("New password must be at least 12 characters");
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -77,6 +77,7 @@ export function ChangePasswordCard({ title = "Password" }: { title?: string }) {
               id="new-password"
               type="password"
               autoComplete="new-password"
+              minLength={12}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required

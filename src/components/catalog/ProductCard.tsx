@@ -2,26 +2,31 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Heart, Info, ShoppingCart, Zap } from "lucide-react";
 import { useState } from "react";
 import { formatMMK, convertUsdToMmk, getCurrentExchangeRate } from "@/lib/commerce.server";
-import { resolveMmk } from "@/lib/pricing";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { hasRetailPrice, resolveMmk } from "@/lib/pricing";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toggleWishlist } from "@/lib/auth.functions";
 import { addToCart } from "@/lib/cart.functions";
 import { toast } from "sonner";
 import { optimizedImage } from "@/lib/image";
-
+import { isCatalogProduct, type CatalogProduct } from "./catalog-types";
 
 interface ProductCardProps {
-  product: any;
+  product: unknown;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  if (!isCatalogProduct(product)) return null;
+  return <ProductCardContent product={product} />;
+}
+
+function ProductCardContent({ product }: { product: CatalogProduct }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const toggleWishlistFn = useServerFn(toggleWishlist);
   const addToCartFn = useServerFn(addToCart);
   const [busy, setBusy] = useState<null | "cart" | "buy">(null);
-  const { data: rate } = useQuery({
+  const { data: rate } = useSuspenseQuery({
     queryKey: ["exchangeRate"],
     queryFn: () => getCurrentExchangeRate(),
   });
@@ -30,9 +35,11 @@ export function ProductCard({ product }: ProductCardProps) {
     e.preventDefault();
     e.stopPropagation();
     try {
-      const res: any = await toggleWishlistFn({ data: { product_id: product.id } });
+      const res: unknown = await toggleWishlistFn({ data: { product_id: product.id } });
       queryClient.invalidateQueries({ queryKey: ["wishlist"] });
-      toast.success(res?.added === false ? "Removed from favorites" : "Added to favorites");
+      const removed =
+        typeof res === "object" && res !== null && "added" in res && res.added === false;
+      toast.success(removed ? "Removed from favorites" : "Added to favorites");
     } catch {
       toast.error("Please sign in to save favorites");
     }
@@ -40,7 +47,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
   const addItem = async (mode: "cart" | "buy") => {
     if (busy) return;
-    if (product.stock_quantity !== undefined && product.stock_quantity <= 0) {
+    if ((product.stock_quantity ?? 0) <= 0) {
       toast.error("This product is out of stock");
       return;
     }
@@ -53,26 +60,31 @@ export function ProductCard({ product }: ProductCardProps) {
       } else {
         toast.success("Added to cart");
       }
-    } catch (err: any) {
-      toast.error(err?.message || "Please sign in to add items to your cart");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Please sign in to add items to your cart");
     } finally {
       setBusy(null);
     }
   };
 
-
   // Use display_order or sort_order for primary image
-  const primaryImage = product.images?.find((img: any) => (img.display_order || img.sort_order) === 0) || product.images?.[0];
+  const primaryImage =
+    product.images?.find((img) => (img.display_order || img.sort_order) === 0) ||
+    product.images?.[0];
   const placeholder = "/placeholder.svg";
-  const exchangeRate = rate || 3500;
-
   // Use base_price_usd or retail_price_usd
   const price = product.retail_price_usd || product.base_price_usd;
   const wholesalePrice = product.wholesale_price_usd;
+  const priceOnRequest = !hasRetailPrice({
+    finalPriceMmk: product.final_price_mmk,
+    retailPriceUsd: product.retail_price_usd,
+    basePriceUsd: product.base_price_usd,
+    productCost: product.bottle_price_sgd,
+  });
   const retailPriceMmk = resolveMmk(
     product.final_price_mmk,
     price,
-    exchangeRate,
+    rate,
     1,
     product.bottle_price_sgd,
   );
@@ -80,8 +92,8 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card/60 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[var(--shadow-elegant)]">
       {/* Product Image */}
-      <Link 
-        to="/products/$slug" 
+      <Link
+        to="/products/$slug"
         params={{ slug: product.slug }}
         className="relative aspect-[3/4] overflow-hidden"
       >
@@ -92,7 +104,7 @@ export function ProductCard({ product }: ProductCardProps) {
           loading="lazy"
           decoding="async"
         />
-        
+
         {/* Badges */}
         <div className="absolute left-3 top-3 flex flex-col gap-2">
           {product.is_new_arrival && (
@@ -109,7 +121,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
         {/* Stock Status */}
         <div className="absolute right-3 top-3">
-          {product.stock_quantity > 0 ? (
+          {(product.stock_quantity ?? 0) > 0 ? (
             <span className="rounded-full bg-green-500/10 backdrop-blur-md border border-green-500/20 px-2 py-0.5 text-[8px] font-bold text-green-500 uppercase">
               In Stock
             </span>
@@ -139,26 +151,23 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
       </Link>
 
-
       {/* Product Details */}
       <div className="flex flex-col p-5">
         <div className="mb-1 flex items-center justify-between">
           {product.brand && (
-            <Link 
-              to="/brands/$slug" 
+            <Link
+              to="/brands/$slug"
               params={{ slug: product.brand.slug }}
               className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase hover:text-accent transition-colors"
             >
               {product.brand.name}
             </Link>
           )}
-          <span className="text-[10px] font-bold text-muted-foreground/60">
-            {product.origin}
-          </span>
+          <span className="text-[10px] font-bold text-muted-foreground/60">{product.origin}</span>
         </div>
-        
-        <Link 
-          to="/products/$slug" 
+
+        <Link
+          to="/products/$slug"
           params={{ slug: product.slug }}
           className="mb-3 line-clamp-1 font-serif text-lg font-medium transition-colors hover:text-accent"
         >
@@ -166,11 +175,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </Link>
 
         <div className="mb-4 flex items-center gap-4 text-xs text-muted-foreground">
-          {product.abv && (
-            <span className="flex items-center gap-1">
-              {product.abv}% ABV
-            </span>
-          )}
+          {product.abv && <span className="flex items-center gap-1">{product.abv}% ABV</span>}
           {(product.volume_ml || product.size) && (
             <span className="flex items-center gap-1 border-l border-border/50 pl-4">
               {product.volume_ml ? `${product.volume_ml}ml` : product.size}
@@ -180,40 +185,59 @@ export function ProductCard({ product }: ProductCardProps) {
 
         <div className="mt-auto flex items-end justify-between border-t border-border/20 pt-4">
           <div className="flex flex-col">
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Retail</span>
+            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+              Retail
+            </span>
             <div className="flex flex-col">
-              <span className="font-serif text-xl font-bold text-accent">{formatMMK(retailPriceMmk)}</span>
+              <span className="font-serif text-xl font-bold text-accent">
+                {priceOnRequest ? "Price on request" : formatMMK(retailPriceMmk)}
+              </span>
             </div>
           </div>
-          {wholesalePrice && (
+          {!priceOnRequest && wholesalePrice && (
             <div className="flex flex-col items-end">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Wholesale</span>
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                Wholesale
+              </span>
               <div className="flex flex-col items-end">
-                <span className="text-[9px] text-muted-foreground/60 font-sans">{formatMMK(convertUsdToMmk(wholesalePrice, exchangeRate))}</span>
+                <span className="text-[9px] text-muted-foreground/60 font-sans">
+                  {formatMMK(convertUsdToMmk(wholesalePrice, rate))}
+                </span>
               </div>
             </div>
           )}
         </div>
-        
+
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => addItem("cart")}
-            disabled={busy !== null}
-            className="flex items-center justify-center gap-2 rounded-md border border-accent/40 bg-accent/10 px-3 py-2.5 text-[11px] font-bold text-accent transition-all hover:bg-accent/20 disabled:opacity-50"
-          >
-            <ShoppingCart className="h-4 w-4" />
-            {busy === "cart" ? "ADDING..." : "ADD TO CART"}
-          </button>
-          <button
-            type="button"
-            onClick={() => addItem("buy")}
-            disabled={busy !== null}
-            className="flex items-center justify-center gap-2 rounded-md bg-accent px-3 py-2.5 text-[11px] font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:shadow-lg hover:shadow-accent/20 disabled:opacity-50"
-          >
-            <Zap className="h-4 w-4" />
-            {busy === "buy" ? "..." : "BUY NOW"}
-          </button>
+          {priceOnRequest ? (
+            <a
+              href="viber://chat?number=%2B9595092762"
+              className="col-span-2 flex items-center justify-center rounded-md bg-accent px-3 py-2.5 text-[11px] font-bold text-accent-foreground transition-all hover:bg-accent/90"
+            >
+              Ask on Viber
+            </a>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => addItem("cart")}
+                disabled={busy !== null}
+                className="flex items-center justify-center gap-2 rounded-md border border-accent/40 bg-accent/10 px-3 py-2.5 text-[11px] font-bold text-accent transition-all hover:bg-accent/20 disabled:opacity-50"
+              >
+                <ShoppingCart className="h-4 w-4" />
+                {busy === "cart" ? "ADDING..." : "ADD TO CART"}
+              </button>
+              <button
+                type="button"
+                onClick={() => addItem("buy")}
+                disabled={busy !== null}
+                className="flex items-center justify-center gap-2 rounded-md bg-accent px-3 py-2.5 text-[11px] font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:shadow-lg hover:shadow-accent/20 disabled:opacity-50"
+              >
+                <Zap className="h-4 w-4" />
+                {busy === "buy" ? "..." : "BUY NOW"}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

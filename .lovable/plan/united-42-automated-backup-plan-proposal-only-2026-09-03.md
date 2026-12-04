@@ -8,10 +8,10 @@ Why Google Drive: you already get 15 GB free, it is a separate company from Lova
 
 ## What gets backed up
 
-| Data | Format | Notes |
-|---|---|---|
-| Orders, order items, payments, customers/profiles, receipts + receipt items, order receipts, products, inventory | One CSV per table + one combined JSON snapshot | Full table dumps, not just changes |
-| `payment-proofs` storage files | Original image/PDF files, kept in a `payment-proofs/` subfolder | Only new files since the last run are uploaded, to keep runs fast |
+| Data                                                                                                             | Format                                                          | Notes                                                             |
+| ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Orders, order items, payments, customers/profiles, receipts + receipt items, order receipts, products, inventory | One CSV per table + one combined JSON snapshot                  | Full table dumps, not just changes                                |
+| `payment-proofs` storage files                                                                                   | Original image/PDF files, kept in a `payment-proofs/` subfolder | Only new files since the last run are uploaded, to keep runs fast |
 
 Database data and Storage files are backed up **separately** — different files, different folders — so a failure in one does not block the other.
 

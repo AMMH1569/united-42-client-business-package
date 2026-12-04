@@ -4,12 +4,9 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 export async function purgeOrders(orderIds: string[]) {
   if (!orderIds.length) return 0;
 
-  const { data: pays } = await supabaseAdmin
-    .from("payments")
-    .select("id")
-    .in("order_id", orderIds);
+  const { data: pays } = await supabaseAdmin.from("payments").select("id").in("order_id", orderIds);
 
-  const paymentIds = (pays || []).map((p: any) => p.id);
+  const paymentIds = (pays || []).map((payment) => payment.id);
   if (paymentIds.length) {
     await supabaseAdmin.from("payment_proofs").delete().in("payment_id", paymentIds);
     await supabaseAdmin.from("payments").delete().in("id", paymentIds);
@@ -26,5 +23,5 @@ export async function purgeOrders(orderIds: string[]) {
 export async function listAllOrderIds() {
   const { data, error } = await supabaseAdmin.from("orders").select("id");
   if (error) throw new Error(error.message);
-  return (data || []).map((o: any) => o.id as string);
+  return (data || []).map((order) => order.id);
 }

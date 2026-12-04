@@ -3,7 +3,7 @@ import { getBrands, getCategories } from "@/lib/catalog.functions";
 import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { 
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -12,10 +12,11 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { formatMMK } from "@/lib/commerce.server";
+import type { CatalogFilterState } from "./catalog-types";
 
 interface CatalogFiltersProps {
-  filters: any;
-  onFilterChange: (filters: any) => void;
+  filters: CatalogFilterState;
+  onFilterChange: (filters: Partial<CatalogFilterState>) => void;
 }
 
 export function CatalogFilters({ filters, onFilterChange }: CatalogFiltersProps) {
@@ -34,17 +35,19 @@ export function CatalogFilters({ filters, onFilterChange }: CatalogFiltersProps)
       <div>
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-serif text-lg text-primary">Filters</h3>
-          <button 
-            onClick={() => onFilterChange({ 
-              searchTerm: "", 
-              brandId: undefined, 
-              categoryId: undefined, 
-              minPrice: 0, 
-              maxPrice: 7000000,
-              isFeatured: false, 
-              isNewArrival: false,
-              availability: "all"
-            })}
+          <button
+            onClick={() =>
+              onFilterChange({
+                searchTerm: "",
+                brandId: undefined,
+                categoryId: undefined,
+                minPrice: 0,
+                maxPrice: 7000000,
+                isFeatured: false,
+                isNewArrival: false,
+                availability: "all",
+              })
+            }
             className="text-[10px] font-bold uppercase tracking-widest text-accent hover:underline"
           >
             Reset
@@ -55,9 +58,11 @@ export function CatalogFilters({ filters, onFilterChange }: CatalogFiltersProps)
 
       {/* Category Filter */}
       <div className="space-y-4">
-        <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Category</Label>
-        <Select 
-          value={filters.categoryId || "all"} 
+        <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+          Category
+        </Label>
+        <Select
+          value={filters.categoryId || "all"}
           onValueChange={(val) => onFilterChange({ categoryId: val === "all" ? undefined : val })}
         >
           <SelectTrigger className="w-full bg-background/50 border-border/40">
@@ -65,8 +70,10 @@ export function CatalogFilters({ filters, onFilterChange }: CatalogFiltersProps)
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Categories</SelectItem>
-            {categories.map((cat: any) => (
-              <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+            {categories.map((cat) => (
+              <SelectItem key={cat.id} value={cat.id}>
+                {cat.name}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -74,9 +81,11 @@ export function CatalogFilters({ filters, onFilterChange }: CatalogFiltersProps)
 
       {/* Brand Filter */}
       <div className="space-y-4">
-        <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Brand</Label>
-        <Select 
-          value={filters.brandId || "all"} 
+        <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+          Brand
+        </Label>
+        <Select
+          value={filters.brandId || "all"}
           onValueChange={(val) => onFilterChange({ brandId: val === "all" ? undefined : val })}
         >
           <SelectTrigger className="w-full bg-background/50 border-border/40">
@@ -84,8 +93,10 @@ export function CatalogFilters({ filters, onFilterChange }: CatalogFiltersProps)
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Brands</SelectItem>
-            {brands.map((brand: any) => (
-              <SelectItem key={brand.id} value={brand.id}>{brand.name}</SelectItem>
+            {brands.map((brand) => (
+              <SelectItem key={brand.id} value={brand.id}>
+                {brand.name}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -94,12 +105,15 @@ export function CatalogFilters({ filters, onFilterChange }: CatalogFiltersProps)
       {/* Price Range */}
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Price (MMK)</Label>
+          <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+            Price (MMK)
+          </Label>
           <span className="text-xs font-serif text-accent font-bold">
             {formatMMK(filters.minPrice || 0)} — {formatMMK(filters.maxPrice || 7000000)}
           </span>
         </div>
-        <Slider 
+        <Slider
+          aria-label="Price"
           value={[filters.minPrice || 0, filters.maxPrice || 7000000]}
           max={7000000}
           step={100000}
@@ -110,19 +124,49 @@ export function CatalogFilters({ filters, onFilterChange }: CatalogFiltersProps)
 
       {/* Quick Filters */}
       <div className="space-y-4">
-        <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Status & Collections</Label>
+        <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+          Status & Collections
+        </Label>
         <div className="space-y-3">
-          <div className="flex items-center space-x-3 group cursor-pointer" onClick={() => onFilterChange({ isFeatured: !filters.isFeatured })}>
-            <Checkbox id="featured-sidebar" checked={filters.isFeatured} />
-            <Label htmlFor="featured-sidebar" className="text-sm font-sans cursor-pointer group-hover:text-primary transition-colors">Featured Selection</Label>
+          <div
+            className="flex items-center space-x-3 group cursor-pointer"
+            onClick={() => onFilterChange({ isFeatured: !filters.isFeatured })}
+          >
+            <Checkbox id="featured-sidebar" checked={filters.isFeatured ?? false} />
+            <Label
+              htmlFor="featured-sidebar"
+              className="text-sm font-sans cursor-pointer group-hover:text-primary transition-colors"
+            >
+              Featured Selection
+            </Label>
           </div>
-          <div className="flex items-center space-x-3 group cursor-pointer" onClick={() => onFilterChange({ isNewArrival: !filters.isNewArrival })}>
-            <Checkbox id="new-sidebar" checked={filters.isNewArrival} />
-            <Label htmlFor="new-sidebar" className="text-sm font-sans cursor-pointer group-hover:text-primary transition-colors">New Arrivals</Label>
+          <div
+            className="flex items-center space-x-3 group cursor-pointer"
+            onClick={() => onFilterChange({ isNewArrival: !filters.isNewArrival })}
+          >
+            <Checkbox id="new-sidebar" checked={filters.isNewArrival ?? false} />
+            <Label
+              htmlFor="new-sidebar"
+              className="text-sm font-sans cursor-pointer group-hover:text-primary transition-colors"
+            >
+              New Arrivals
+            </Label>
           </div>
-          <div className="flex items-center space-x-3 group cursor-pointer" onClick={() => onFilterChange({ availability: filters.availability === 'in_stock' ? 'all' : 'in_stock' })}>
-            <Checkbox id="instock-sidebar" checked={filters.availability === 'in_stock'} />
-            <Label htmlFor="instock-sidebar" className="text-sm font-sans cursor-pointer group-hover:text-primary transition-colors">In Stock Only</Label>
+          <div
+            className="flex items-center space-x-3 group cursor-pointer"
+            onClick={() =>
+              onFilterChange({
+                availability: filters.availability === "in_stock" ? "all" : "in_stock",
+              })
+            }
+          >
+            <Checkbox id="instock-sidebar" checked={filters.availability === "in_stock"} />
+            <Label
+              htmlFor="instock-sidebar"
+              className="text-sm font-sans cursor-pointer group-hover:text-primary transition-colors"
+            >
+              In Stock Only
+            </Label>
           </div>
         </div>
       </div>

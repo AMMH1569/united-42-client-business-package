@@ -5,7 +5,10 @@
 // behavior.
 
 type ProcessErrorEvents = {
-  on?: (event: "uncaughtException" | "unhandledRejection", listener: (error: unknown) => void) => void;
+  on?: (
+    event: "uncaughtException" | "unhandledRejection",
+    listener: (error: unknown) => void,
+  ) => void;
 };
 
 type ErrorWithCode = Error & { code?: unknown };

@@ -124,11 +124,15 @@ export function TwoFactorCard() {
         ) : verified ? (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Two-factor authentication is <span className="text-primary font-bold">enabled</span> on
-              this account.
+              Two-factor authentication is <span className="text-primary font-bold">enabled</span>{" "}
+              on this account.
             </p>
             <Button variant="outline" onClick={disable} disabled={busy}>
-              {busy ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldOff className="h-4 w-4 mr-2" />}
+              {busy ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : (
+                <ShieldOff className="h-4 w-4 mr-2" />
+              )}
               Disable
             </Button>
           </div>

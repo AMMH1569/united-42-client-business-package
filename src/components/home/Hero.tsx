@@ -36,13 +36,17 @@ export function Hero() {
         </h1>
 
         <p className="mx-auto mb-9 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
-          UNITED 42 supplies spirits, wine, beer, tobacco and bar essentials to households,
-          shops and venues across Myanmar — with one transparent tier table everyone can see,
-          whether you buy one bottle or twenty cases.
+          UNITED 42 supplies spirits, wine, beer, tobacco and bar essentials to households, shops
+          and venues across Myanmar — with one transparent tier table everyone can see, whether you
+          buy one bottle or twenty cases.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button asChild size="lg" className="h-13 min-w-[210px] text-xs font-bold tracking-[0.15em] uppercase">
+          <Button
+            asChild
+            size="lg"
+            className="h-13 min-w-[210px] text-xs font-bold tracking-[0.15em] uppercase"
+          >
             <Link to="/shop" search={{}}>
               Shop Products <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
@@ -59,7 +63,10 @@ export function Hero() {
 
         <ul className="mx-auto mt-12 flex max-w-2xl flex-wrap items-center justify-center gap-x-8 gap-y-3">
           {trustPoints.map((point) => (
-            <li key={point.label} className="flex items-center gap-2 text-[11px] font-medium tracking-wide text-muted-foreground/90 uppercase">
+            <li
+              key={point.label}
+              className="flex items-center gap-2 text-[11px] font-medium tracking-wide text-muted-foreground/90 uppercase"
+            >
               <point.icon className="h-3.5 w-3.5 text-primary/80" />
               {point.label}
             </li>

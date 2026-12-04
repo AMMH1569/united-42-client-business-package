@@ -39,21 +39,25 @@ function NewArticlePage() {
       toast.success("Article created successfully");
       await navigate({ to: "/admin/articles" });
     },
-    onError: (err: any) => {
+    onError: (err) => {
       toast.error(err.message || "Failed to create article");
     },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    mutation.mutate({ data: formData as any });
+    mutation.mutate({ data: formData });
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value, type, checked } = e.target as HTMLInputElement;
-    setFormData(prev => ({
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+  ) => {
+    const { name, value } = e.target;
+    const checked = e.target instanceof HTMLInputElement && e.target.checked;
+    setFormData((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value
+      [name]:
+        e.target instanceof HTMLInputElement && e.target.type === "checkbox" ? checked : value,
     }));
   };
 
@@ -78,19 +82,42 @@ function NewArticlePage() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="title">Title</Label>
-                  <Input id="title" name="title" required value={formData.title} onChange={handleChange} />
+                  <Input
+                    id="title"
+                    name="title"
+                    required
+                    value={formData.title}
+                    onChange={handleChange}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="slug">Slug</Label>
-                  <Input id="slug" name="slug" required value={formData.slug} onChange={handleChange} />
+                  <Input
+                    id="slug"
+                    name="slug"
+                    required
+                    value={formData.slug}
+                    onChange={handleChange}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="excerpt">Excerpt</Label>
-                  <Textarea id="excerpt" name="excerpt" value={formData.excerpt} onChange={handleChange} />
+                  <Textarea
+                    id="excerpt"
+                    name="excerpt"
+                    value={formData.excerpt}
+                    onChange={handleChange}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="content">Full Content (Markdown supported)</Label>
-                  <Textarea id="content" name="content" className="min-h-[300px]" value={formData.content} onChange={handleChange} />
+                  <Textarea
+                    id="content"
+                    name="content"
+                    className="min-h-[300px]"
+                    value={formData.content}
+                    onChange={handleChange}
+                  />
                 </div>
               </CardContent>
             </Card>
@@ -102,11 +129,21 @@ function NewArticlePage() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="seo_title">Meta Title</Label>
-                  <Input id="seo_title" name="seo_title" value={formData.seo_title} onChange={handleChange} />
+                  <Input
+                    id="seo_title"
+                    name="seo_title"
+                    value={formData.seo_title}
+                    onChange={handleChange}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="seo_description">Meta Description</Label>
-                  <Textarea id="seo_description" name="seo_description" value={formData.seo_description} onChange={handleChange} />
+                  <Textarea
+                    id="seo_description"
+                    name="seo_description"
+                    value={formData.seo_description}
+                    onChange={handleChange}
+                  />
                 </div>
               </CardContent>
             </Card>
@@ -119,16 +156,23 @@ function NewArticlePage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center space-x-2">
-                  <input type="checkbox" id="published" name="published" checked={formData.published} onChange={handleChange} className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" />
+                  <input
+                    type="checkbox"
+                    id="published"
+                    name="published"
+                    checked={formData.published}
+                    onChange={handleChange}
+                    className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                  />
                   <Label htmlFor="published">Publish immediately</Label>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="article_type">Article Type</Label>
-                  <select 
-                    id="article_type" 
-                    name="article_type" 
-                    value={formData.article_type} 
-                    onChange={handleChange as any}
+                  <select
+                    id="article_type"
+                    name="article_type"
+                    value={formData.article_type}
+                    onChange={handleChange}
                     className="w-full h-10 px-3 rounded-md border bg-background text-sm"
                   >
                     <option value="general">General</option>
@@ -138,7 +182,11 @@ function NewArticlePage() {
                   </select>
                 </div>
                 <Button type="submit" className="w-full gap-2 mt-4" disabled={mutation.isPending}>
-                  {mutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  {mutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4" />
+                  )}
                   Save Article
                 </Button>
               </CardContent>

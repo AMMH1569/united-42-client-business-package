@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
@@ -21,7 +21,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { CheckCircle, XCircle, ExternalLink, Clock, CreditCard, Pencil, Trash2 } from "lucide-react";
+import { formatMMK } from "@/lib/commerce.server";
+import {
+  CheckCircle,
+  XCircle,
+  ExternalLink,
+  Clock,
+  CreditCard,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,6 +43,58 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { format } from "date-fns";
+import type { Database } from "@/integrations/supabase/types";
+
+type PaymentRow = Database["public"]["Tables"]["payments"]["Row"];
+type OrderRow = Database["public"]["Tables"]["orders"]["Row"];
+type ProofRow = Database["public"]["Tables"]["payment_proofs"]["Row"];
+type AdminPayment = PaymentRow & {
+  order:
+    | (Pick<OrderRow, "order_number" | "customer_name" | "usd_mmk_rate"> & {
+        receiptNumber: string | null;
+      })
+    | null;
+  payment_proofs: Pick<ProofRow, "image_url">[];
+};
+type PaymentUpdateInput = {
+  paymentId: string;
+  method?: string;
+  amount?: number;
+  currency?: string;
+  transaction_id?: string | null;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isAdminPayment(value: unknown): value is AdminPayment {
+  if (!isRecord(value)) return false;
+  const order = value["order"];
+  const proofs: unknown = value["payment_proofs"];
+  return (
+    typeof value["id"] === "string" &&
+    typeof value["order_id"] === "string" &&
+    (typeof value["amount"] === "number" || value["amount"] === null) &&
+    (typeof value["currency"] === "string" || value["currency"] === null) &&
+    (typeof value["method"] === "string" || value["method"] === null) &&
+    (typeof value["status"] === "string" || value["status"] === null) &&
+    (typeof value["created_at"] === "string" || value["created_at"] === null) &&
+    (order === null ||
+      (isRecord(order) &&
+        typeof order["order_number"] === "string" &&
+        typeof order["customer_name"] === "string" &&
+        typeof order["usd_mmk_rate"] === "number" &&
+        (typeof order["receiptNumber"] === "string" || order["receiptNumber"] === null))) &&
+    Array.isArray(proofs) &&
+    proofs.every((proof: unknown) => isRecord(proof) && typeof proof["image_url"] === "string")
+  );
+}
+
+async function fetchAdminPayments(): Promise<AdminPayment[]> {
+  const result: unknown = await adminGetPendingPayments();
+  return Array.isArray(result) ? result.filter(isAdminPayment) : [];
+}
 
 export const Route = createFileRoute("/_authenticated/admin/payments")({
   component: AdminPaymentsPage,
@@ -73,12 +134,12 @@ function statusVariant(status?: string | null) {
 
 function AdminPaymentsPage() {
   const queryClient = useQueryClient();
-  const [editing, setEditing] = useState<any | null>(null);
+  const [editing, setEditing] = useState<AdminPayment | null>(null);
   const [form, setForm] = useState({ method: "", amount: "", currency: "", transaction_id: "" });
 
   const { data: payments, isLoading } = useQuery({
     queryKey: ["admin", "payments", "all"],
-    queryFn: () => adminGetPendingPayments(),
+    queryFn: fetchAdminPayments,
     refetchInterval: 15000,
   });
 
@@ -95,17 +156,17 @@ function AdminPaymentsPage() {
         toast.success("Payment processed successfully");
       }
     },
-    onError: (error: any) => toast.error(error.message || "Failed to process payment"),
+    onError: (error) => toast.error(error.message || "Failed to process payment"),
   });
 
   const updateMutation = useMutation({
-    mutationFn: (vars: any) => adminUpdatePaymentInfo({ data: vars }),
+    mutationFn: (vars: PaymentUpdateInput) => adminUpdatePaymentInfo({ data: vars }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "payments"] });
       toast.success("Payment information updated");
       setEditing(null);
     },
-    onError: (error: any) => toast.error(error.message || "Failed to update payment"),
+    onError: (error) => toast.error(error.message || "Failed to update payment"),
   });
 
   const deleteMutation = useMutation({
@@ -115,10 +176,10 @@ function AdminPaymentsPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
       toast.success("Payment record removed");
     },
-    onError: (error: any) => toast.error(error.message || "Failed to remove payment"),
+    onError: (error) => toast.error(error.message || "Failed to remove payment"),
   });
 
-  const openEdit = (payment: any) => {
+  const openEdit = (payment: AdminPayment) => {
     setEditing(payment);
     setForm({
       method: payment.method ?? "",
@@ -151,7 +212,7 @@ function AdminPaymentsPage() {
         </Card>
       ) : (
         <div className="grid gap-4">
-          {payments.map((payment: any) => (
+          {payments.map((payment) => (
             <Card key={payment.id} className="overflow-hidden">
               <div className="md:grid md:grid-cols-[1fr,300px]">
                 <CardContent className="p-6">
@@ -164,19 +225,39 @@ function AdminPaymentsPage() {
                         Customer: {payment.order?.customer_name || "N/A"}
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Submitted: {payment.created_at ? format(new Date(payment.created_at), "PPP p") : "—"}
+                        Submitted:{" "}
+                        {payment.created_at ? format(new Date(payment.created_at), "PPP p") : "—"}
                       </p>
                     </div>
                     <div className="text-right space-y-1">
                       <div className="text-xl font-bold text-primary">
-                        {payment.amount?.toLocaleString()} {payment.currency}
+                        {payment.currency === "MMK"
+                          ? formatMMK(Number(payment.amount ?? 0))
+                          : Number.isFinite(Number(payment.order?.usd_mmk_rate)) &&
+                              Number(payment.order?.usd_mmk_rate) > 0
+                            ? formatMMK(
+                                Number(payment.amount ?? 0) * Number(payment.order?.usd_mmk_rate),
+                              )
+                            : "MMK conversion unavailable"}
                       </div>
                       <div className="flex gap-2 justify-end">
                         <Badge variant="outline">{payment.method?.toUpperCase()}</Badge>
-                        <Badge variant={statusVariant(payment.status)}>{payment.status ?? "pending"}</Badge>
+                        <Badge variant={statusVariant(payment.status)}>
+                          {payment.status ?? "pending"}
+                        </Badge>
                       </div>
                     </div>
                   </div>
+
+                  {payment.order?.receiptNumber && (
+                    <Link
+                      to="/admin/orders/$orderId"
+                      params={{ orderId: payment.order_id }}
+                      className="mt-4 inline-block text-sm font-medium text-primary underline underline-offset-4"
+                    >
+                      View generated receipt {payment.order.receiptNumber}
+                    </Link>
+                  )}
 
                   {payment.payment_proofs && payment.payment_proofs.length > 0 ? (
                     <div className="mt-4 p-4 rounded-lg bg-muted/30 border border-muted">
@@ -184,7 +265,7 @@ function AdminPaymentsPage() {
                         <ExternalLink className="h-4 w-4" />
                         Payment Screenshot
                       </p>
-                      <ProofImage path={payment.payment_proofs[0].image_url} />
+                      <ProofImage path={payment.payment_proofs[0]?.image_url ?? ""} />
                     </div>
                   ) : (
                     <p className="text-sm text-muted-foreground mt-4">No payment proof uploaded</p>
@@ -194,7 +275,9 @@ function AdminPaymentsPage() {
                 <div className="bg-muted/30 border-t md:border-t-0 md:border-l p-6 flex flex-col justify-center gap-3">
                   <Button
                     className="w-full gap-2"
-                    onClick={() => processMutation.mutate({ paymentId: payment.id, status: "confirmed" })}
+                    onClick={() =>
+                      processMutation.mutate({ paymentId: payment.id, status: "confirmed" })
+                    }
                     disabled={processMutation.isPending || payment.status === "confirmed"}
                   >
                     <CheckCircle className="h-4 w-4" />
@@ -215,13 +298,20 @@ function AdminPaymentsPage() {
                     <XCircle className="h-4 w-4" />
                     Reject
                   </Button>
-                  <Button variant="ghost" className="w-full gap-2" onClick={() => openEdit(payment)}>
+                  <Button
+                    variant="ghost"
+                    className="w-full gap-2"
+                    onClick={() => openEdit(payment)}
+                  >
                     <Pencil className="h-4 w-4" />
                     Edit Payment Info
                   </Button>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button variant="ghost" className="w-full gap-2 text-destructive hover:text-destructive">
+                      <Button
+                        variant="ghost"
+                        className="w-full gap-2 text-destructive hover:text-destructive"
+                      >
                         <Trash2 className="h-4 w-4" />
                         Remove
                       </Button>
@@ -230,7 +320,8 @@ function AdminPaymentsPage() {
                       <AlertDialogHeader>
                         <AlertDialogTitle>Remove this payment record?</AlertDialogTitle>
                         <AlertDialogDescription>
-                          The payment and its uploaded proof will be permanently deleted. The order itself is kept.
+                          The payment and its uploaded proof will be permanently deleted. The order
+                          itself is kept.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
@@ -259,7 +350,11 @@ function AdminPaymentsPage() {
           <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="method">Method</Label>
-              <Input id="method" value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })} />
+              <Input
+                id="method"
+                value={form.method}
+                onChange={(e) => setForm({ ...form, method: e.target.value })}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="amount">Amount</Label>
@@ -293,15 +388,16 @@ function AdminPaymentsPage() {
             </Button>
             <Button
               disabled={updateMutation.isPending}
-              onClick={() =>
+              onClick={() => {
+                if (!editing) return;
                 updateMutation.mutate({
                   paymentId: editing.id,
-                  method: form.method || undefined,
-                  amount: form.amount === "" ? undefined : Number(form.amount),
-                  currency: form.currency || undefined,
+                  ...(form.method ? { method: form.method } : {}),
+                  ...(form.amount === "" ? {} : { amount: Number(form.amount) }),
+                  ...(form.currency ? { currency: form.currency } : {}),
                   transaction_id: form.transaction_id === "" ? null : form.transaction_id,
-                })
-              }
+                });
+              }}
             >
               Save Changes
             </Button>

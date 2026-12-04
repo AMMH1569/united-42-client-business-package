@@ -34,14 +34,10 @@ export function ReceiptView({
             />
           ) : null}
           <div>
-            <h2 className="font-serif text-xl font-semibold text-slate-950">
-              {doc.business.name}
-            </h2>
+            <h2 className="font-serif text-xl font-semibold text-slate-950">{doc.business.name}</h2>
             <div className="mt-1 space-y-0.5 text-sm text-slate-600">
               {doc.business.address ? <p>{doc.business.address}</p> : null}
-              <p>
-                {[doc.business.phone, doc.business.email].filter(Boolean).join(" · ")}
-              </p>
+              <p>{[doc.business.phone, doc.business.email].filter(Boolean).join(" · ")}</p>
               {doc.business.website ? <p>{doc.business.website}</p> : null}
               {doc.business.taxId ? <p>Tax ID: {doc.business.taxId}</p> : null}
             </div>
@@ -62,7 +58,8 @@ export function ReceiptView({
               </p>
             ) : null}
             <p>
-              <span className="font-medium">Receipt Date:</span> {formatReceiptDate(doc.receiptDate)}
+              <span className="font-medium">Receipt Date:</span>{" "}
+              {formatReceiptDate(doc.receiptDate)}
             </p>
           </div>
         </div>
@@ -185,7 +182,9 @@ export function ReceiptView({
             <>
               <div className="flex justify-between">
                 <span className="text-slate-600">Amount Received</span>
-                <span className="font-medium">{formatReceiptMoney(doc.amountReceived, doc.currency)}</span>
+                <span className="font-medium">
+                  {formatReceiptMoney(doc.amountReceived, doc.currency)}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-600">Balance / Change</span>
