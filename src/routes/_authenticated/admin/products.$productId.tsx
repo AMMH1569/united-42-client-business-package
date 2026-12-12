@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { useState, useEffect } from "react";
 import { getCurrentExchangeRate } from "@/lib/commerce.server";
 import type { Database } from "@/integrations/supabase/types";
+import { getProductImageUrl } from "@/lib/image";
 
 type ProductRow = Database["public"]["Tables"]["products"]["Row"];
 type ProductImageRow = Database["public"]["Tables"]["product_images"]["Row"];
@@ -326,9 +327,15 @@ function EditProductPage() {
                       <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-md border border-border/60 bg-muted">
                         {url.trim() ? (
                           <img
-                            src={url}
+                            src={getProductImageUrl(url, 400)}
+                            srcSet={[400, 800, 1100]
+                              .map((width) => `${getProductImageUrl(url, width)} ${width}w`)
+                              .join(", ")}
+                            sizes="40px"
                             alt={`Preview ${index + 1}`}
                             className="h-full w-full object-cover"
+                            loading="lazy"
+                            decoding="async"
                           />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center">

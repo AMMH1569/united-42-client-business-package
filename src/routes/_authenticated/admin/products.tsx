@@ -23,6 +23,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { ImageUploadButton } from "@/components/admin/ImageUploadField";
+import { getProductImageUrl } from "@/lib/image";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -642,9 +643,17 @@ function AdminProducts() {
             <div className="aspect-[4/3] relative bg-muted overflow-hidden">
               {product.images[0]?.url ? (
                 <img
-                  src={product.images[0].url}
+                  src={getProductImageUrl(product.images[0].url, 400)}
+                  srcSet={[400, 800, 1100]
+                    .map(
+                      (width) => `${getProductImageUrl(product.images[0]?.url, width)} ${width}w`,
+                    )
+                    .join(", ")}
+                  sizes="(max-width: 768px) 50vw, 25vw"
                   alt={product.name}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  loading="lazy"
+                  decoding="async"
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-muted-foreground">
