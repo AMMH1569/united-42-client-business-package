@@ -14,7 +14,6 @@ import {
 import { useTransition } from "react";
 import { toast } from "sonner";
 import type { Database } from "@/integrations/supabase/types";
-import { getProductImageUrl } from "@/lib/image";
 
 type PurchasingMode = Database["public"]["Tables"]["cart_items"]["Row"]["purchasing_mode"];
 
@@ -116,18 +115,9 @@ function CartPage() {
               <div className="h-32 w-full sm:w-32 shrink-0 overflow-hidden rounded-xl border border-border/50 bg-background/50">
                 {item.product.product_images?.[0] ? (
                   <img
-                    src={getProductImageUrl(item.product.product_images[0].url, 400)}
-                    srcSet={[400, 800, 1100]
-                      .map(
-                        (width) =>
-                          `${getProductImageUrl(item.product.product_images[0]?.url, width)} ${width}w`,
-                      )
-                      .join(", ")}
-                    sizes="128px"
+                    src={item.product.product_images[0].url}
                     alt={item.product.name}
                     className="h-full w-full object-cover transition-transform group-hover:scale-110"
-                    loading="lazy"
-                    decoding="async"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-muted-foreground/20">

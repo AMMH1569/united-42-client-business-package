@@ -21,7 +21,6 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { getBrands, getCategories } from "@/lib/catalog.functions";
 import { getCurrentExchangeRate } from "@/lib/commerce.server";
-import { getProductImageUrl } from "@/lib/image";
 
 export const Route = createFileRoute("/_authenticated/admin/products/new")({
   component: NewProductPage,
@@ -340,15 +339,9 @@ function NewProductPage() {
                       <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-md border border-border/60 bg-muted">
                         {url.trim() ? (
                           <img
-                            src={getProductImageUrl(url, 400)}
-                            srcSet={[400, 800, 1100]
-                              .map((width) => `${getProductImageUrl(url, width)} ${width}w`)
-                              .join(", ")}
-                            sizes="40px"
+                            src={url}
                             alt={`Preview ${index + 1}`}
                             className="h-full w-full object-cover"
-                            loading="lazy"
-                            decoding="async"
                           />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center">

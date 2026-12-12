@@ -2,7 +2,6 @@ import { ReceiptDoc, formatReceiptMoney, formatReceiptDate } from "@/lib/receipt
 import { Button } from "@/components/ui/button";
 import { Printer, Download } from "lucide-react";
 import { generateReceiptPdf } from "@/lib/receipt-pdf";
-import { getProductImageUrl } from "@/lib/image";
 
 export function ReceiptView({
   doc,
@@ -128,15 +127,9 @@ export function ReceiptView({
                 <td className="py-3 align-top">
                   {item.imageUrl ? (
                     <img
-                      src={getProductImageUrl(item.imageUrl, 400)}
-                      srcSet={[400, 800, 1100]
-                        .map((width) => `${getProductImageUrl(item.imageUrl, width)} ${width}w`)
-                        .join(", ")}
-                      sizes="48px"
+                      src={item.imageUrl}
                       alt=""
                       className="mb-2 h-12 w-12 rounded object-cover"
-                      loading="lazy"
-                      decoding="async"
                     />
                   ) : null}
                   <span className="font-medium text-slate-900">{item.description}</span>

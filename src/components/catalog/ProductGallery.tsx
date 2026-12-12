@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
-import { getProductImageUrl } from "@/lib/image";
+import { optimizedImage } from "@/lib/image";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { isCatalogProductImage, type CatalogProductImage } from "./catalog-types";
 
@@ -42,15 +42,7 @@ export function ProductGallery({ images }: ProductGalleryProps) {
       {/* Main Image View */}
       <div className="group relative aspect-[3/4] overflow-hidden rounded-xl bg-card border border-border/50">
         <img
-          src={getProductImageUrl(activeImage?.url, 1100) || placeholder}
-          srcSet={
-            activeImage?.url
-              ? [400, 800, 1100]
-                  .map((width) => `${getProductImageUrl(activeImage.url, width)} ${width}w`)
-                  .join(", ")
-              : undefined
-          }
-          sizes="(max-width: 1024px) 100vw, 50vw"
+          src={optimizedImage(activeImage?.url, 900) || placeholder}
           alt={activeImage?.alt_text || "Product Image"}
           className="h-full w-full object-cover transition-transform duration-700 hover:scale-110"
           loading="eager"
@@ -94,19 +86,9 @@ export function ProductGallery({ images }: ProductGalleryProps) {
               {activeImage?.alt_text || "Product image preview"}
             </DialogTitle>
             <img
-              src={getProductImageUrl(activeImage?.url, 1100) || placeholder}
-              srcSet={
-                activeImage?.url
-                  ? [400, 800, 1100]
-                      .map((width) => `${getProductImageUrl(activeImage.url, width)} ${width}w`)
-                      .join(", ")
-                  : undefined
-              }
-              sizes="85vw"
+              src={optimizedImage(activeImage?.url, 1600) || placeholder}
               alt={activeImage?.alt_text || "Product Image"}
               className="max-h-[85vh] w-full rounded-lg object-contain"
-              loading="lazy"
-              decoding="async"
             />
           </DialogContent>
         </Dialog>
@@ -128,11 +110,7 @@ export function ProductGallery({ images }: ProductGalleryProps) {
               }`}
             >
               <img
-                src={getProductImageUrl(img.url, 400)}
-                srcSet={[400, 800, 1100]
-                  .map((width) => `${getProductImageUrl(img.url, width)} ${width}w`)
-                  .join(", ")}
-                sizes="80px"
+                src={optimizedImage(img.url, 160)}
                 alt={img.alt_text || `Thumbnail ${idx + 1}`}
                 className="h-full w-full object-cover"
                 loading="lazy"

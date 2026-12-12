@@ -20,7 +20,6 @@ import { toggleWishlist } from "@/lib/auth.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { formatMMK, convertUsdToMmk, getCurrentExchangeRate } from "@/lib/commerce.server";
 import { hasRetailPrice, resolveMmk } from "@/lib/pricing";
-import { getProductImageUrl } from "@/lib/image";
 import type { Database } from "@/integrations/supabase/types";
 import {
   isCatalogProduct,
@@ -120,7 +119,7 @@ export const Route = createFileRoute("/products/$slug")({
             product.bottle_price_sgd,
           )
         : undefined;
-    const imageUrl = getProductImageUrl(product.images?.[0]?.url, 1100);
+    const imageUrl = product.images?.[0]?.url;
 
     return {
       meta: [
