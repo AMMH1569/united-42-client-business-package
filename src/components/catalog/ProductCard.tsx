@@ -8,7 +8,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toggleWishlist } from "@/lib/auth.functions";
 import { addToCart } from "@/lib/cart.functions";
 import { toast } from "sonner";
-import { optimizedImage } from "@/lib/image";
+import { getProductImageUrl } from "@/lib/image";
 import { isCatalogProduct, type CatalogProduct } from "./catalog-types";
 
 interface ProductCardProps {
@@ -98,7 +98,15 @@ function ProductCardContent({ product }: { product: CatalogProduct }) {
         className="relative aspect-[3/4] overflow-hidden"
       >
         <img
-          src={optimizedImage(primaryImage?.url, 500) || placeholder}
+          src={getProductImageUrl(primaryImage?.url, 800) || placeholder}
+          srcSet={
+            primaryImage?.url
+              ? [400, 800, 1100]
+                  .map((width) => `${getProductImageUrl(primaryImage.url, width)} ${width}w`)
+                  .join(", ")
+              : undefined
+          }
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           alt={primaryImage?.alt_text || product.name}
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
           loading="lazy"
