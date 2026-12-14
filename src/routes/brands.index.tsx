@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { getBrands } from "@/lib/catalog.functions";
 import { optimizedImage } from "@/lib/image";
 
-export const Route = createFileRoute("/brands")({
+export const Route = createFileRoute("/brands/")({
   head: () => ({
     meta: [
       { title: "Whisky, Wine & Spirit Brands | UNITED 42 Myanmar" },

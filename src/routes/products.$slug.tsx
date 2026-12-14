@@ -356,23 +356,23 @@ function ProductDetail() {
                 </div>
               </div>
 
-              <div className="flex gap-4">
-                <div className="flex h-14 items-center rounded-lg border border-border/50 bg-card/20 px-4">
+              <div className="flex gap-2 sm:gap-4">
+                <div className="flex h-14 items-center rounded-lg border border-border/50 bg-card/20 px-2 sm:px-4">
                   <button
                     onClick={() =>
                       setQuantity(
                         Math.max(purchaseMode === "wholesale" ? minWholesaleQty : 1, quantity - 1),
                       )
                     }
-                    className="p-2 hover:text-accent disabled:opacity-30"
+                    className="p-1 hover:text-accent disabled:opacity-30 sm:p-2"
                     disabled={quantity <= (purchaseMode === "wholesale" ? minWholesaleQty : 1)}
                   >
                     -
                   </button>
-                  <span className="w-12 text-center font-bold">{quantity}</span>
+                  <span className="w-8 text-center font-bold sm:w-12">{quantity}</span>
                   <button
                     onClick={() => setQuantity(quantity + 1)}
-                    className="p-2 hover:text-accent"
+                    className="p-1 hover:text-accent sm:p-2"
                   >
                     +
                   </button>
@@ -398,9 +398,9 @@ function ProductDetail() {
                     });
                   }}
                   disabled={!isInStock || isAdding}
-                  className="flex h-14 flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-8 font-serif text-lg font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:grayscale disabled:scale-100"
+                  className="flex h-14 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-accent px-3 font-serif text-base font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:grayscale disabled:scale-100 sm:gap-2 sm:px-8 sm:text-lg"
                 >
-                  <ShoppingCart className="h-5 w-5" />
+                  <ShoppingCart className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
                   {isAdding ? "Adding..." : "Add to Cart"}
                 </button>
 

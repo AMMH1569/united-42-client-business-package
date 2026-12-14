@@ -60,7 +60,7 @@ export function Header() {
         </div>
 
         {/* Center: Desktop Navigation */}
-        <div className="hidden lg:flex lg:items-center lg:gap-7">
+        <div className="hidden xl:flex xl:items-center xl:gap-7">
           {navigationItems.map((item) => (
             <Link
               key={item.to}
@@ -119,7 +119,7 @@ export function Header() {
             <SheetTrigger asChild>
               <button
                 aria-label="Open menu"
-                className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden"
+                className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground xl:hidden"
               >
                 <Menu className="h-6 w-6" aria-hidden />
               </button>

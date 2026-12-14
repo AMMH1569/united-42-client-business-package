@@ -216,7 +216,7 @@ function ProductCardContent({ product }: { product: CatalogProduct }) {
           )}
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {priceOnRequest ? (
             <a
               href="viber://chat?number=%2B9595092762"
@@ -230,18 +230,18 @@ function ProductCardContent({ product }: { product: CatalogProduct }) {
                 type="button"
                 onClick={() => addItem("cart")}
                 disabled={busy !== null}
-                className="flex items-center justify-center gap-2 rounded-md border border-accent/40 bg-accent/10 px-3 py-2.5 text-[11px] font-bold text-accent transition-all hover:bg-accent/20 disabled:opacity-50"
+                className="flex min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-md border border-accent/40 bg-accent/10 px-3 py-2.5 text-[11px] font-bold text-accent transition-all hover:bg-accent/20 disabled:opacity-50 sm:gap-2"
               >
-                <ShoppingCart className="h-4 w-4" />
+                <ShoppingCart className="hidden h-4 w-4 sm:block" />
                 {busy === "cart" ? "ADDING..." : "ADD TO CART"}
               </button>
               <button
                 type="button"
                 onClick={() => addItem("buy")}
                 disabled={busy !== null}
-                className="flex items-center justify-center gap-2 rounded-md bg-accent px-3 py-2.5 text-[11px] font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:shadow-lg hover:shadow-accent/20 disabled:opacity-50"
+                className="flex min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-md bg-accent px-3 py-2.5 text-[11px] font-bold text-accent-foreground transition-all hover:bg-accent/90 hover:shadow-lg hover:shadow-accent/20 disabled:opacity-50 sm:gap-2"
               >
-                <Zap className="h-4 w-4" />
+                <Zap className="hidden h-4 w-4 sm:block" />
                 {busy === "buy" ? "..." : "BUY NOW"}
               </button>
             </>

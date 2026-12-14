@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getArticleBySlug } from "@/lib/content.functions";
 import { Calendar, User, ArrowLeft, Share2 } from "lucide-react";
@@ -91,10 +91,12 @@ export const Route = createFileRoute("/articles/$slug")({
     };
   },
   loader: async ({ params, context }) => {
-    return await context.queryClient.ensureQueryData({
+    const article = await context.queryClient.ensureQueryData({
       queryKey: ["article", params.slug],
       queryFn: () => fetchArticle(params.slug),
     });
+    if (!article) throw notFound();
+    return article;
   },
   component: ArticleDetailPage,
 });

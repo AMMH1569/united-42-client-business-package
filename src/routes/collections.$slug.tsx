@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getCollectionBySlug } from "@/lib/content.functions";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -59,10 +59,12 @@ export const Route = createFileRoute("/collections/$slug")({
     };
   },
   loader: async ({ params, context }) => {
-    return await context.queryClient.ensureQueryData({
+    const collection = await context.queryClient.ensureQueryData({
       queryKey: ["collection", params.slug],
       queryFn: () => fetchCollection(params.slug),
     });
+    if (!collection) throw notFound();
+    return collection;
   },
   component: CollectionPage,
 });

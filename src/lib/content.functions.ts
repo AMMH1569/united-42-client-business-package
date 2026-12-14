@@ -112,9 +112,10 @@ export const getCollectionBySlug = createServerFn({ method: "GET" })
       )
       .eq("slug", slug)
       .eq("is_published", true)
-      .single();
+      .maybeSingle();
 
     if (error) throw new Error(error.message);
+    if (!data) return null;
 
     // Sort products by sort_order
     if (data.collection_products) {
@@ -158,7 +159,7 @@ export const getArticleBySlug = createServerFn({ method: "GET" })
       .select("*")
       .eq("slug", slug)
       .eq("published", true)
-      .single();
+      .maybeSingle();
 
     if (error) throw new Error(error.message);
     return data;

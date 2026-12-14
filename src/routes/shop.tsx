@@ -235,8 +235,8 @@ function Shop() {
           <Separator className="bg-border/20" />
 
           {/* Search and Quick Actions */}
-          <div className="flex flex-col md:flex-row gap-4 items-center justify-between py-2">
-            <div className="relative w-full md:max-w-xl group">
+          <div className="flex flex-col lg:flex-row gap-4 items-center justify-between py-2">
+            <div className="relative w-full lg:max-w-xl group">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-accent transition-colors" />
               <input
                 type="text"
@@ -259,11 +259,11 @@ function Shop() {
               )}
             </div>
 
-            <div className="flex items-center gap-4 w-full md:w-auto">
+            <div className="flex w-full flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-4 lg:w-auto">
               {/* Mobile Filter Trigger */}
               <Sheet>
                 <SheetTrigger asChild>
-                  <button className="lg:hidden flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-accent text-accent-foreground rounded-xl font-bold uppercase tracking-widest text-xs shadow-lg shadow-accent/20">
+                  <button className="lg:hidden flex w-full flex-1 items-center justify-center gap-2 px-3 py-4 bg-accent text-accent-foreground rounded-xl font-bold uppercase tracking-widest text-xs shadow-lg shadow-accent/20 sm:w-auto sm:px-6">
                     <SlidersHorizontal className="h-4 w-4" />
                     Filters
                   </button>
@@ -276,7 +276,7 @@ function Shop() {
                 </SheetContent>
               </Sheet>
 
-              <div className="relative flex-1 md:flex-none min-w-[180px]">
+              <div className="relative w-full flex-1 min-w-0 sm:w-auto lg:flex-none lg:min-w-[180px]">
                 <select
                   aria-label="Sort products"
                   className="w-full appearance-none bg-card/20 border border-border/40 rounded-xl px-5 py-4 text-xs font-bold uppercase tracking-widest focus:outline-none focus:border-accent cursor-pointer pr-10"

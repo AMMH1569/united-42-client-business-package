@@ -3,7 +3,7 @@ import { Home, Grid, Tag, ShoppingCart, User } from "lucide-react";
 
 export function MobileNav() {
   return (
-    <nav className="fixed bottom-0 left-0 z-50 flex w-full items-center justify-around border-t bg-background/95 pb-safe backdrop-blur-md lg:hidden h-16">
+    <nav className="fixed bottom-0 left-0 z-50 flex w-full items-center justify-around border-t bg-background/95 pb-safe backdrop-blur-md xl:hidden h-16">
       <Link
         to="/"
         className="flex flex-col items-center gap-1 p-2 text-muted-foreground [&.active]:text-primary"
